@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "arrowParens": "avoid",
+  "ignorePatterns": [
+    "pnpm-lock.yaml",
+    "**/.next/**",
+    "**/node_modules/**",
+    "docs/*.pdf",
+    "*.pdf",
+    "**/next-env.d.ts",
+    ".agents/**",
+    ".claude/**"
+  ],
+  "printWidth": 120,
+  "semi": false,
+  "singleQuote": true,
+  "sortImports": true,
+  "sortTailwindcss": {
+    "stylesheet": "./packages/ui/src/styles/globals.css",
+    "functions": ["cn", "cva"]
+  }
+}

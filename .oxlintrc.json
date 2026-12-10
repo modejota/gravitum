@@ -1,0 +1,106 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": { "correctness": "error", "suspicious": "error", "perf": "warn" },
+  "env": { "browser": true, "node": true },
+  "options": { "typeAware": true },
+  "plugins": [
+    "eslint",
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    "react",
+    "react-perf",
+    "jsx-a11y",
+    "nextjs",
+    "promise",
+    "vitest"
+  ],
+  "jsPlugins": [
+    { "name": "anti-slop", "specifier": "oxlint-anti-slop" },
+    { "name": "react-doctor", "specifier": "oxlint-plugin-react-doctor" }
+  ],
+  "rules": {
+    "anti-slop/no-reduce-accumulator-copy": "error",
+    "anti-slop/no-chained-type-assertions": "error",
+    "anti-slop/no-unnecessary-type-widening": "error",
+    "anti-slop/no-object-parameters": "error",
+    "anti-slop/no-typeof-outside-guards": "error",
+    "anti-slop/no-unsafe-dictionary-values": "error",
+    "anti-slop/no-meaningless-unknown-aliases": "error",
+    "anti-slop/no-narrowing-after-widening": "error",
+    "anti-slop/tests-require-given-when-then": "error",
+    "anti-slop/require-logical-blank-lines": "error",
+    "anti-slop/require-type-assertion-justification": "error",
+    "import/no-cycle": "error",
+    "import/no-unassigned-import": "off",
+    "no-console": "error",
+    "react/function-component-definition": "error",
+    "react/only-export-components": "error",
+    "react/react-in-jsx-scope": "off",
+    "react-perf/jsx-no-new-function-as-prop": "error",
+    "typescript/no-deprecated": "warn",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/no-unnecessary-condition": "error",
+    "typescript/require-await": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "unicorn/no-array-for-each": "error",
+    "vitest/no-focused-tests": "error"
+  },
+  "overrides": [
+    {
+      "files": ["apps/**", "packages/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}/",
+                "message": "Use a #/ subpath import (package.json \"imports\") instead of a relative path."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/web/**/*.tsx", "packages/ui/**/*.tsx"],
+      "rules": {
+        "react-doctor/no-derived-state": "error",
+        "react-doctor/no-array-index-as-key": "error",
+        "react-doctor/no-fetch-in-effect": "error",
+        "react-doctor/effect-needs-cleanup": "error",
+        "react-perf/jsx-no-new-function-as-prop": "off"
+      }
+    },
+    {
+      "files": [
+        "apps/web/src/app/**/page.tsx",
+        "apps/web/src/app/**/layout.tsx",
+        "apps/web/src/app/**/not-found.tsx",
+        "apps/web/src/app/**/error.tsx",
+        "**/*.config.ts",
+        "packages/ui/src/components/**"
+      ],
+      "rules": { "react/only-export-components": "off" }
+    },
+    {
+      "files": ["apps/api/src/server.ts"],
+      "rules": { "no-console": "off" }
+    }
+  ],
+  "settings": { "react": { "version": "19.3.1" } },
+  "ignorePatterns": [
+    "**/.next/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/playwright-report/**",
+    "**/test-results/**",
+    "**/next-env.d.ts",
+    "**/node_modules/**",
+    ".agents/**",
+    ".claude/**"
+  ]
+}
