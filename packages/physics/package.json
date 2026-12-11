@@ -1,0 +1,23 @@
+{
+  "name": "@gravitum/physics",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    "./cannon": "./src/cannon.ts",
+    "./orbits": "./src/orbits.ts",
+    "./three-body": "./src/three-body.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "@gravitum/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

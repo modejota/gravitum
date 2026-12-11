@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   output: 'standalone',
   poweredByHeader: false,
+  allowedDevOrigins: env.ALLOWED_DEV_ORIGINS,
   outputFileTracingRoot: monorepoRoot,
   turbopack: { root: monorepoRoot },
   experimental: {

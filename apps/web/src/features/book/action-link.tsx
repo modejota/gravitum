@@ -1,0 +1,18 @@
+import Link from 'next/link'
+import type { ComponentProps } from 'react'
+
+import { ArrowIcon } from '#/lib/arrow-icon.tsx'
+
+type ActionLinkProps = { href: ComponentProps<typeof Link>['href']; children: string }
+
+export function ActionLink({ href, children }: ActionLinkProps) {
+  return (
+    <Link
+      href={href}
+      className="group inline-flex min-h-12 items-center gap-3 self-start bg-ink px-6 text-lg text-paper transition-colors duration-200 hover:bg-rubric focus-visible:bg-rubric"
+    >
+      {children}
+      <ArrowIcon className="size-5 transition-transform duration-300 ease-out-expo group-hover:translate-x-1" />
+    </Link>
+  )
+}

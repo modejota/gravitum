@@ -8,10 +8,20 @@ loadRootEnv()
 export const env = createEnv({
   server: {
     API_URL: z.url().default('http://localhost:8787'),
+    ALLOWED_DEV_ORIGINS: z
+      .string()
+      .default('')
+      .transform(origins =>
+        origins
+          .split(',')
+          .map(origin => origin.trim())
+          .filter(Boolean),
+      ),
   },
   client: {},
   runtimeEnv: {
     API_URL: process.env['API_URL'],
+    ALLOWED_DEV_ORIGINS: process.env['ALLOWED_DEV_ORIGINS'],
   },
   emptyStringAsUndefined: true,
 })
