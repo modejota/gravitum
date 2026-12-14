@@ -3,7 +3,7 @@ import type { Locale } from '@gravitum/contracts/locale'
 import type { TutorMessage } from '@gravitum/contracts/tutor'
 import { z } from 'zod'
 
-import type { ModelPort } from '#/model.ts'
+import { collectReply, type ModelPort } from '#/model.ts'
 import { SCOPE_SYSTEM_PROMPT } from '#/prompt.ts'
 import { toolDefinition } from '#/tools.ts'
 
@@ -74,16 +74,16 @@ function scopeQuestion(studentText: string, previous: TutorMessage | undefined):
 }
 
 async function askVerdict(model: ModelPort, question: Anthropic.MessageParam, signal: AbortSignal) {
-  const reply = await model
-    .stream({
+  const reply = await collectReply(
+    model.stream({
       purpose: 'scope',
       system: [{ type: 'text', text: SCOPE_SYSTEM_PROMPT }],
       messages: [question],
       tools: [SCOPE_TOOL],
       maxTokens: SCOPE_MAX_TOKENS,
       signal,
-    })
-    .reply()
+    }),
+  )
 
   const use = reply.content.find(block => block.type === 'tool_use' && block.name === SCOPE_TOOL_NAME)
 

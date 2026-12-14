@@ -120,4 +120,10 @@ describe('conversation seal', () => {
 
     expect(createConversationSeal(keys(SECRET)).covers(history, forged)).toBe(false)
   })
+
+  it('GIVEN a previous key that reuses the current key id, WHEN the seal is created, THEN it fails fast', () => {
+    expect(() =>
+      createConversationSeal(keys(SECRET, 'k1', [{ id: 'k1', secret: 'another-secret-that-is-long-enough-for-hmac' }])),
+    ).toThrow(/Duplicate conversation seal key id/)
+  })
 })

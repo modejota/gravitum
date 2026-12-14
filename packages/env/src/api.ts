@@ -7,6 +7,8 @@ loadRootEnv()
 
 const ANTHROPIC_SCOPE_MODEL = 'claude-haiku-5-5'
 
+const DURATION_MS = z.coerce.number().int().min(1000).max(600_000)
+
 const SEAL_KEY_ID = z.string().regex(/^[\w-]{1,16}$/)
 
 const SEAL_SECRET = z.string().min(32)
@@ -18,7 +20,11 @@ const PreviousSealKeys = z
     z.array(
       z
         .string()
-        .transform(entry => entry.split(':'))
+        .transform(entry => {
+          const colon = entry.indexOf(':')
+
+          return colon === -1 ? [entry] : [entry.slice(0, colon), entry.slice(colon + 1)]
+        })
         .pipe(z.tuple([SEAL_KEY_ID, SEAL_SECRET]))
         .transform(([id, secret]) => ({ id, secret })),
     ),
@@ -32,6 +38,10 @@ export const env = createEnv({
     AI_API_KEY: z.string().min(1).optional(),
     AI_MODEL: z.string().min(1).default('claude-opus-5-5'),
     AI_SCOPE_MODEL: z.string().min(1).optional(),
+    AI_REQUEST_TIMEOUT_MS: DURATION_MS.default(90_000),
+    AI_FIRST_TOKEN_TIMEOUT_MS: DURATION_MS.default(30_000),
+    AI_STALL_TIMEOUT_MS: DURATION_MS.default(20_000),
+    AI_TURN_TIMEOUT_MS: DURATION_MS.default(150_000),
     REDIS_URL: z.url().optional(),
     TRUST_PROXY: z.string().min(1).default('loopback, uniquelocal'),
     TUTOR_SEAL_SECRET: SEAL_SECRET.optional(),

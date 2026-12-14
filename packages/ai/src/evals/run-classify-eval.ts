@@ -6,11 +6,18 @@ import { classifyExplanation } from '#/classify.ts'
 import { CLASSIFY_CASES } from '#/evals/classify-cases.ts'
 import { createModelClient, createModelPort, isModelConfigured } from '#/model.ts'
 
-if (!isModelConfigured(env)) throw new Error('Configure AI_BASE_URL or AI_API_KEY in .env to run the evals')
+const aiConfig = {
+  baseUrl: env.AI_BASE_URL,
+  apiKey: env.AI_API_KEY,
+  model: env.AI_MODEL,
+  scopeModel: env.AI_SCOPE_MODEL,
+}
+
+if (!isModelConfigured(aiConfig)) throw new Error('Configure AI_BASE_URL or AI_API_KEY in .env to run the evals')
 
 const EVAL_TIMEOUT_MS = 120_000
 
-const model = createModelPort(createModelClient(env), env)
+const model = createModelPort(createModelClient(aiConfig), aiConfig)
 
 const signal = AbortSignal.timeout(EVAL_TIMEOUT_MS)
 

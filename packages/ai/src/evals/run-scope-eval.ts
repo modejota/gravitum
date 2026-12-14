@@ -4,14 +4,21 @@ import type { TutorMessage } from '@gravitum/contracts/tutor'
 import { env } from '@gravitum/env/api'
 
 import { SCOPE_CASES, type ScopeCase } from '#/evals/scope-cases.ts'
-import { createModelClient, createModelPort, isModelConfigured, modelFor } from '#/model.ts'
+import { createModelClient, createModelPort, isModelConfigured } from '#/model.ts'
 import { checkScope } from '#/scope.ts'
 
 const EVAL_TIMEOUT_MS = 120_000
 
-if (!isModelConfigured(env)) throw new Error('Configure AI_BASE_URL or AI_API_KEY in .env to run the evals')
+const aiConfig = {
+  baseUrl: env.AI_BASE_URL,
+  apiKey: env.AI_API_KEY,
+  model: env.AI_MODEL,
+  scopeModel: env.AI_SCOPE_MODEL,
+}
 
-const model = createModelPort(createModelClient(env), env)
+if (!isModelConfigured(aiConfig)) throw new Error('Configure AI_BASE_URL or AI_API_KEY in .env to run the evals')
+
+const model = createModelPort(createModelClient(aiConfig), aiConfig)
 
 const signal = AbortSignal.timeout(EVAL_TIMEOUT_MS)
 
@@ -48,7 +55,7 @@ const failures = results.filter(result => !result.passed)
 const leaks = failures.filter(result => result.expected === 'off_topic')
 
 process.stdout.write(
-  `\n${modelFor(env, 'scope')}: ${results.length - failures.length}/${results.length} correct, ${leaks.length} off-topic leaks, ${failures.length - leaks.length} false refusals\n`,
+  `\n${env.AI_SCOPE_MODEL}: ${results.length - failures.length}/${results.length} correct, ${leaks.length} off-topic leaks, ${failures.length - leaks.length} false refusals\n`,
 )
 
 process.exitCode = failures.length > 0 ? 1 : 0

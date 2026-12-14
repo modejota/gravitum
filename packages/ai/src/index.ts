@@ -1,14 +1,17 @@
 export { classifyExplanation, ClassificationFailedError } from '#/classify.ts'
 
+export { ModelTimeoutError, withDeadlines, type ModelDeadlines, type ScopedModelPort } from '#/deadlines.ts'
+
 export { describeModelError } from '#/errors.ts'
 
 export {
+  collectReply,
   createModelClient,
   createModelPort,
   isModelConfigured,
-  modelFor,
   providerProfile,
   type AiConfig,
+  type ModelChunk,
   type ModelPort,
   type ModelPurpose,
   type ModelReply,

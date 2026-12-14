@@ -3,7 +3,7 @@ import type { Locale } from '@gravitum/contracts/locale'
 import { ClassificationSchema, type Classification, type ClassifyRequest } from '@gravitum/contracts/tutor'
 import { z } from 'zod'
 
-import type { ModelPort, ModelReply } from '#/model.ts'
+import { collectReply, type ModelPort, type ModelReply } from '#/model.ts'
 import { classifierSystemPrompt } from '#/prompt.ts'
 import { CLASSIFICATION_TOOL, CLASSIFICATION_TOOL_NAME } from '#/tools.ts'
 
@@ -49,16 +49,16 @@ async function attemptClassification(
   messages: Anthropic.MessageParam[],
   signal: AbortSignal,
 ) {
-  const reply = await model
-    .stream({
+  const reply = await collectReply(
+    model.stream({
       purpose: 'classify',
       system: [{ type: 'text', text: classifierSystemPrompt(locale) }],
       messages,
       tools: [CLASSIFICATION_TOOL],
       maxTokens: CLASSIFY_MAX_TOKENS,
       signal,
-    })
-    .reply()
+    }),
+  )
 
   const use = classificationUse(reply)
 

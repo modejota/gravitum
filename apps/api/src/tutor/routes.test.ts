@@ -1,6 +1,15 @@
 import { RateLimitError } from '@anthropic-ai/sdk'
 import type { ModelPort } from '@gravitum/ai'
-import { fakeModel, scopeStep, stopStep, textStep, toolStep, toolUse, type FakeStep } from '@gravitum/ai/testing'
+import {
+  fakeModel,
+  scopeStep,
+  stalledStep,
+  stopStep,
+  textStep,
+  toolStep,
+  toolUse,
+  type FakeStep,
+} from '@gravitum/ai/testing'
 import {
   assistantMessage,
   TurnEventSchema,
@@ -11,7 +20,7 @@ import {
   type TurnRequest,
   type TutorMessage,
 } from '@gravitum/contracts/tutor'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
 import { connection, type Visitor } from '#/testing/connection.ts'
@@ -20,7 +29,12 @@ import { createLogger } from '#/tutor/logging.ts'
 import { createTutorRoutes } from '#/tutor/routes.ts'
 import { createUsageLimits, TUTOR_USAGE_POLICY, type UsagePolicy } from '#/tutor/usage-limits.ts'
 
-const MODELS = { AI_MODEL: 'tutor-model', AI_SCOPE_MODEL: 'scope-model' }
+const DEADLINES = {
+  requestMs: 10_000,
+  firstTokenMs: 3000,
+  stallMs: 2000,
+  turnMs: 15_000,
+}
 
 function collectLogs() {
   const lines: string[] = []
@@ -73,7 +87,7 @@ function routesWith(script: readonly FakeStep[] | undefined, policy: UsagePolicy
     }),
     trustProxy: 'loopback, uniquelocal',
     logger: createLogger(logs.destination),
-    models: MODELS,
+    deadlines: DEADLINES,
   })
 }
 
@@ -102,6 +116,41 @@ function sealOf(events: readonly TurnEvent[]) {
 
   return sealed?.type === 'seal' ? sealed.seal : undefined
 }
+
+describe('model deadlines', () => {
+  beforeEach(() => {
+    logs.lines.length = 0
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('GIVEN a model that goes silent mid-answer, WHEN the stall deadline passes, THEN the turn ends with an unavailable error event', async () => {
+    const response = await send(routesWith([ON_TOPIC, stalledStep('Hola')]), '/tutor/turn', turn)
+    const events = eventsOf(response)
+
+    await vi.advanceTimersByTimeAsync(DEADLINES.stallMs + 1)
+
+    expect(await events).toEqual([
+      { type: 'text-delta', text: 'Hola' },
+      { type: 'error', code: 'unavailable' },
+    ])
+    expect(loggedEvents().at(-1)).toMatchObject({ event: 'tutor_request', outcome: 'error' })
+  })
+
+  it('GIVEN a classifier call that never answers, WHEN the first-token deadline passes, THEN the route answers 502 unavailable', async () => {
+    const answer = send(routesWith([stalledStep()]), '/tutor/classify', classify)
+
+    await vi.advanceTimersByTimeAsync(DEADLINES.firstTokenMs + 1)
+
+    const response = await answer
+
+    expect(response.status).toBe(502)
+    expect(await response.json()).toEqual({ error: 'unavailable' })
+  })
+})
 
 describe('structured logs', () => {
   beforeEach(() => {
@@ -224,7 +273,7 @@ describe('POST /tutor/turn', () => {
       }),
       trustProxy: 'loopback, uniquelocal',
       logger: createLogger(logs.destination),
-      models: MODELS,
+      deadlines: DEADLINES,
     })
 
     const init = {
@@ -342,7 +391,7 @@ function routesFailingWith(model: ModelPort) {
     }),
     trustProxy: 'loopback, uniquelocal',
     logger: createLogger(logs.destination),
-    models: MODELS,
+    deadlines: DEADLINES,
   })
 }
 
@@ -453,8 +502,9 @@ describe('usage limits', () => {
   })
 })
 
-function* failingText() {
-  yield 'Empiezo'
+async function* failingChunks() {
+  await Promise.resolve()
+  yield { type: 'text' as const, text: 'Empiezo' }
 
   throw new Error('connection reset')
 }
@@ -466,7 +516,7 @@ function failingAfterScope(): ModelPort {
     stream(request) {
       if (request.purpose === 'scope') return port.stream(request)
 
-      return { text: failingText(), reply: () => Promise.reject(new Error('connection reset')) }
+      return failingChunks()
     },
   }
 }
@@ -495,6 +545,16 @@ describe('a turn that breaks while streaming', () => {
     expect(lines.at(-2)).toMatchObject({ event: 'model_call', purpose: 'turn', outcome: 'error', level: 'error' })
     expect(lines.at(-1)).toMatchObject({ event: 'tutor_request', outcome: 'error', level: 'error' })
     expect(logs.lines.join('')).not.toContain('connection reset')
+  })
+
+  it('GIVEN a reply longer than the contract text limit, WHEN sealing fails mid-stream, THEN an error event is emitted and the request is logged as error', async () => {
+    const oversized = 'a'.repeat(TUTOR_LIMITS.text + 1)
+    const response = await send(routesWith([ON_TOPIC, textStep(oversized)]), '/tutor/turn', turn)
+    const events = await eventsOf(response)
+
+    expect(response.status).toBe(200)
+    expect(events.at(-1)).toEqual({ type: 'error', code: 'failed' })
+    expect(loggedEvents().at(-1)).toMatchObject({ event: 'tutor_request', outcome: 'error', level: 'error' })
   })
 })
 
@@ -548,7 +608,7 @@ describe('malformed turn requests', () => {
   it('GIVEN a tutor reply with a seal that does not match, WHEN a turn is posted, THEN it is rejected as tampered before the model is called', async () => {
     const { port, requests } = fakeModel([ON_TOPIC, textStep('no debería llegar')])
     const reply: TutorMessage = { role: 'assistant', content: [{ type: 'text', text: 'Por la gravedad.' }] }
-    const wrongSeal = 'A'.repeat(43)
+    const wrongSeal = `k1.${'A'.repeat(43)}`
 
     const response = await send(routesFailingWith(port), '/tutor/turn', {
       ...turn,
@@ -637,7 +697,7 @@ describe('POST /tutor/classify requests', () => {
       }),
       trustProxy: 'loopback, uniquelocal',
       logger: createLogger(logs.destination),
-      models: MODELS,
+      deadlines: DEADLINES,
     })
 
     await send(routes, '/tutor/classify', classify)
@@ -651,7 +711,12 @@ describe('POST /tutor/classify requests', () => {
   it('GIVEN a provider failure that is not a classification problem, WHEN classifying, THEN it is logged as an error and no provider detail is returned', async () => {
     logs.lines.length = 0
 
-    const broken: ModelPort = { stream: () => ({ text: [], reply: () => Promise.reject(new Error('secret detail')) }) }
+    const broken: ModelPort = {
+      stream: () => ({
+        [Symbol.asyncIterator]: () => ({ next: () => Promise.reject(new Error('secret detail')) }),
+      }),
+    }
+
     const response = await send(routesFailingWith(broken), '/tutor/classify', classify)
 
     expect(response.status).toBe(502)
@@ -674,7 +739,7 @@ describe('limits on the turn route', () => {
       }),
       trustProxy: 'loopback, uniquelocal',
       logger: createLogger(logs.destination),
-      models: MODELS,
+      deadlines: DEADLINES,
     })
 
     await (await send(routes, '/tutor/turn', turn)).text()

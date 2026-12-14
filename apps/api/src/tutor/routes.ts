@@ -6,8 +6,9 @@ import {
   continuesToolRound,
   describeModelError,
   runTutorTurn,
+  withDeadlines,
 } from '@gravitum/ai'
-import type { ModelPort } from '@gravitum/ai'
+import type { ModelDeadlines, ModelPort } from '@gravitum/ai'
 import {
   assistantMessage,
   ClassificationSchema,
@@ -31,13 +32,7 @@ import type { Logger } from 'pino'
 import proxyAddr from 'proxy-addr'
 
 import type { ConversationSeal } from '#/tutor/conversation-seal.ts'
-import {
-  createRequestLog,
-  withModelLogging,
-  type LoggedModels,
-  type RequestLog,
-  type RequestOutcome,
-} from '#/tutor/logging.ts'
+import { createRequestLog, withModelLogging, type RequestLog, type RequestOutcome } from '#/tutor/logging.ts'
 import type { Admission, Turn, UsageLimits } from '#/tutor/usage-limits.ts'
 
 type TutorEnv = { Bindings: HttpBindings; Variables: { visitor: string; log: RequestLog } }
@@ -48,7 +43,7 @@ export type TutorDependencies = {
   readonly seal: ConversationSeal
   readonly trustProxy: string
   readonly logger: Logger
-  readonly models: LoggedModels
+  readonly deadlines: ModelDeadlines
 }
 
 const errorResponse = (description: string) => ({
@@ -142,13 +137,13 @@ function outcomeOf(event: TurnEvent): RequestOutcome | undefined {
   return event.reason === 'refusal' ? 'refused' : 'ok'
 }
 
-export function createTutorRoutes({ model, usage, seal, trustProxy, logger, models }: TutorDependencies) {
+export function createTutorRoutes({ model, usage, seal, trustProxy, logger, deadlines }: TutorDependencies) {
   const routes = new OpenAPIHono<TutorEnv>()
   const trusted = proxyAddr.compile(trustProxy.split(',').map(entry => entry.trim()))
 
   routes.use('/tutor/*', async (c, next) => {
     c.set('visitor', proxyAddr(c.env.incoming, trusted))
-    c.set('log', createRequestLog(logger, { requestId: randomUUID(), route: c.req.path }, models))
+    c.set('log', createRequestLog(logger, { requestId: randomUUID(), route: c.req.path }))
     await next()
   })
 
@@ -156,6 +151,15 @@ export function createTutorRoutes({ model, usage, seal, trustProxy, logger, mode
 
   routes.use('/tutor/turn', limitBody)
   routes.use('/tutor/classify', limitBody)
+
+  const prepareModel = (c: Context<TutorEnv>, base: ModelPort) => {
+    const bounded = withDeadlines(base, deadlines)
+
+    return {
+      model: usage.meter(withModelLogging(bounded, c.var.log), c.var.visitor),
+      close: () => bounded.close(),
+    }
+  }
 
   const refusal = async (c: Context<TutorEnv>, turn: Turn) => {
     const verdict = await usage.admit(c.var.visitor, turn)
@@ -187,7 +191,7 @@ export function createTutorRoutes({ model, usage, seal, trustProxy, logger, mode
 
     if (refused) return refused
 
-    const metered = withModelLogging(usage.meter(model, c.var.visitor), c.var.log)
+    const turnModel = prepareModel(c, model)
 
     const disconnected = new AbortController()
     const signal = AbortSignal.any([c.req.raw.signal, disconnected.signal])
@@ -198,13 +202,19 @@ export function createTutorRoutes({ model, usage, seal, trustProxy, logger, mode
       let outcome: RequestOutcome | undefined
 
       try {
-        for await (const event of sealedTurn(metered, request, seal, signal)) {
+        for await (const event of sealedTurn(turnModel.model, request, seal, signal)) {
           outcome = outcomeOf(event) ?? outcome
           await stream.writeSSE({ event: event.type, data: JSON.stringify(event) })
         }
-      } catch (error) {
-        if (!signal.aborted) throw error
+      } catch {
+        if (!signal.aborted) {
+          outcome = 'error'
+          const failed: TurnEvent = { type: 'error', code: 'failed' }
+
+          await stream.writeSSE({ event: failed.type, data: JSON.stringify(failed) }).catch(() => undefined)
+        }
       } finally {
+        turnModel.close()
         c.var.log.tutorRequest(outcome ?? 'aborted')
       }
     })
@@ -227,10 +237,10 @@ export function createTutorRoutes({ model, usage, seal, trustProxy, logger, mode
     if (refused) return refused
 
     const signal = c.req.raw.signal
+    const turnModel = prepareModel(c, model)
 
     try {
-      const metered = withModelLogging(usage.meter(model, c.var.visitor), c.var.log)
-      const classification = await classifyExplanation(metered, c.req.valid('json'), signal)
+      const classification = await classifyExplanation(turnModel.model, c.req.valid('json'), signal)
 
       c.var.log.tutorRequest('ok')
 
@@ -243,6 +253,8 @@ export function createTutorRoutes({ model, usage, seal, trustProxy, logger, mode
       }
 
       return c.json({ error: describeModelError(error).code }, 502)
+    } finally {
+      turnModel.close()
     }
   })
 

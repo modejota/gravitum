@@ -110,11 +110,22 @@ async function* serverToolLoop(state: TurnState, iterationsLeft: number): AsyncG
 
   signal.throwIfAborted()
 
-  const stream = model.stream({ purpose: 'turn', system, messages, tools, maxTokens: TURN_MAX_TOKENS, signal })
+  let reply: ModelReply | undefined
 
-  for await (const text of stream.text) yield { type: 'text-delta', text }
+  for await (const chunk of model.stream({
+    purpose: 'turn',
+    system,
+    messages,
+    tools,
+    maxTokens: TURN_MAX_TOKENS,
+    signal,
+  })) {
+    if (chunk.type === 'text') yield { type: 'text-delta', text: chunk.text }
+    else reply = chunk.reply
+  }
 
-  const reply = await stream.reply()
+  if (!reply) throw new Error('Model stream ended without a reply')
+
   const uses = toolUses(reply)
   const ending = endingOf(reply, uses)
 

@@ -9,6 +9,8 @@ import {
 } from '@anthropic-ai/sdk'
 import type { TurnErrorCode } from '@gravitum/contracts/tutor'
 
+import { ModelTimeoutError } from '#/deadlines.ts'
+
 function errorCode(error: unknown): TurnErrorCode {
   if (error instanceof RateLimitError) return 'rate_limited'
 
@@ -19,6 +21,8 @@ function errorCode(error: unknown): TurnErrorCode {
   if (error instanceof PermissionDeniedError) return 'unauthorized'
 
   if (error instanceof BadRequestError) return 'bad_request'
+
+  if (error instanceof ModelTimeoutError) return 'unavailable'
 
   if (error instanceof APIConnectionError) return 'unavailable'
 

@@ -95,18 +95,13 @@ export function createUsageLimits(redis: Redis | undefined, policy = TUTOR_USAGE
 
     meter(model, visitor) {
       return {
-        stream(request) {
-          const stream = model.stream(request)
+        async *stream(request) {
+          for await (const chunk of model.stream(request)) {
+            if (chunk.type === 'reply') {
+              await spend(visitor, chunk.reply.usage.inputTokens + chunk.reply.usage.outputTokens)
+            }
 
-          return {
-            text: stream.text,
-            async reply() {
-              const reply = await stream.reply()
-
-              await spend(visitor, reply.usage.inputTokens + reply.usage.outputTokens)
-
-              return reply
-            },
+            yield chunk
           }
         },
       }

@@ -211,7 +211,7 @@ export const TutorMessageSchema = z.discriminatedUnion('role', [
 
 export const SealSchema = z
   .string()
-  .regex(/^(?:[\w-]{1,16}\.)?[\w-]{43}$/)
+  .regex(/^[\w-]{1,16}\.[\w-]{43}$/)
   .describe('Server signature of the conversation up to its last assistant message')
 
 export const TurnRequestSchema = z.object({

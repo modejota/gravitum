@@ -1,4 +1,4 @@
-import type { ModelPort, ModelRequest } from '@gravitum/ai'
+import { collectReply, type ModelPort, type ModelRequest } from '@gravitum/ai'
 import { fakeModel, textStep } from '@gravitum/ai/testing'
 import { Redis } from 'ioredis'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -33,7 +33,7 @@ async function spend(limits: Limits, visitor: string, calls: number) {
   const { port } = fakeModel(Array.from({ length: calls }, () => textStep('Hola')))
   const metered = limits.meter(port, visitor)
 
-  await inOrder(calls, () => metered.stream(request).reply())
+  await inOrder(calls, () => collectReply(metered.stream(request)))
 }
 
 function asking(limits: Limits, visitor: string, times: number) {
@@ -135,10 +135,12 @@ describe('usage limits', () => {
     const limits = createUsageLimits(undefined, policy)
 
     const failing: ModelPort = {
-      stream: () => ({ text: [], reply: () => Promise.reject(new Error('boom')) }),
+      stream: () => ({
+        [Symbol.asyncIterator]: () => ({ next: () => Promise.reject(new Error('boom')) }),
+      }),
     }
 
-    await expect(limits.meter(failing, 'student').stream(request).reply()).rejects.toThrow('boom')
+    await expect(collectReply(limits.meter(failing, 'student').stream(request))).rejects.toThrow('boom')
 
     expect(await limits.quota('student')).toMatchObject({ used: 0, resetsAt: null })
   })
@@ -148,7 +150,9 @@ describe('usage limits', () => {
     const { port } = fakeModel([textStep('Hola', ' mundo')])
     const deltas: string[] = []
 
-    for await (const delta of limits.meter(port, 'student').stream(request).text) deltas.push(delta)
+    for await (const chunk of limits.meter(port, 'student').stream(request)) {
+      if (chunk.type === 'text') deltas.push(chunk.text)
+    }
 
     expect(deltas).toEqual(['Hola', ' mundo'])
   })

@@ -4,11 +4,11 @@ import { z } from 'zod'
 
 import {
   anthropicParams,
+  collectReply,
   createModelClient,
   createModelPort,
   isModelConfigured,
   localParams,
-  modelFor,
   providerProfile,
 } from '#/model.ts'
 
@@ -23,11 +23,11 @@ const request = {
 
 describe('providerProfile', () => {
   it('GIVEN no base URL, WHEN the profile is derived, THEN it is anthropic', () => {
-    expect(providerProfile({ AI_BASE_URL: undefined })).toBe('anthropic')
+    expect(providerProfile({ baseUrl: undefined })).toBe('anthropic')
   })
 
   it('GIVEN a base URL, WHEN the profile is derived, THEN it is local', () => {
-    expect(providerProfile({ AI_BASE_URL: 'http://localhost:1234' })).toBe('local')
+    expect(providerProfile({ baseUrl: 'http://localhost:1234' })).toBe('local')
   })
 })
 
@@ -59,28 +59,15 @@ describe('request params', () => {
 
 describe('createModelClient', () => {
   it('GIVEN explicit settings, WHEN the client is created, THEN it uses them instead of the process environment', () => {
-    const client = createModelClient({ AI_BASE_URL: 'http://localhost:1234', AI_API_KEY: undefined })
+    const client = createModelClient({ baseUrl: 'http://localhost:1234', apiKey: undefined })
 
     expect(client.baseURL).toBe('http://localhost:1234')
     expect(client.apiKey).toBe('local')
   })
 
   it('GIVEN neither a URL nor a key, WHEN configuration is checked, THEN the model is not configured', () => {
-    expect(isModelConfigured({ AI_BASE_URL: undefined, AI_API_KEY: undefined })).toBe(false)
-    expect(isModelConfigured({ AI_BASE_URL: undefined, AI_API_KEY: 'sk' })).toBe(true)
-  })
-})
-
-describe('modelFor', () => {
-  const config = { AI_MODEL: 'claude-opus-5-5', AI_SCOPE_MODEL: 'claude-haiku-5-5' }
-
-  it('GIVEN a scope guard call, WHEN the model is chosen, THEN the cheaper scope model is used', () => {
-    expect(modelFor(config, 'scope')).toBe('claude-haiku-5-5')
-  })
-
-  it('GIVEN a tutor turn or a classification, WHEN the model is chosen, THEN the main model is used', () => {
-    expect(modelFor(config, 'turn')).toBe('claude-opus-5-5')
-    expect(modelFor(config, 'classify')).toBe('claude-opus-5-5')
+    expect(isModelConfigured({ baseUrl: undefined, apiKey: undefined })).toBe(false)
+    expect(isModelConfigured({ baseUrl: undefined, apiKey: 'sk' })).toBe(true)
   })
 })
 
@@ -168,31 +155,33 @@ function providerReplying(events: ReadonlyArray<readonly [string, unknown]> = ST
 }
 
 describe('createModelPort', () => {
-  const models = { AI_MODEL: 'tutor-model', AI_SCOPE_MODEL: 'scope-model' }
+  const models = { model: 'tutor-model', scopeModel: 'scope-model' }
 
   it.each([
     ['local', 'http://provider.test', null],
     ['anthropic', undefined, 'server-side-fallback-2026-07-01'],
   ] as const)(
-    'GIVEN the %s profile, WHEN a reply streams, THEN it yields the text, the tool call without the thinking and the whole token bill',
+    'GIVEN the %s profile, WHEN a reply streams, THEN it yields the text, the tool call without the thinking, the served model and the whole token bill',
     async (_profile, baseUrl, beta) => {
       const { client, sent } = providerReplying()
-      const port = createModelPort(client, { ...models, AI_BASE_URL: baseUrl })
+      const port = createModelPort(client, { ...models, baseUrl })
 
-      const stream = port.stream({ ...request, purpose: 'scope' })
       const deltas: string[] = []
+      let reply
 
-      for await (const delta of stream.text) deltas.push(delta)
-
-      const reply = await stream.reply()
+      for await (const chunk of port.stream({ ...request, purpose: 'scope' })) {
+        if (chunk.type === 'text') deltas.push(chunk.text)
+        else reply = chunk.reply
+      }
 
       expect(deltas).toEqual(['Hola', ' mundo'])
-      expect(reply.stopReason).toBe('tool_use')
-      expect(reply.content).toEqual([
+      expect(reply?.model).toBe('x')
+      expect(reply?.stopReason).toBe('tool_use')
+      expect(reply?.content).toEqual([
         { type: 'text', text: 'Hola mundo' },
         { type: 'tool_use', id: 't1', name: 'set_lab', input: { speed: 7 } },
       ])
-      expect(reply.usage).toEqual({ inputTokens: 18, outputTokens: 7 })
+      expect(reply?.usage).toEqual({ inputTokens: 18, outputTokens: 7 })
       expect(sent[0]?.beta).toBe(beta)
       expect(sent[0]?.body.model).toBe('scope-model')
     },
@@ -207,13 +196,13 @@ describe('token bill without cache counters', () => {
 
     const { client } = providerReplying(plain)
 
-    const reply = await createModelPort(client, {
-      AI_BASE_URL: 'http://provider.test',
-      AI_MODEL: 'm',
-      AI_SCOPE_MODEL: 's',
-    })
-      .stream(request)
-      .reply()
+    const reply = await collectReply(
+      createModelPort(client, {
+        baseUrl: 'http://provider.test',
+        model: 'm',
+        scopeModel: 's',
+      }).stream(request),
+    )
 
     expect(reply.usage).toEqual({ inputTokens: 10, outputTokens: 7 })
   })

@@ -1,4 +1,4 @@
-import type { ModelPort, ModelRequest } from '@gravitum/ai'
+import { collectReply, type ModelChunk, type ModelPort, type ModelRequest } from '@gravitum/ai'
 import { describe, expect, it } from 'vitest'
 
 import { withModelLogging, type ModelCall } from '#/tutor/logging.ts'
@@ -13,33 +13,34 @@ function recorder() {
   return { calls, log: { modelCall: (call: ModelCall) => calls.push(call), tutorRequest: () => undefined } }
 }
 
-function* failingText(error: Error) {
-  yield 'a'
-
-  throw error
-}
-
-function rejectWith(error: Error): Promise<never> {
-  return Promise.reject(error)
-}
-
-function failingModel(error: Error): ModelPort {
+function failingChunks(error: Error): AsyncIterable<ModelChunk> {
   return {
-    stream() {
-      return { text: failingText(error), reply: () => rejectWith(error) }
+    [Symbol.asyncIterator]() {
+      let sent = false
+
+      return {
+        next() {
+          if (!sent) {
+            sent = true
+
+            return Promise.resolve({ done: false, value: { type: 'text', text: 'a' } })
+          }
+
+          return Promise.reject(error)
+        },
+      }
     },
   }
 }
 
-async function consume(text: AsyncIterable<string> | Iterable<string>) {
-  for await (const delta of text) expect(delta).toBeTypeOf('string')
+function failingModel(error: Error): ModelPort {
+  return {
+    stream: () => failingChunks(error),
+  }
 }
 
 async function drain(model: ModelPort, signal: AbortSignal) {
-  const stream = model.stream(request(signal))
-
-  await consume(stream.text).catch(() => undefined)
-  await stream.reply().catch(() => undefined)
+  await collectReply(model.stream(request(signal))).catch(() => undefined)
 }
 
 describe('withModelLogging', () => {
@@ -48,7 +49,21 @@ describe('withModelLogging', () => {
 
     await drain(withModelLogging(failingModel(new Error('boom')), log), new AbortController().signal)
 
-    expect(calls).toEqual([{ purpose: 'turn', outcome: 'error', latencyMs: expect.any(Number) }])
+    expect(calls).toEqual([{ purpose: 'turn', outcome: 'error', latencyMs: expect.any(Number), reply: undefined }])
+  })
+
+  it('GIVEN a model that throws synchronously on stream start, WHEN the stream is consumed, THEN the error call is still recorded', async () => {
+    const { calls, log } = recorder()
+
+    const syncThrowing: ModelPort = {
+      stream() {
+        throw new Error('sync boom')
+      },
+    }
+
+    await drain(withModelLogging(syncThrowing, log), new AbortController().signal)
+
+    expect(calls).toEqual([{ purpose: 'turn', outcome: 'error', latencyMs: expect.any(Number), reply: undefined }])
   })
 
   it('GIVEN a model that fails after the browser left, WHEN the stream is consumed, THEN the call is recorded as aborted', async () => {

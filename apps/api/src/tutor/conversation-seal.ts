@@ -16,7 +16,13 @@ function mac(key: SealKey, messages: readonly TutorMessage[]) {
 }
 
 export function createConversationSeal({ current, previous }: SealKeys): ConversationSeal {
-  const accepted = new Map([current, ...previous].map(key => [key.id, key]))
+  const accepted = new Map<string, SealKey>([[current.id, current]])
+
+  for (const key of previous) {
+    if (accepted.has(key.id)) throw new Error(`Duplicate conversation seal key id: ${key.id}`)
+
+    accepted.set(key.id, key)
+  }
 
   return {
     sign: messages => `${current.id}.${mac(current, messages)}`,

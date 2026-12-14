@@ -32,7 +32,21 @@ function sealKeys(): SealKeys {
   }
 }
 
-const model = isModelConfigured(env) ? createModelPort(createModelClient(env), env) : undefined
+const aiConfig = {
+  baseUrl: env.AI_BASE_URL,
+  apiKey: env.AI_API_KEY,
+  model: env.AI_MODEL,
+  scopeModel: env.AI_SCOPE_MODEL,
+}
+
+const deadlines = {
+  requestMs: env.AI_REQUEST_TIMEOUT_MS,
+  firstTokenMs: env.AI_FIRST_TOKEN_TIMEOUT_MS,
+  stallMs: env.AI_STALL_TIMEOUT_MS,
+  turnMs: env.AI_TURN_TIMEOUT_MS,
+}
+
+const model = isModelConfigured(aiConfig) ? createModelPort(createModelClient(aiConfig), aiConfig) : undefined
 
 const redis = env.REDIS_URL
   ? new Redis(env.REDIS_URL, { enableOfflineQueue: false, maxRetriesPerRequest: 1 })
@@ -41,7 +55,7 @@ const redis = env.REDIS_URL
 const tutor = createTutorRoutes({
   model,
   logger: apiLogger,
-  models: env,
+  deadlines,
   usage: env.TUTOR_UNLIMITED ? UNLIMITED_USAGE : createUsageLimits(redis),
   seal: createConversationSeal(sealKeys()),
   trustProxy: env.TRUST_PROXY,

@@ -1,7 +1,11 @@
 import Anthropic from '@anthropic-ai/sdk'
-import type { env } from '@gravitum/env/api'
 
-export type AiConfig = Pick<typeof env, 'AI_BASE_URL' | 'AI_API_KEY' | 'AI_MODEL' | 'AI_SCOPE_MODEL'>
+export type AiConfig = {
+  readonly baseUrl?: string | undefined
+  readonly apiKey?: string | undefined
+  readonly model: string
+  readonly scopeModel: string
+}
 
 export type ProviderProfile = 'anthropic' | 'local'
 
@@ -19,15 +23,17 @@ export type ModelRequest = {
 export type TokenUsage = { readonly inputTokens: number; readonly outputTokens: number }
 
 export type ModelReply = {
+  readonly model: string
   readonly stopReason: string | null
   readonly content: Array<Anthropic.TextBlockParam | Anthropic.ToolUseBlockParam>
   readonly usage: TokenUsage
 }
 
-export type ModelStream = {
-  readonly text: AsyncIterable<string> | Iterable<string>
-  reply(): Promise<ModelReply>
-}
+export type ModelChunk =
+  | { readonly type: 'text'; readonly text: string }
+  | { readonly type: 'reply'; readonly reply: ModelReply }
+
+export type ModelStream = AsyncIterable<ModelChunk>
 
 export type ModelPort = {
   stream(request: ModelRequest): ModelStream
@@ -35,20 +41,20 @@ export type ModelPort = {
 
 const LOCAL_API_KEY = 'local'
 
-export function providerProfile(config: Pick<AiConfig, 'AI_BASE_URL'>): ProviderProfile {
-  return config.AI_BASE_URL === undefined ? 'anthropic' : 'local'
+export function providerProfile(config: Pick<AiConfig, 'baseUrl'>): ProviderProfile {
+  return config.baseUrl === undefined ? 'anthropic' : 'local'
 }
 
-export function isModelConfigured(config: Pick<AiConfig, 'AI_BASE_URL' | 'AI_API_KEY'>) {
-  return config.AI_BASE_URL !== undefined || config.AI_API_KEY !== undefined
+export function isModelConfigured(config: Pick<AiConfig, 'baseUrl' | 'apiKey'>) {
+  return config.baseUrl !== undefined || config.apiKey !== undefined
 }
 
-export function createModelClient(config: Pick<AiConfig, 'AI_BASE_URL' | 'AI_API_KEY'>) {
+export function createModelClient(config: Pick<AiConfig, 'baseUrl' | 'apiKey'>) {
   const local = providerProfile(config) === 'local'
 
   return new Anthropic({
-    baseURL: config.AI_BASE_URL ?? null,
-    apiKey: config.AI_API_KEY ?? (local ? LOCAL_API_KEY : null),
+    baseURL: config.baseUrl ?? null,
+    apiKey: config.apiKey ?? (local ? LOCAL_API_KEY : null),
   })
 }
 
@@ -76,6 +82,7 @@ export function anthropicParams(model: string, request: ModelRequest) {
 type RawStreamEvent = Anthropic.RawMessageStreamEvent | Anthropic.Beta.BetaRawMessageStreamEvent
 
 type RawMessage = {
+  readonly model?: string | undefined
   readonly stop_reason: string | null
   readonly content: ReadonlyArray<Anthropic.ContentBlock | Anthropic.Beta.BetaContentBlock>
   readonly usage: {
@@ -86,7 +93,9 @@ type RawMessage = {
   }
 }
 
-function toReply(message: RawMessage): ModelReply {
+type ProviderStream = AsyncIterable<RawStreamEvent> & { finalMessage(): Promise<RawMessage> }
+
+function toReply(message: RawMessage, fallbackModel: string): ModelReply {
   const content = message.content.flatMap((block): ModelReply['content'] => {
     if (block.type === 'text') return [{ type: 'text', text: block.text }]
 
@@ -102,48 +111,61 @@ function toReply(message: RawMessage): ModelReply {
   const inputTokens =
     usage.input_tokens + (usage.cache_creation_input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0)
 
-  return { stopReason: message.stop_reason, content, usage: { inputTokens, outputTokens: usage.output_tokens } }
+  return {
+    model: message.model ?? fallbackModel,
+    stopReason: message.stop_reason,
+    content,
+    usage: { inputTokens, outputTokens: usage.output_tokens },
+  }
 }
 
-export function modelFor(config: Pick<AiConfig, 'AI_MODEL' | 'AI_SCOPE_MODEL'>, purpose: ModelPurpose) {
-  return purpose === 'scope' ? config.AI_SCOPE_MODEL : config.AI_MODEL
+function modelFor(config: Pick<AiConfig, 'model' | 'scopeModel'>, purpose: ModelPurpose) {
+  return purpose === 'scope' ? config.scopeModel : config.model
+}
+
+async function* streamChunks(stream: ProviderStream, fallbackModel: string): AsyncGenerator<ModelChunk> {
+  for await (const event of stream) {
+    if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
+      yield { type: 'text', text: event.delta.text }
+    }
+  }
+
+  yield { type: 'reply', reply: toReply(await stream.finalMessage(), fallbackModel) }
+}
+
+export async function collectReply(stream: ModelStream): Promise<ModelReply> {
+  let reply: ModelReply | undefined
+
+  for await (const chunk of stream) {
+    if (chunk.type === 'reply') reply = chunk.reply
+  }
+
+  if (!reply) throw new Error('Model stream ended without a reply')
+
+  return reply
 }
 
 export function createModelPort(
   client: Anthropic,
-  config: Pick<AiConfig, 'AI_BASE_URL' | 'AI_MODEL' | 'AI_SCOPE_MODEL'>,
+  config: Pick<AiConfig, 'baseUrl' | 'model' | 'scopeModel'>,
 ): ModelPort {
   if (providerProfile(config) === 'local') {
     return {
       stream(request) {
-        const stream = client.messages.stream(localParams(modelFor(config, request.purpose), request), {
-          signal: request.signal,
-        })
+        const selected = modelFor(config, request.purpose)
+        const stream = client.messages.stream(localParams(selected, request), { signal: request.signal })
 
-        return {
-          text: textDeltas(stream),
-          reply: async () => toReply(await stream.finalMessage()),
-        }
+        return streamChunks(stream, selected)
       },
     }
   }
 
   return {
     stream(request) {
-      const stream = client.beta.messages.stream(anthropicParams(modelFor(config, request.purpose), request), {
-        signal: request.signal,
-      })
+      const selected = modelFor(config, request.purpose)
+      const stream = client.beta.messages.stream(anthropicParams(selected, request), { signal: request.signal })
 
-      return {
-        text: textDeltas(stream),
-        reply: async () => toReply(await stream.finalMessage()),
-      }
+      return streamChunks(stream, selected)
     },
-  }
-}
-
-async function* textDeltas(events: AsyncIterable<RawStreamEvent>): AsyncGenerator<string> {
-  for await (const event of events) {
-    if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') yield event.delta.text
   }
 }

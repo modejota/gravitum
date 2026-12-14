@@ -1,11 +1,4 @@
-import {
-  TUTOR_PROMPT_VERSION,
-  modelFor,
-  type AiConfig,
-  type ModelPort,
-  type ModelPurpose,
-  type ModelReply,
-} from '@gravitum/ai'
+import { TUTOR_PROMPT_VERSION, type ModelChunk, type ModelPort, type ModelPurpose, type ModelReply } from '@gravitum/ai'
 import pino, { type DestinationStream, type Logger } from 'pino'
 
 export type RequestOutcome =
@@ -34,8 +27,6 @@ export type RequestLog = {
 
 export type RequestContext = { readonly requestId: string; readonly route: string }
 
-export type LoggedModels = Pick<AiConfig, 'AI_MODEL' | 'AI_SCOPE_MODEL'>
-
 export function createLogger(destination?: DestinationStream): Logger {
   return pino(
     {
@@ -51,7 +42,7 @@ function elapsedSince(startedAt: number) {
   return Math.round(performance.now() - startedAt)
 }
 
-export function createRequestLog(logger: Logger, context: RequestContext, models: LoggedModels): RequestLog {
+export function createRequestLog(logger: Logger, context: RequestContext): RequestLog {
   const startedAt = performance.now()
   const base = { ...context, promptVersion: TUTOR_PROMPT_VERSION }
 
@@ -60,7 +51,7 @@ export function createRequestLog(logger: Logger, context: RequestContext, models
       const fields = {
         event: 'model_call',
         ...base,
-        model: modelFor(models, purpose),
+        model: reply?.model,
         purpose,
         inputTokens: reply?.usage.inputTokens,
         outputTokens: reply?.usage.outputTokens,
@@ -84,45 +75,27 @@ export function createRequestLog(logger: Logger, context: RequestContext, models
 
 export function withModelLogging(model: ModelPort, log: RequestLog): ModelPort {
   return {
-    stream(request) {
+    async *stream(request): AsyncGenerator<ModelChunk> {
       const startedAt = performance.now()
-      const stream = model.stream(request)
-      let recorded = false
+      let reply: ModelReply | undefined
 
-      const record = (outcome: ModelCallOutcome, reply?: ModelReply) => {
-        if (recorded) return
+      try {
+        for await (const chunk of model.stream(request)) {
+          if (chunk.type === 'reply') reply = chunk.reply
 
-        recorded = true
-        log.modelCall({ purpose: request.purpose, outcome, latencyMs: elapsedSince(startedAt), reply })
-      }
-
-      const failure = () => (request.signal.aborted ? 'aborted' : 'error')
-
-      async function* loggedText() {
-        try {
-          for await (const delta of stream.text) yield delta
-        } catch (error) {
-          record(failure())
-
-          throw error
+          yield chunk
         }
-      }
 
-      return {
-        text: loggedText(),
-        async reply() {
-          try {
-            const reply = await stream.reply()
+        log.modelCall({ purpose: request.purpose, outcome: 'ok', latencyMs: elapsedSince(startedAt), reply })
+      } catch (error) {
+        log.modelCall({
+          purpose: request.purpose,
+          outcome: request.signal.aborted ? 'aborted' : 'error',
+          latencyMs: elapsedSince(startedAt),
+          reply,
+        })
 
-            record('ok', reply)
-
-            return reply
-          } catch (error) {
-            record(failure())
-
-            throw error
-          }
-        },
+        throw error
       }
     },
   }
