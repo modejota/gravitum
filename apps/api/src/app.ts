@@ -1,3 +1,6 @@
+import { randomBytes } from 'node:crypto'
+
+import { createModelClient, createModelPort, isModelConfigured } from '@gravitum/ai'
 import { HealthResponseSchema } from '@gravitum/contracts/health'
 import { env } from '@gravitum/env/api'
 import { createRoute, OpenAPIHono } from '@hono/zod-openapi'
@@ -5,8 +8,29 @@ import { Scalar } from '@scalar/hono-api-reference'
 import { logger } from 'hono/logger'
 import { requestId } from 'hono/request-id'
 import { secureHeaders } from 'hono/secure-headers'
+import { Redis } from 'ioredis'
+
+import { createConversationSeal } from '#/tutor/conversation-seal.ts'
+import { createLogger } from '#/tutor/logging.ts'
+import { createTutorRoutes } from '#/tutor/routes.ts'
+import { createUsageLimits, UNLIMITED_USAGE } from '#/tutor/usage-limits.ts'
 
 const API_VERSION = '0.0.0'
+
+const model = isModelConfigured(env) ? createModelPort(createModelClient(env), env) : undefined
+
+const redis = env.REDIS_URL
+  ? new Redis(env.REDIS_URL, { enableOfflineQueue: false, maxRetriesPerRequest: 1 })
+  : undefined
+
+const tutor = createTutorRoutes({
+  model,
+  logger: createLogger(),
+  models: env,
+  usage: env.TUTOR_UNLIMITED ? UNLIMITED_USAGE : createUsageLimits(redis),
+  seal: createConversationSeal(env.TUTOR_SEAL_SECRET ?? randomBytes(32).toString('base64url')),
+  trustProxy: env.TRUST_PROXY,
+})
 
 const healthRoute = createRoute({
   method: 'get',
@@ -32,6 +56,8 @@ app.use(requestId())
 app.use(secureHeaders())
 
 app.openapi(healthRoute, c => c.json({ status: 'ok' as const, version: API_VERSION, uptime: process.uptime() }, 200))
+
+app.route('/', tutor)
 
 app.doc31('/openapi.json', {
   openapi: '3.1.0',

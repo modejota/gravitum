@@ -1,0 +1,179 @@
+import type Anthropic from '@anthropic-ai/sdk'
+import {
+  ClientToolCallSchema,
+  type ClientToolCall,
+  type TurnEvent,
+  type TurnRequest,
+  type TutorMessage,
+} from '@gravitum/contracts/tutor'
+import { z } from 'zod'
+
+import { describeModelError } from '#/errors.ts'
+import type { ModelPort, ModelReply } from '#/model.ts'
+import { systemBlocks } from '#/prompt.ts'
+import { checkScope, OFF_TOPIC_REPLY } from '#/scope.ts'
+import { isClientTool, isServerTool, runServerTool, SERVER_TOOL_DEFINITIONS, TUTOR_TOOLS } from '#/tools.ts'
+
+export const MAX_SERVER_TOOL_ITERATIONS = 4
+
+export const MAX_CLIENT_TOOL_ROUNDS = 4
+
+const NARRATE_NOW: Anthropic.TextBlockParam = {
+  type: 'text',
+  text: 'Ya has actuado sobre la página varias veces seguidas. No pidas más acciones: explica ahora al alumno, con palabras, lo que has medido.',
+}
+
+export const TURN_MAX_TOKENS = 1500
+
+type ToolUse = Anthropic.ToolUseBlockParam
+
+export function toMessageParams(messages: readonly TutorMessage[]): Anthropic.MessageParam[] {
+  return messages.map(message => {
+    if (message.role === 'assistant') {
+      return {
+        role: 'assistant',
+        content: message.content.map(part =>
+          part.type === 'text'
+            ? { type: 'text', text: part.text }
+            : { type: 'tool_use', id: part.id, name: part.name, input: part.input },
+        ),
+      }
+    }
+
+    return {
+      role: 'user',
+      content: message.content.map(part =>
+        part.type === 'text'
+          ? { type: 'text', text: part.text }
+          : { type: 'tool_result', tool_use_id: part.toolUseId, content: part.content, is_error: part.isError },
+      ),
+    }
+  })
+}
+
+function toolUses(reply: ModelReply) {
+  return reply.content.filter(block => block.type === 'tool_use')
+}
+
+function validClientCalls(uses: readonly ToolUse[]): ClientToolCall[] {
+  return uses
+    .filter(use => isClientTool(use.name))
+    .map(use => ClientToolCallSchema.safeParse(use))
+    .filter(result => result.success)
+    .map(result => result.data)
+}
+
+function rejection(use: ToolUse) {
+  const parsed = ClientToolCallSchema.safeParse(use)
+
+  return parsed.success ? 'Llamada no válida.' : z.prettifyError(parsed.error)
+}
+
+function toolResults(uses: readonly ToolUse[]): Anthropic.ToolResultBlockParam[] {
+  return uses.map(use => {
+    if (!isServerTool(use.name)) {
+      return { type: 'tool_result', tool_use_id: use.id, content: rejection(use), is_error: true }
+    }
+
+    const { content, isError } = runServerTool(use.name, use.input)
+
+    return { type: 'tool_result', tool_use_id: use.id, content, is_error: isError }
+  })
+}
+
+function endingOf(reply: ModelReply, uses: readonly ToolUse[]) {
+  if (reply.stopReason === 'refusal') return 'refusal'
+
+  if (reply.stopReason === 'max_tokens') return 'max_tokens'
+
+  if (uses.length === 0) return 'end_turn'
+
+  return undefined
+}
+
+type TurnState = {
+  readonly model: ModelPort
+  readonly system: Anthropic.TextBlockParam[]
+  readonly tools: Anthropic.Tool[]
+  readonly messages: Anthropic.MessageParam[]
+  readonly signal: AbortSignal
+}
+
+async function* serverToolLoop(state: TurnState, iterationsLeft: number): AsyncGenerator<TurnEvent> {
+  if (iterationsLeft === 0) {
+    yield { type: 'done', reason: 'max_iterations' }
+
+    return
+  }
+
+  const { model, system, tools, messages, signal } = state
+
+  signal.throwIfAborted()
+
+  const stream = model.stream({ purpose: 'turn', system, messages, tools, maxTokens: TURN_MAX_TOKENS, signal })
+
+  for await (const text of stream.text) yield { type: 'text-delta', text }
+
+  const reply = await stream.reply()
+  const uses = toolUses(reply)
+  const ending = endingOf(reply, uses)
+
+  if (ending) {
+    yield { type: 'done', reason: ending }
+
+    return
+  }
+
+  const calls = validClientCalls(uses)
+
+  if (calls.length > 0) {
+    yield { type: 'tool-calls', calls }
+
+    return
+  }
+
+  messages.push({ role: 'assistant', content: reply.content }, { role: 'user', content: toolResults(uses) })
+  yield* serverToolLoop(state, iterationsLeft - 1)
+}
+
+function clientRoundsSinceStudentSpoke(messages: readonly TutorMessage[]) {
+  const studentSpoke = messages.findLastIndex(
+    message => message.role === 'user' && message.content.some(part => part.type === 'text'),
+  )
+
+  return messages.slice(studentSpoke + 1).filter(message => message.role === 'assistant').length
+}
+
+export async function* runTutorTurn(
+  model: ModelPort,
+  request: TurnRequest,
+  signal: AbortSignal,
+): AsyncGenerator<TurnEvent> {
+  const mustNarrate = clientRoundsSinceStudentSpoke(request.messages) >= MAX_CLIENT_TOOL_ROUNDS
+  const system = systemBlocks(request.context, request.profile, request.locale)
+
+  const state = {
+    model,
+    system: mustNarrate ? [...system, NARRATE_NOW] : system,
+    tools: mustNarrate ? SERVER_TOOL_DEFINITIONS : TUTOR_TOOLS,
+    messages: toMessageParams(request.messages),
+    signal,
+  }
+
+  try {
+    signal.throwIfAborted()
+
+    if ((await checkScope(model, request.messages, signal)) === 'off_topic') {
+      yield { type: 'text-delta', text: OFF_TOPIC_REPLY[request.locale] }
+      yield { type: 'done', reason: 'off_topic' }
+
+      return
+    }
+
+    yield* serverToolLoop(state, MAX_SERVER_TOOL_ITERATIONS)
+  } catch (error) {
+    if (signal.aborted) return
+
+    yield { type: 'error', ...describeModelError(error) }
+  }
+}
