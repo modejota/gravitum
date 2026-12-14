@@ -4,7 +4,7 @@ import { expect, type Page } from '@playwright/test'
 import { Given, Then, When } from '#e2e/steps/fixtures.ts'
 import { hydrated } from '#e2e/steps/hydration.ts'
 
-const SEAL = 'a'.repeat(43)
+const SEAL = `k1.${'a'.repeat(43)}`
 
 const LIVE_STATUS = {
   ai: 'live',

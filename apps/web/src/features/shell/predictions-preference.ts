@@ -1,8 +1,12 @@
 import { useSyncExternalStore } from 'react'
 
+import { browserStorage, readStorage, writeStorage } from '#/lib/safe-storage.ts'
+
 const STORAGE_KEY = 'gravitum.predictions'
 
 const listeners = new Set<() => void>()
+
+let fallbackEnabled = true
 
 function subscribe(listener: () => void) {
   listeners.add(listener)
@@ -15,11 +19,16 @@ function subscribe(listener: () => void) {
 }
 
 function enabled() {
-  return window.localStorage.getItem(STORAGE_KEY) !== 'off'
+  const stored = readStorage(browserStorage('local'), STORAGE_KEY)
+
+  if (stored === null) return fallbackEnabled
+
+  return stored !== 'off'
 }
 
 export function setPredictionsEnabled(next: boolean) {
-  window.localStorage.setItem(STORAGE_KEY, next ? 'on' : 'off')
+  fallbackEnabled = next
+  writeStorage(browserStorage('local'), STORAGE_KEY, next ? 'on' : 'off')
 
   for (const listener of listeners) listener()
 }

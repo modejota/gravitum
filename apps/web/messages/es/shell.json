@@ -22,5 +22,12 @@
     "body": "Puede que el enlace tenga una errata. Vuelve al índice.",
     "home": "Volver al índice",
     "orbits": "o ver las órbitas del libro II"
-  }
+  },
+  "error": {
+    "title": "Algo ha fallado",
+    "body": "La página ha encontrado un error inesperado. Puedes reintentar o volver al índice.",
+    "retry": "Reintentar",
+    "home": "Volver al índice"
+  },
+  "stageUnavailable": "La escena 3D no se pudo abrir en este dispositivo. El resto del capítulo sigue disponible."
 }

@@ -14,6 +14,7 @@ import { TutorPanel } from '#/features/tutor/tutor-panel.tsx'
 import { TutorSession } from '#/features/tutor/tutor-session.ts'
 import { useRouter } from '#/i18n/navigation.ts'
 import { pathnameWithoutLocale } from '#/i18n/pathname.ts'
+import { browserStorage } from '#/lib/safe-storage.ts'
 
 export function TutorProvider({ children }: { children: ReactNode }) {
   const router = useRouter()
@@ -30,9 +31,13 @@ export function TutorProvider({ children }: { children: ReactNode }) {
           openBook: () => router.push('/gravity'),
         }),
         pageContext: () => currentPageContext(pathnameWithoutLocale(window.location.pathname)),
-        locale: () => LocaleSchema.parse(document.documentElement.lang),
+        locale: () => {
+          const parsed = LocaleSchema.safeParse(document.documentElement.lang)
+
+          return parsed.success ? parsed.data : 'es'
+        },
         fetchStatus,
-        storage: typeof window === 'undefined' ? undefined : window.sessionStorage,
+        storage: browserStorage('session'),
         history: openConversationHistory(),
       }),
   )

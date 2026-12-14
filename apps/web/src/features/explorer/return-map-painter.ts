@@ -7,12 +7,7 @@ const FAR = 1
 
 const MARK = 7
 
-export function paintReturnMap(
-  canvas: HTMLCanvasElement,
-  distances: Float32Array,
-  scanned: number,
-  at: LaunchVelocity,
-) {
+export function paintReturnMap(canvas: HTMLCanvasElement, distances: Float32Array, at: LaunchVelocity) {
   const context = canvas.getContext('2d')
 
   if (!context) return
@@ -30,9 +25,12 @@ export function paintReturnMap(
   context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
   context.clearRect(0, 0, rect.width, rect.height)
 
-  for (let row = 0; row < scanned; row++) {
+  for (let row = 0; row < RETURN_MAP.cells; row++) {
     for (let column = 0; column < RETURN_MAP.cells; column++) {
-      const distance = distances[row * RETURN_MAP.cells + column] ?? Infinity
+      const distance = distances[row * RETURN_MAP.cells + column] ?? Number.NaN
+
+      if (Number.isNaN(distance)) continue
+
       const collision = distance === Infinity
 
       context.fillStyle = collision ? rubric : ink

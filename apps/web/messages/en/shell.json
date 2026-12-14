@@ -22,5 +22,12 @@
     "body": "The link may have a typo. Head back to the contents.",
     "home": "Back to the contents",
     "orbits": "or see the orbits in Book II"
-  }
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "The page hit an unexpected error. You can try again or head back to the contents.",
+    "retry": "Try again",
+    "home": "Back to the contents"
+  },
+  "stageUnavailable": "The 3D scene couldn’t open on this device. The rest of the chapter is still available."
 }

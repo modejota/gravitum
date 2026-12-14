@@ -84,7 +84,16 @@ export function openConversationHistory(): ConversationHistory | undefined {
   if (typeof indexedDB === 'undefined') return undefined
 
   let database: Promise<IDBDatabase> | undefined
-  const connect = () => (database ??= openDatabase())
+
+  const connect = () => {
+    database ??= openDatabase().catch(error => {
+      database = undefined
+
+      throw error
+    })
+
+    return database
+  }
 
   return {
     async list() {

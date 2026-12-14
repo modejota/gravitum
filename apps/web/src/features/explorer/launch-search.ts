@@ -1,8 +1,9 @@
 import type { Attempt, LaunchVelocity } from '@gravitum/physics/explorer'
 
 import type { LaunchReply, LaunchRequest } from '#/features/explorer/launch.worker.ts'
+import { browserWorker, type WorkerChannel, type WorkerFactory } from '#/lib/worker-runner.ts'
 
-export type LaunchPhase = 'measuring' | 'refining' | 'ready'
+export type LaunchPhase = 'measuring' | 'refining' | 'ready' | 'failed'
 
 export type LaunchView = {
   readonly velocity: LaunchVelocity
@@ -10,13 +11,19 @@ export type LaunchView = {
   readonly phase: LaunchPhase
 }
 
+const defaultLaunchWorker = browserWorker<LaunchRequest, LaunchReply>(
+  () => new Worker(new URL('./launch.worker.ts', import.meta.url), { type: 'module' }),
+)
+
 export class LaunchSearch {
   readonly #listeners = new Set<() => void>()
+  readonly #spawn: WorkerFactory<LaunchRequest, LaunchReply>
   #view: LaunchView
-  #worker: Worker | undefined
+  #worker: WorkerChannel<LaunchRequest> | undefined
   #request = 0
 
-  constructor(velocity: LaunchVelocity) {
+  constructor(velocity: LaunchVelocity, spawn: WorkerFactory<LaunchRequest, LaunchReply> = defaultLaunchWorker) {
+    this.#spawn = spawn
     this.#view = { velocity, attempt: undefined, phase: 'measuring' }
   }
 
@@ -52,15 +59,17 @@ export class LaunchSearch {
 
     const request: LaunchRequest = { kind, id: this.#request, velocity }
 
-    this.#ensureWorker().postMessage(request, { transfer: [] })
+    this.#ensureWorker().post(request)
   }
 
   #ensureWorker() {
     if (this.#worker) return this.#worker
 
-    const worker = new Worker(new URL('./launch.worker.ts', import.meta.url), { type: 'module' })
+    const worker = this.#spawn({
+      onMessage: reply => this.#receive(reply),
+      onError: () => this.#fail(),
+    })
 
-    worker.addEventListener('message', (event: MessageEvent<LaunchReply>) => this.#receive(event.data))
     this.#worker = worker
 
     return worker
@@ -70,6 +79,11 @@ export class LaunchSearch {
     if (id !== this.#request) return
 
     this.#update({ velocity: attempt.velocity, attempt, phase: kind === 'done' ? 'ready' : 'refining' })
+  }
+
+  #fail() {
+    this.dispose()
+    this.#update({ phase: 'failed' })
   }
 
   #update(change: Partial<LaunchView>) {

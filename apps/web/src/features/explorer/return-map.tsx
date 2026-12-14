@@ -12,7 +12,7 @@ type ReturnMapProps = { at: LaunchVelocity; onPick: (velocity: LaunchVelocity) =
 export function ReturnMap({ at, onPick }: ReturnMapProps) {
   const t = useTranslations('explorer.map')
   const [scan] = useState(() => new ReturnMapScan())
-  const { distances, scanned } = useSyncExternalStore(scan.subscribe, scan.snapshot, scan.snapshot)
+  const { distances, scanned, failed } = useSyncExternalStore(scan.subscribe, scan.snapshot, scan.snapshot)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const pickAt = useEffectEvent(onPick)
 
@@ -27,7 +27,7 @@ export function ReturnMap({ at, onPick }: ReturnMapProps) {
 
     if (!canvas) return undefined
 
-    const paint = () => paintReturnMap(canvas, distances, scanned, at)
+    const paint = () => paintReturnMap(canvas, distances, at)
     const pick = (event: MouseEvent) => pickAt(velocityAt(canvas, event.clientX, event.clientY))
     const observer = new ResizeObserver(paint)
 
@@ -39,7 +39,7 @@ export function ReturnMap({ at, onPick }: ReturnMapProps) {
       observer.disconnect()
       canvas.removeEventListener('click', pick)
     }
-  }, [distances, scanned, at])
+  }, [distances, at])
 
   return (
     <figure className="flex flex-col gap-3">
@@ -51,7 +51,7 @@ export function ReturnMap({ at, onPick }: ReturnMapProps) {
         <span className="font-heading text-rubric">{t('plate')}.</span>{' '}
         <span className="italic">{t('caption', { horizon: String(SEARCH_HORIZON) })}</span>
       </figcaption>
-      {scanned < RETURN_MAP.cells && (
+      {!failed && scanned < RETURN_MAP.cells && (
         <output className="text-base text-muted-foreground italic">
           {t('scanning', { scanned, total: RETURN_MAP.cells })}
         </output>

@@ -26,6 +26,7 @@ import {
   type ConversationRecord,
 } from '#/features/tutor/conversation-history.ts'
 import { TutorRequestError } from '#/features/tutor/turn-stream.ts'
+import { readJsonStorage, writeStorage } from '#/lib/safe-storage.ts'
 
 export type ToolResultPart = Extract<TutorMessage, { role: 'user' }>['content'][number]
 
@@ -136,10 +137,10 @@ export class TutorSession {
 
     this.#restored = true
 
-    const saved = SavedSessionSchema.safeParse(JSON.parse(this.#ports.storage?.getItem(STORAGE_KEY) ?? 'null'))
+    const saved = readJsonStorage(this.#ports.storage, STORAGE_KEY, input => SavedSessionSchema.safeParse(input))
 
-    if (saved.success) {
-      const { origin, detached, ...snapshot } = saved.data
+    if (saved) {
+      const { origin, detached, ...snapshot } = saved
 
       this.#origin = origin
       this.#detached = detached
@@ -307,6 +308,8 @@ export class TutorSession {
   #update(change: Partial<TutorSnapshot>) {
     this.#snapshot = { ...this.#snapshot, ...change }
 
+    for (const listener of this.#listeners) listener()
+
     if (
       this.#restored &&
       ('messages' in change || 'seal' in change || 'mastery' in change || 'misconceptions' in change)
@@ -314,13 +317,12 @@ export class TutorSession {
       const { messages, seal, mastery, misconceptions } = this.#snapshot
 
       this.#saveConversation()
-      this.#ports.storage?.setItem(
+      writeStorage(
+        this.#ports.storage,
         STORAGE_KEY,
         JSON.stringify({ messages, seal, origin: this.#origin, detached: this.#detached, mastery, misconceptions }),
       )
     }
-
-    for (const listener of this.#listeners) listener()
   }
 
   async #discard(id: string) {

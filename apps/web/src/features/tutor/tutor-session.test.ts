@@ -7,15 +7,23 @@ import type { ConversationHistory, ConversationRecord } from '#/features/tutor/c
 import { TutorRequestError } from '#/features/tutor/turn-stream.ts'
 import { TutorSession, type TutorPorts } from '#/features/tutor/tutor-session.ts'
 
-const SEAL_A = 'a'.repeat(43)
+const SEAL_A = `k1.${'a'.repeat(43)}`
 
-const SEAL_B = 'b'.repeat(43)
+const SEAL_B = `k1.${'b'.repeat(43)}`
 
 const QUOTA = { limit: 1000, used: 10, resetsAt: null }
 
 type ScriptedTurn = readonly TurnEvent[] | TutorRequestError
 
-function sessionWith(turns: readonly ScriptedTurn[], saved?: string, history?: ConversationHistory) {
+function isSavedString(value: string | TutorPorts['storage']): value is string {
+  return typeof value === 'string'
+}
+
+function sessionWith(
+  turns: readonly ScriptedTurn[],
+  saved?: string | TutorPorts['storage'],
+  history?: ConversationHistory,
+) {
   const requests: TurnRequest[] = []
   const script = [...turns]
 
@@ -43,7 +51,7 @@ function sessionWith(turns: readonly ScriptedTurn[], saved?: string, history?: C
     pageContext: () => ({ page: 'home' }),
     locale: () => 'en',
     fetchStatus: () => Promise.resolve({ ai: 'live', quota: QUOTA }),
-    storage: saved === undefined ? undefined : { getItem: () => saved, setItem: () => undefined },
+    storage: isSavedString(saved) ? { getItem: () => saved, setItem: () => undefined } : saved,
     history,
   }
 
@@ -235,5 +243,49 @@ describe('TutorSession', () => {
 
     expect(session.snapshot().history.map(record => record.title)).toEqual(['Segunda pregunta'])
     expect(session.snapshot().messages).toEqual([])
+  })
+
+  it('GIVEN corrupt JSON in session storage, WHEN restored, THEN it degrades to a clean empty session without throwing', () => {
+    const corrupt = {
+      getItem: () => '{not-valid-json',
+      setItem: () => undefined,
+    }
+
+    const { session } = sessionWith([], corrupt)
+
+    expect(() => session.restore()).not.toThrow()
+    expect(session.snapshot().messages).toEqual([])
+  })
+
+  it('GIVEN session storage that throws QuotaExceededError on write, WHEN a question is asked, THEN listeners still update and the turn finishes', async () => {
+    const full = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('QuotaExceededError')
+      },
+    }
+
+    const { session } = sessionWith(
+      [
+        [
+          { type: 'text-delta', text: 'Funciona.' },
+          { type: 'done', reason: 'end_turn' },
+        ],
+      ],
+      full,
+    )
+
+    let notifications = 0
+
+    session.subscribe(() => {
+      notifications += 1
+    })
+
+    session.restore()
+    await session.ask('¿Sigue funcionando?')
+
+    expect(notifications).toBeGreaterThan(0)
+    expect(session.snapshot().status).toEqual({ kind: 'idle' })
+    expect(session.snapshot().messages).toHaveLength(2)
   })
 })
