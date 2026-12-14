@@ -9,6 +9,7 @@ import type { Group, Mesh } from 'three'
 
 import { ORBIT_INKS } from '#/features/three-body/orbit-facts.ts'
 import { PauseIcon, PlayIcon } from '#/lib/player-icons.tsx'
+import { useElementActive } from '#/lib/use-element-active.ts'
 import { usePrefersReducedMotion } from '#/lib/use-prefers-reduced-motion.ts'
 
 type OrbitModelProps = { slug: OrbitSlug; label: string }
@@ -36,14 +37,16 @@ const TILT: [number, number, number] = [0.15, 0, 0]
 export function OrbitModel({ slug, label }: OrbitModelProps) {
   const t = useTranslations('threeBody.player')
   const reducedMotion = usePrefersReducedMotion()
+  const containerRef = useRef<HTMLDivElement>(null)
+  const active = useElementActive(containerRef)
   const [choice, setChoice] = useState<'play' | 'pause' | null>(null)
   const animated = choice === null ? !reducedMotion : choice === 'play'
 
   return (
-    <div className="relative size-full">
+    <div ref={containerRef} className="relative size-full">
       <span className="sr-only">{label}</span>
-      <Canvas aria-hidden frameloop={animated ? 'always' : 'demand'} dpr={PIXEL_RATIO} camera={CAMERA}>
-        <OrbitScene slug={slug} animated={animated} />
+      <Canvas aria-hidden frameloop={animated && active ? 'always' : 'demand'} dpr={PIXEL_RATIO} camera={CAMERA}>
+        <OrbitScene slug={slug} animated={animated && active} />
       </Canvas>
       <button
         type="button"
@@ -120,7 +123,13 @@ function OrbitScene({ slug, animated }: { slug: OrbitSlug; animated: boolean }) 
 function bodyTracks(slug: OrbitSlug) {
   const orbit = orbitBySlug(slug)
   const { positions } = traceOrbit(orbit.initial, orbit.period)
-  const reach = Math.max(...positions.map(Math.abs))
+  let reach = 0
+
+  for (const coordinate of positions) {
+    const magnitude = Math.abs(coordinate)
+
+    if (magnitude > reach) reach = magnitude
+  }
 
   const laps = (body: number, count: number): PositionArgs => {
     const points = new Float32Array(SAMPLES_PER_PERIOD * count * 3)

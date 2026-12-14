@@ -78,14 +78,25 @@
   }
 
   .engraved-stroke {
+    @media (prefers-reduced-motion: no-preference) {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: engrave 2.6s var(--ease-out-expo) forwards;
+    }
+  }
+
+  .engraved-stroke.requested-motion {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    animation: engrave 2.6s var(--ease-out-expo) forwards;
+    animation: engrave var(--requested-duration, 2.6s) var(--ease-out-expo) forwards;
   }
 
   .falling-apple {
     transform-box: fill-box;
-    animation: apple-fall 5.5s 2;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: apple-fall 5.5s 2;
+    }
   }
 
   .dropping-ball {
@@ -97,7 +108,23 @@
 
   .falling-toward {
     transform-box: fill-box;
-    animation: fall-toward 0.9s cubic-bezier(0.333, 0, 0.667, 0.333) 1.2s forwards;
+    transform: translate(var(--fall-x), var(--fall-y));
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: none;
+      animation: fall-toward 0.9s cubic-bezier(0.333, 0, 0.667, 0.333) 1.2s forwards;
+    }
+  }
+
+  .deferred-section {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 48rem;
+  }
+
+  @supports not (content-visibility: auto) {
+    .deferred-section {
+      contain: layout style paint;
+    }
   }
 
   @keyframes fall-toward {
@@ -173,17 +200,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
-
-    .requested-motion {
-      animation-duration: var(--requested-duration, 2.6s) !important;
+    html {
+      scroll-behavior: auto;
     }
   }
 }

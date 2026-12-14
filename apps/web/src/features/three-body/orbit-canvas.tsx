@@ -27,44 +27,89 @@ export function OrbitCanvas({ orbit, positions, clock, playing, speed, trails }:
 
     const painter = new OrbitPainter(canvas, positions, orbit.period)
     let visible = true
-    let dirty = true
+    let pageVisible = !document.hidden
     let paintedTime = Number.NaN
     let previous = performance.now()
     let frame = 0
 
-    const resizeObserver = new ResizeObserver(() => {
-      painter.resize()
-      dirty = true
-    })
+    const paintNow = () => {
+      painter.paint(clock.time, trails)
+      paintedTime = clock.time
+    }
 
-    const visibilityObserver = new IntersectionObserver(([entry]) => {
-      visible = entry?.isIntersecting ?? true
-    })
+    const stop = () => {
+      if (frame === 0) return
+
+      cancelAnimationFrame(frame)
+      frame = 0
+    }
 
     const tick = (now: number) => {
+      frame = 0
+
+      if (!visible || !pageVisible) return
+
       const elapsed = Math.min(0.05, (now - previous) / 1000)
 
       previous = now
 
-      if (playing && visible) clock.advance((elapsed * speed * orbit.period) / SECONDS_PER_LAP)
+      if (playing) clock.advance((elapsed * speed * orbit.period) / SECONDS_PER_LAP)
 
-      if (visible && (dirty || clock.time !== paintedTime)) {
-        painter.paint(clock.time, trails)
-        paintedTime = clock.time
-        dirty = false
+      if (clock.time !== paintedTime) paintNow()
+
+      if (playing) frame = requestAnimationFrame(tick)
+    }
+
+    const schedule = () => {
+      if (!visible || !pageVisible) {
+        stop()
+
+        return
       }
 
-      frame = requestAnimationFrame(tick)
+      if (playing) {
+        if (frame === 0) {
+          previous = performance.now()
+          frame = requestAnimationFrame(tick)
+        }
+      } else {
+        stop()
+        paintNow()
+      }
     }
+
+    const resizeObserver = new ResizeObserver(() => {
+      painter.resize()
+
+      if (visible && pageVisible) paintNow()
+    })
+
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting ?? true
+      schedule()
+    })
+
+    const onVisibilityChange = () => {
+      pageVisible = !document.hidden
+      schedule()
+    }
+
+    const unsubscribeClock = clock.subscribe(() => {
+      if (!playing && visible && pageVisible && clock.time !== paintedTime) paintNow()
+    })
 
     resizeObserver.observe(canvas)
     visibilityObserver.observe(canvas)
-    frame = requestAnimationFrame(tick)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    paintNow()
+    schedule()
 
     return () => {
       cancelAnimationFrame(frame)
+      unsubscribeClock()
       resizeObserver.disconnect()
       visibilityObserver.disconnect()
+      document.removeEventListener('visibilitychange', onVisibilityChange)
     }
   }, [orbit.period, positions, clock, playing, speed, trails])
 

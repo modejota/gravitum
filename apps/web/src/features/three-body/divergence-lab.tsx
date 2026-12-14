@@ -169,35 +169,93 @@ function TwinCanvas({ divergence, clock, playing, period }: TwinCanvasProps) {
     const painter = new TwinPainter(canvas, divergence.reference, divergence.nudged)
     const lastSample = divergence.separation.length - 1
     let visible = true
+    let pageVisible = !document.hidden
+    let paintedSample = -1
     let previous = performance.now()
     let frame = 0
 
-    const resizeObserver = new ResizeObserver(() => painter.resize())
+    const currentSample = () => Math.min(lastSample, Math.floor((clock.time / period) * SAMPLES_PER_PERIOD))
 
-    const visibilityObserver = new IntersectionObserver(([entry]) => {
-      visible = entry?.isIntersecting ?? true
-    })
+    const paintNow = () => {
+      const sample = currentSample()
+
+      painter.paint(sample)
+      paintedSample = sample
+    }
+
+    const stop = () => {
+      if (frame === 0) return
+
+      cancelAnimationFrame(frame)
+      frame = 0
+    }
 
     const tick = (now: number) => {
+      frame = 0
+
+      if (!visible || !pageVisible) return
+
       const elapsed = Math.min(0.05, (now - previous) / 1000)
 
       previous = now
 
-      if (playing && visible) clock.advance((elapsed * period) / SECONDS_PER_LAP)
+      if (playing) clock.advance((elapsed * period) / SECONDS_PER_LAP)
 
-      if (visible) painter.paint(Math.min(lastSample, Math.floor((clock.time / period) * SAMPLES_PER_PERIOD)))
+      if (currentSample() !== paintedSample) paintNow()
 
-      frame = requestAnimationFrame(tick)
+      if (playing) frame = requestAnimationFrame(tick)
     }
+
+    const schedule = () => {
+      if (!visible || !pageVisible) {
+        stop()
+
+        return
+      }
+
+      if (playing) {
+        if (frame === 0) {
+          previous = performance.now()
+          frame = requestAnimationFrame(tick)
+        }
+      } else {
+        stop()
+        paintNow()
+      }
+    }
+
+    const resizeObserver = new ResizeObserver(() => {
+      painter.resize()
+
+      if (visible && pageVisible) paintNow()
+    })
+
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting ?? true
+      schedule()
+    })
+
+    const onVisibilityChange = () => {
+      pageVisible = !document.hidden
+      schedule()
+    }
+
+    const unsubscribeClock = clock.subscribe(() => {
+      if (!playing && visible && pageVisible && currentSample() !== paintedSample) paintNow()
+    })
 
     resizeObserver.observe(canvas)
     visibilityObserver.observe(canvas)
-    frame = requestAnimationFrame(tick)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    paintNow()
+    schedule()
 
     return () => {
       cancelAnimationFrame(frame)
+      unsubscribeClock()
       resizeObserver.disconnect()
       visibilityObserver.disconnect()
+      document.removeEventListener('visibilitychange', onVisibilityChange)
     }
   }, [divergence, clock, playing, period])
 

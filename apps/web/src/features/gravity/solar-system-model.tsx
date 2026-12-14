@@ -8,6 +8,7 @@ import type { Mesh } from 'three'
 
 import { PLANET_COLORS } from '#/features/gravity/planet-colors.ts'
 import { PauseIcon, PlayIcon } from '#/lib/player-icons.tsx'
+import { useElementActive } from '#/lib/use-element-active.ts'
 import { usePrefersReducedMotion } from '#/lib/use-prefers-reduced-motion.ts'
 
 type Triple = [number, number, number]
@@ -55,15 +56,23 @@ const SUN_SIZE: Triple = [0.32, 32, 16]
 export function SolarSystemModel() {
   const t = useTranslations('gravity.solar')
   const reducedMotion = usePrefersReducedMotion()
+  const stageRef = useRef<HTMLDivElement>(null)
+  const active = useElementActive(stageRef)
   const [choice, setChoice] = useState<'play' | 'pause' | null>(null)
   const running = choice === null ? !reducedMotion : choice === 'play'
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="aspect-[5/4] w-full">
+      <div ref={stageRef} className="aspect-[5/4] w-full">
         <span className="sr-only">{t('label')}</span>
-        <Canvas aria-hidden frameloop={running ? 'always' : 'demand'} dpr={PIXEL_RATIO} camera={CAMERA}>
-          <SolarSystem running={running} />
+        <Canvas
+          aria-hidden
+          frameloop={running && active ? 'always' : 'demand'}
+          dpr={PIXEL_RATIO}
+          camera={CAMERA}
+          onCreated={({ camera }) => camera.lookAt(0, -0.4, 0)}
+        >
+          <SolarSystem running={running && active} />
         </Canvas>
       </div>
       <button
@@ -82,7 +91,7 @@ function SolarSystem({ running }: { running: boolean }) {
   const planetRefs = useRef<(Mesh | null)[]>([])
   const days = useRef(0)
 
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     if (running) days.current += Math.min(delta, 0.05) * DAYS_PER_SECOND
 
     for (const [index, orbit] of ORBITS.entries()) {
@@ -90,8 +99,6 @@ function SolarSystem({ running }: { running: boolean }) {
 
       planetRefs.current[index]?.position.set(Math.cos(angle) * orbit.radius, 0, -Math.sin(angle) * orbit.radius)
     }
-
-    state.camera.lookAt(0, -0.4, 0)
   })
 
   return (

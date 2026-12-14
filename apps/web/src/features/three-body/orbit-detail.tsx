@@ -1,6 +1,6 @@
 import { measureOrbit, orbitBySlug, ORBITS, type OrbitSlug } from '@gravitum/physics/orbits'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
-import type { ReactNode } from 'react'
+import { Suspense, type ReactNode } from 'react'
 
 import { Cite, References } from '#/features/bibliography/citations.tsx'
 import type { SourceId } from '#/features/bibliography/sources.ts'
@@ -203,7 +203,9 @@ export function OrbitDetail({ slug }: { slug: OrbitSlug }) {
             {t('detail.nudgeTitle')}
           </h2>
           <NudgePrediction slug={orbit.slug} stability={orbit.stability}>
-            <DivergenceLab orbit={orbit} />
+            <Suspense fallback={null}>
+              <DivergenceLab orbit={orbit} />
+            </Suspense>
           </NudgePrediction>
         </div>
       </section>

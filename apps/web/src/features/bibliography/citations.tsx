@@ -70,7 +70,7 @@ export function References({ sources }: { sources: readonly SourceId[] }) {
   const t = useTranslations('bibliography')
 
   return (
-    <section aria-labelledby="sources-title" className="border-t border-border">
+    <section aria-labelledby="sources-title" className="deferred-section border-t border-border">
       <div className="mx-auto flex max-w-330 flex-col gap-6 px-5 py-14 sm:px-8">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <h2 id="sources-title" className="font-heading text-3xl md:text-4xl">

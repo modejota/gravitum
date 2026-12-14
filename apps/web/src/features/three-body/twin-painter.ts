@@ -8,24 +8,21 @@ const PADDING = 0.12
 
 const RADIUS = 6
 
-type Frame = { readonly scale: number; readonly centerX: number; readonly centerY: number }
-
 export class TwinPainter {
   readonly #canvas: HTMLCanvasElement
-  readonly #context: CanvasRenderingContext2D
+  readonly #context: CanvasRenderingContext2D | null
   readonly #reference: Float32Array
   readonly #nudged: Float32Array
   readonly #extent: { readonly minX: number; readonly maxX: number; readonly minY: number; readonly maxY: number }
   #width = 1
   #height = 1
+  #scale = 1
+  #centerX = 0
+  #centerY = 0
 
   constructor(canvas: HTMLCanvasElement, reference: Float32Array, nudged: Float32Array) {
-    const context = canvas.getContext('2d')
-
-    if (!context) throw new Error('Canvas 2D is not available')
-
     this.#canvas = canvas
-    this.#context = context
+    this.#context = canvas.getContext('2d')
     this.#reference = reference
     this.#nudged = nudged
     this.#extent = extentOf(reference.subarray(0, (SAMPLES_PER_PERIOD + 1) * 6))
@@ -33,6 +30,8 @@ export class TwinPainter {
   }
 
   resize() {
+    if (!this.#context) return
+
     const rect = this.#canvas.getBoundingClientRect()
     const pixelRatio = Math.min(window.devicePixelRatio, 2)
 
@@ -41,38 +40,47 @@ export class TwinPainter {
     this.#canvas.width = Math.round(this.#width * pixelRatio)
     this.#canvas.height = Math.round(this.#height * pixelRatio)
     this.#context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
+
+    const { minX, maxX, minY, maxY } = this.#extent
+    const spanX = Math.max(1e-6, maxX - minX)
+    const spanY = Math.max(1e-6, maxY - minY)
+
+    this.#scale = Math.min(this.#width / spanX, this.#height / spanY) * (1 - PADDING)
+    this.#centerX = (minX + maxX) / 2
+    this.#centerY = (minY + maxY) / 2
   }
 
   paint(sample: number) {
-    const frame = this.#frame()
+    const context = this.#context
 
-    this.#context.clearRect(0, 0, this.#width, this.#height)
+    if (!context) return
+
+    context.clearRect(0, 0, this.#width, this.#height)
 
     for (const [body, ink] of ORBIT_INKS.entries()) {
-      this.#trail(this.#reference, body, sample, frame, ink, [])
-      this.#trail(this.#nudged, body, sample, frame, ink, [3, 4])
-      this.#body(this.#reference, body, sample, frame, ink, true)
-      this.#body(this.#nudged, body, sample, frame, ink, false)
+      this.#trail(context, this.#reference, body, sample, ink, [])
+      this.#trail(context, this.#nudged, body, sample, ink, [3, 4])
+      this.#body(context, this.#reference, body, sample, ink, true)
+      this.#body(context, this.#nudged, body, sample, ink, false)
     }
   }
 
-  #frame(): Frame {
-    const { minX, maxX, minY, maxY } = this.#extent
-    const scale = Math.min(this.#width / (maxX - minX), this.#height / (maxY - minY)) * (1 - PADDING)
-
-    return { scale, centerX: (minX + maxX) / 2, centerY: (minY + maxY) / 2 }
+  #screenX(positions: Float32Array, index: number) {
+    return this.#width / 2 + ((positions[index] ?? 0) - this.#centerX) * this.#scale
   }
 
-  #point(positions: Float32Array, body: number, sample: number, frame: Frame) {
-    const index = sample * 6 + body * 2
-    const x = positions[index] ?? 0
-    const y = positions[index + 1] ?? 0
-
-    return [this.#width / 2 + (x - frame.centerX) * frame.scale, this.#height / 2 - (y - frame.centerY) * frame.scale]
+  #screenY(positions: Float32Array, index: number) {
+    return this.#height / 2 - ((positions[index + 1] ?? 0) - this.#centerY) * this.#scale
   }
 
-  #trail(positions: Float32Array, body: number, sample: number, frame: Frame, ink: string, dash: number[]) {
-    const context = this.#context
+  #trail(
+    context: CanvasRenderingContext2D,
+    positions: Float32Array,
+    body: number,
+    sample: number,
+    ink: string,
+    dash: number[],
+  ) {
     const first = Math.max(0, sample - TRAIL)
 
     context.beginPath()
@@ -82,7 +90,9 @@ export class TwinPainter {
     context.lineWidth = 1.4
 
     for (let step = first; step <= sample; step++) {
-      const [x = 0, y = 0] = this.#point(positions, body, step, frame)
+      const index = step * 6 + body * 2
+      const x = this.#screenX(positions, index)
+      const y = this.#screenY(positions, index)
 
       if (step === first) context.moveTo(x, y)
       else context.lineTo(x, y)
@@ -93,9 +103,17 @@ export class TwinPainter {
     context.globalAlpha = 1
   }
 
-  #body(positions: Float32Array, body: number, sample: number, frame: Frame, ink: string, filled: boolean) {
-    const context = this.#context
-    const [x = 0, y = 0] = this.#point(positions, body, sample, frame)
+  #body(
+    context: CanvasRenderingContext2D,
+    positions: Float32Array,
+    body: number,
+    sample: number,
+    ink: string,
+    filled: boolean,
+  ) {
+    const index = sample * 6 + body * 2
+    const x = this.#screenX(positions, index)
+    const y = this.#screenY(positions, index)
 
     context.beginPath()
     context.arc(x, y, RADIUS, 0, Math.PI * 2)
