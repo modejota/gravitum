@@ -11,7 +11,7 @@ import type { TurnErrorCode } from '@gravitum/contracts/tutor'
 
 import { ModelTimeoutError } from '#/deadlines.ts'
 
-function errorCode(error: unknown): TurnErrorCode {
+export function modelErrorCode(error: unknown): TurnErrorCode {
   if (error instanceof RateLimitError) return 'rate_limited'
 
   if (error instanceof OverloadedError) return 'overloaded'
@@ -29,8 +29,4 @@ function errorCode(error: unknown): TurnErrorCode {
   if (error instanceof InternalServerError) return 'unavailable'
 
   return 'failed'
-}
-
-export function describeModelError(error: unknown) {
-  return { code: errorCode(error) }
 }

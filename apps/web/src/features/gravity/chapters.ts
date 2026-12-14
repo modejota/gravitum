@@ -1,3 +1,5 @@
+import type { ChapterId } from '@gravitum/contracts/tutor'
+
 export const CHAPTERS = [
   { id: 'chapter-1', numeral: 'I' },
   { id: 'chapter-2', numeral: 'II' },
@@ -7,6 +9,4 @@ export const CHAPTERS = [
   { id: 'energy', numeral: 'VI' },
   { id: 'history', numeral: '' },
   { id: 'limits', numeral: '' },
-] as const
-
-export type ChapterId = (typeof CHAPTERS)[number]['id']
+] as const satisfies readonly { readonly id: ChapterId; readonly numeral: string }[]

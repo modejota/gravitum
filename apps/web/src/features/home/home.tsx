@@ -2,6 +2,8 @@ import { ORBITS } from '@gravitum/physics/orbits'
 import { useTranslations } from 'next-intl'
 
 import { ActionLink } from '#/features/book/action-link.tsx'
+import { Formula } from '#/features/book/formula.tsx'
+import { Fraction } from '#/features/book/fraction.tsx'
 import { Plate } from '#/features/book/plate.tsx'
 import { CHAPTERS } from '#/features/gravity/chapters.ts'
 import { ApplePlate } from '#/features/home/apple-plate.tsx'
@@ -34,16 +36,9 @@ export function Home() {
           </h1>
 
           <div className="flex flex-col gap-4 border-y border-border py-4 sm:flex-row sm:items-center sm:gap-10 sm:py-6">
-            <p className="font-heading text-3xl whitespace-nowrap italic sm:text-5xl">
-              <span className="sr-only">{t('formula.spoken')}</span>
-              <span aria-hidden className="flex items-center gap-4">
-                <span>F = G</span>
-                <span className="inline-flex flex-col items-center leading-none">
-                  <span className="px-2 pb-2">m₁ m₂</span>
-                  <span className="w-full border-t-2 border-ink pt-2 text-center">d²</span>
-                </span>
-              </span>
-            </p>
+            <Formula reading={t('formula.spoken')}>
+              F = G <Fraction numerator="m₁ m₂" denominator="d²" />
+            </Formula>
             <dl className="hidden grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-base leading-snug sm:grid">
               {LAW_TERMS.map(([term, key]) => (
                 <div key={term} className="contents">

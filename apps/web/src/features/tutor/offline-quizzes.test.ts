@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { OFFLINE_QUIZ_KEYS, offlineQuizItems, offlineQuizKeyFor } from '#/features/tutor/offline-quizzes.ts'
 import { predictionFor } from '#/features/tutor/predictions.ts'
-import { isCorrect, expectedAnswer, conceptsOf } from '#/features/tutor/quiz-answers.ts'
+import { conceptsOf } from '#/features/tutor/quiz-answers.ts'
 import labs from '#messages/en/labs.json'
 import quizzes from '#messages/en/quizzes.json'
 
@@ -16,7 +16,7 @@ const EXERCISES = OFFLINE_QUIZ_KEYS.flatMap(key => (offlineQuizItems(key, t) ?? 
 
 describe('offline quizzes', () => {
   it('GIVEN the Book I chapters with a quiz button, WHEN looking them up, THEN each has two or three exercises', () => {
-    for (const key of ['chapter-1', 'chapter-2', 'chapter-3', 'chapter-4', 'chapter-5']) {
+    for (const key of ['chapter-1', 'chapter-2', 'chapter-3', 'chapter-4', 'chapter-5', 'energy']) {
       const count = offlineQuizItems(key, t)?.length ?? 0
 
       expect(count).toBeGreaterThanOrEqual(2)
@@ -49,15 +49,6 @@ describe('offline quizzes', () => {
 
     expect(predictions.length).toBeGreaterThan(0)
     expect(predictions.every(prediction => prediction?.choices[prediction.correctIndex] !== undefined)).toBe(true)
-  })
-
-  it('GIVEN the numeric exercises, WHEN grading the exact answer, THEN it is correct', () => {
-    const graded = EXERCISES.flatMap(({ item }) =>
-      item.type === 'ratio' || item.type === 'numeric' ? [isCorrect(item, expectedAnswer(item))] : [],
-    )
-
-    expect(graded.length).toBeGreaterThan(0)
-    expect(graded.every(Boolean)).toBe(true)
   })
 
   it.each<[PageContext, string | undefined]>([

@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { RangeControl } from '#/features/book/range-control.tsx'
 import { useLab } from '#/features/labs/labs-context.ts'
 import { Concealed, PredictionPrompt } from '#/features/labs/prediction-panel.tsx'
-import { DROP_HEIGHT, MASS_RANGE, WORLDS, weightElsewhere } from '#/features/labs/weight-elsewhere.ts'
+import { DROP_HEIGHT, MASS_RANGE, WORLDS } from '#/features/labs/weight-elsewhere.ts'
 import { AskTutorButton } from '#/features/tutor/ask-tutor-button.tsx'
 import { useAppLocale } from '#/i18n/app-locale.ts'
 import { ArrowIcon } from '#/lib/arrow-icon.tsx'
@@ -25,9 +25,9 @@ export function WeightElsewhere() {
   const bodies = useTranslations('bodies')
   const locale = useAppLocale()
   const format = (value: number) => formatQuantity(value, 3, locale)
-  const { state, dispatch } = useLab('weight-elsewhere')
+  const { state, measurement, dispatch } = useLab('weight-elsewhere')
   const { mass, drops } = state
-  const { worlds } = weightElsewhere.measure(state)
+  const { worlds } = measurement
 
   return (
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">

@@ -1,18 +1,25 @@
+import type { LabId } from '@gravitum/contracts/tutor'
 import { useTranslations } from 'next-intl'
-import { createContext, use, useCallback, useSyncExternalStore } from 'react'
+import { createContext, use, useCallback, useMemo, useSyncExternalStore } from 'react'
 
 import { isRevealed, type PredictionVoice } from '#/features/labs/prediction.ts'
-import { PREDICTORS, type LabAction, type LabId } from '#/features/labs/registry.ts'
+import { LABS, type LabAction } from '#/features/labs/registry.ts'
 import type { LabsStore } from '#/features/labs/store.ts'
 import { usePredictionsEnabled } from '#/features/shell/predictions-preference.ts'
 import { useAppLocale } from '#/i18n/app-locale.ts'
 
 export const LabsContext = createContext<LabsStore | null>(null)
 
-export function useLab<Id extends LabId>(id: Id) {
+function useLabsStore(caller: string) {
   const store = use(LabsContext)
 
-  if (!store) throw new Error('useLab needs a LabsProvider')
+  if (!store) throw new Error(`${caller} needs a LabsProvider`)
+
+  return store
+}
+
+export function useLab<Id extends LabId>(id: Id) {
+  const store = useLabsStore('useLab')
 
   const state = useSyncExternalStore(
     store.subscribe,
@@ -20,9 +27,11 @@ export function useLab<Id extends LabId>(id: Id) {
     () => store.read(id),
   )
 
+  const measurement = useMemo(() => LABS[id].measure(state), [id, state])
+
   const dispatch = useCallback((action: LabAction<Id>) => store.dispatch(id, action), [store, id])
 
-  return { state, dispatch }
+  return { state, measurement, dispatch }
 }
 
 export function usePredictionVoice(): PredictionVoice {
@@ -32,22 +41,33 @@ export function usePredictionVoice(): PredictionVoice {
   return { t, locale }
 }
 
-export function useLabPrediction<Id extends LabId>(id: Id) {
-  const voice = usePredictionVoice()
-  const store = use(LabsContext)
-
-  if (!store) throw new Error('useLabPrediction needs a LabsProvider')
-
+export function useLabRevealed(id: LabId) {
+  const store = useLabsStore('useLabRevealed')
   const enabled = usePredictionsEnabled()
   const log = useSyncExternalStore(store.subscribe, store.readPredictions, store.readPredictions)
 
-  const state = useSyncExternalStore(
+  const current = useSyncExternalStore(
     store.subscribe,
-    () => store.read(id),
-    () => store.read(id),
+    () => store.readPrediction(id),
+    () => store.readPrediction(id),
   )
 
-  const prediction = enabled ? PREDICTORS[id](state) : undefined
+  return isRevealed(enabled ? current : undefined, log.resolutions[id])
+}
+
+export function useLabPrediction(id: LabId) {
+  const voice = usePredictionVoice()
+  const store = useLabsStore('useLabPrediction')
+  const enabled = usePredictionsEnabled()
+  const log = useSyncExternalStore(store.subscribe, store.readPredictions, store.readPredictions)
+
+  const current = useSyncExternalStore(
+    store.subscribe,
+    () => store.readPrediction(id),
+    () => store.readPrediction(id),
+  )
+
+  const prediction = enabled ? current : undefined
   const text = prediction?.speak(voice)
   const resolution = log.resolutions[id]
 

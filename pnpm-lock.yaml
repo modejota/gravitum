@@ -388,9 +388,6 @@ importers:
       '@gravitum/contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@gravitum/env':
-        specifier: workspace:*
-        version: link:../env
       '@gravitum/physics':
         specifier: workspace:*
         version: link:../physics
@@ -398,6 +395,9 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
+      '@gravitum/env':
+        specifier: workspace:*
+        version: link:../env
       '@gravitum/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig

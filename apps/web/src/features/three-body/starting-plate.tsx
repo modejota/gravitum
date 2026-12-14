@@ -2,15 +2,15 @@ import { useTranslations } from 'next-intl'
 
 import { VectorArrow } from '#/features/book/vector-arrow.tsx'
 import { ORBIT_INKS } from '#/features/three-body/orbit-facts.ts'
-import type { OrbitOutline } from '#/features/three-body/orbit-outline.ts'
+import { OUTLINE_SIZE, type OrbitOutline } from '#/features/three-body/orbit-outline.ts'
 
 const ZOOM = 3
 
 const MARGIN = 14
 
 function frameOf(outline: OrbitOutline) {
-  const xs = [0, 100, ...outline.starts.map((start, body) => start.x + (outline.launches[body]?.x ?? 0))]
-  const ys = [0, 100, ...outline.starts.map((start, body) => start.y + (outline.launches[body]?.y ?? 0))]
+  const xs = [0, OUTLINE_SIZE, ...outline.starts.map((start, body) => start.x + (outline.launches[body]?.x ?? 0))]
+  const ys = [0, OUTLINE_SIZE, ...outline.starts.map((start, body) => start.y + (outline.launches[body]?.y ?? 0))]
   const left = Math.min(...xs) * ZOOM - MARGIN
   const top = Math.min(...ys) * ZOOM - MARGIN
   const size = Math.max(Math.max(...xs) * ZOOM - left, Math.max(...ys) * ZOOM - top) + MARGIN

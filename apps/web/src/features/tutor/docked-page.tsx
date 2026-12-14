@@ -54,7 +54,7 @@ export function DockedPage({ open, children }: { open: boolean; children: ReactN
   return (
     <div
       data-tutor-open={open}
-      className="flex flex-1 flex-col pb-16 transition-[padding] duration-300 ease-out-expo sm:pb-0 xl:pb-0 xl:data-[tutor-open=true]:pr-[min(34rem,40vw)]"
+      className="flex flex-1 flex-col pb-16 transition-[padding] duration-300 ease-out-expo sm:pb-0 xl:pb-0 xl:data-[tutor-open=true]:pr-(--tutor-panel-width)"
     >
       {children}
     </div>

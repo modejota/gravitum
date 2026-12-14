@@ -1,4 +1,5 @@
-import { circularSpeed, EARTH, escapeSpeed, MOON, potentialEnergy } from '@gravitum/physics/gravitation'
+import { labTarget } from '@gravitum/contracts/tutor'
+import { escapeSpeed, MOON } from '@gravitum/physics/gravitation'
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
@@ -11,6 +12,7 @@ import { Scholium } from '#/features/book/scholium.tsx'
 import { Term } from '#/features/book/term.tsx'
 import { EnergyLab } from '#/features/gravity/energy-lab.tsx'
 import { BOOK_TAGS } from '#/features/gravity/rich-tags.tsx'
+import { EARTH_CIRCULAR_KMS, EARTH_ESCAPE_KMS, EARTH_SURFACE_POTENTIAL_MJ } from '#/features/labs/energy-lab.ts'
 import { useAppLocale } from '#/i18n/app-locale.ts'
 import { Link } from '#/i18n/navigation.ts'
 import { formatQuantity } from '#/lib/format.ts'
@@ -23,11 +25,7 @@ const BOOK_TWO_TAG = {
   ),
 }
 
-const EARTH_ESCAPE_KMS = escapeSpeed(EARTH.mass, EARTH.radius) / 1000
-
-const EARTH_CIRCULAR_KMS = circularSpeed(EARTH.mass, EARTH.radius) / 1000
-
-const EARTH_SURFACE_ENERGY = Math.abs(potentialEnergy(EARTH.mass, 1, EARTH.radius)) / 1e6
+const EARTH_SURFACE_ENERGY = Math.abs(EARTH_SURFACE_POTENTIAL_MJ)
 
 const MOON_ESCAPE_KMS = escapeSpeed(MOON.mass, MOON.radius) / 1000
 
@@ -102,7 +100,7 @@ export function EnergyChapter() {
           </Formula>
         </div>
       </div>
-      <figure className="flex flex-col gap-4">
+      <figure data-tutor-target={labTarget('energy-lab')} className="flex flex-col gap-4">
         <h3 className="font-heading text-2xl">{t('experiment')}</h3>
         <EnergyLab />
         <FigureCaption number={8}>{t('experimentCaption')}</FigureCaption>

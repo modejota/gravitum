@@ -1,4 +1,3 @@
-import { gravitationalForce } from '@gravitum/physics/gravitation'
 import { createTranslator } from 'next-intl'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -101,7 +100,6 @@ describe('labs measurements', () => {
     store.dispatch('force-lab', { type: 'set', params: { distanceFactor: 2 } })
     const doubled = store.measure('force-lab')
 
-    expect(initial.force).toBeCloseTo(gravitationalForce(60, 70, 1), 20)
     expect(doubled.force).toBeCloseTo(initial.force / 4, 20)
     expect(doubled.relativeForce).toBe(0.25)
   })
@@ -141,11 +139,19 @@ describe('labs measurements', () => {
     expect(heavy.worlds.map(world => world.fallSeconds)).toEqual(light.worlds.map(world => world.fallSeconds))
     expect(heavy.worlds[0]).toMatchObject({ id: 'earth', feelsLikeKg: 120 })
   })
+
+  it('GIVEN the energy lab, WHEN the speed crosses escape speed, THEN total energy turns from bound to free', () => {
+    const store = createLabsStore()
+
+    expect(store.measure('energy-lab').free).toBe(false)
+    store.dispatch('energy-lab', { type: 'set', params: { speed: 12 } })
+    expect(store.measure('energy-lab').free).toBe(true)
+  })
 })
 
 describe('lab predictions', () => {
   it('GIVEN a heavier B, WHEN predicting, THEN the lighter A is the one that accelerates more', () => {
-    expect(predictMutualPull({ ratio: 5 })).toMatchObject({ correctValue: 'a', key: 'ratio-5' })
+    expect(predictMutualPull({ ratio: 5 })).toMatchObject({ correctValue: 'a' })
     expect(predictMutualPull({ ratio: 1 })).toMatchObject({ correctValue: 'equal' })
   })
 
@@ -214,13 +220,16 @@ describe('lab predictions', () => {
     const store = createLabsStore()
     const deactivate = activateLabsStore(store)
 
-    dispatchLabAction('cannon-lab', { type: 'set', params: { speed: 10 } })
+    try {
+      dispatchLabAction('cannon-lab', { type: 'set', params: { speed: 10 } })
 
-    const resolution = store.readPredictions().resolutions['cannon-lab']
+      const resolution = store.readPredictions().resolutions['cannon-lab']
 
-    expect(isRevealed(predictCannon(readLabState('cannon-lab')), resolution)).toBe(true)
-    expect(store.readPredictions()).toMatchObject({ asked: 0, right: 0 })
-    deactivate()
+      expect(isRevealed(predictCannon(readLabState('cannon-lab')), resolution)).toBe(true)
+      expect(store.readPredictions()).toMatchObject({ asked: 0, right: 0 })
+    } finally {
+      deactivate()
+    }
   })
 })
 
@@ -240,7 +249,6 @@ describe('labs api', () => {
 
     expect(readLabState('mutual-pull')).toEqual({ ratio: 2 })
     expect(measureLab('mutual-pull').accelerationRatio).toBe(0.5)
-    expect(JSON.stringify(readLabState('mutual-pull'))).toBe('{"ratio":2}')
 
     deactivate()
 

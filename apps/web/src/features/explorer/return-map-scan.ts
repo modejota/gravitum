@@ -5,13 +5,13 @@ import { browserWorker, type WorkerChannel, type WorkerFactory } from '#/lib/wor
 
 const MAX_WORKERS = 4
 
-export type ReturnMapView = {
+type ReturnMapView = {
   readonly distances: Float32Array
   readonly scanned: number
   readonly failed: boolean
 }
 
-export type ReturnMapOptions = {
+type ReturnMapOptions = {
   readonly spawn?: WorkerFactory<RowRequest, RowReply>
   readonly workers?: number
 }
@@ -53,14 +53,11 @@ export class ReturnMapScan {
     const size = this.#poolSize ?? Math.min(MAX_WORKERS, navigator.hardwareConcurrency || 1)
 
     for (let index = 0; index < size; index++) {
-      let handle: WorkerChannel<RowRequest> | undefined
-
       const worker = this.#spawn({
         onMessage: reply => this.#receive(worker, reply),
-        onError: () => this.#failWorker(handle ?? worker),
+        onError: () => this.#failWorker(worker),
       })
 
-      handle = worker
       this.#workers.add(worker)
       this.#assign(worker)
     }

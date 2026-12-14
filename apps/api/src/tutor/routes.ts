@@ -1,26 +1,13 @@
 import { randomUUID } from 'node:crypto'
 
-import {
-  classifyExplanation,
-  ClassificationFailedError,
-  continuesToolRound,
-  describeModelError,
-  runTutorTurn,
-  withDeadlines,
-} from '@gravitum/ai'
 import type { ModelDeadlines, ModelPort } from '@gravitum/ai'
 import {
-  assistantMessage,
   ClassificationSchema,
   ClassifyRequestSchema,
-  TurnEventSchema,
   TurnRequestSchema,
   TutorErrorSchema,
   TutorStatusSchema,
   TUTOR_LIMITS,
-  type ClientToolCall,
-  type TurnEvent,
-  type TurnRequest,
   type TutorError,
 } from '@gravitum/contracts/tutor'
 import type { HttpBindings } from '@hono/node-server'
@@ -32,10 +19,11 @@ import type { Logger } from 'pino'
 import proxyAddr from 'proxy-addr'
 
 import type { ConversationSeal } from '#/tutor/conversation-seal.ts'
-import { createRequestLog, withModelLogging, type RequestLog, type RequestOutcome } from '#/tutor/logging.ts'
-import type { Admission, Turn, UsageLimits } from '#/tutor/usage-limits.ts'
+import { createRequestLog, type RequestLog } from '#/tutor/logging.ts'
+import { createTutorService, type CommonRejection } from '#/tutor/tutor-service.ts'
+import type { UsageLimits } from '#/tutor/usage-limits.ts'
 
-type TutorEnv = { Bindings: HttpBindings; Variables: { visitor: string; log: RequestLog } }
+type TutorEnv = { Bindings: HttpBindings; Variables: { visitor: string; log: RequestLog; requestId?: string } }
 
 export type TutorDependencies = {
   readonly model: ModelPort | undefined
@@ -60,7 +48,7 @@ const turnRoute = createRoute({
   responses: {
     200: {
       description: 'Server-sent events: text-delta, seal, tool-calls, done or error. Each data field is a TurnEvent.',
-      content: { 'text/event-stream': { schema: z.string().meta({ description: TurnEventSchema.description ?? '' }) } },
+      content: { 'text/event-stream': { schema: z.string() } },
     },
     409: errorResponse('The conversation history does not match its seal'),
     413: errorResponse('The request body is too large'),
@@ -94,56 +82,26 @@ const statusRoute = createRoute({
   },
 })
 
-const NOT_CONFIGURED: TutorError = { error: 'not_configured' }
-
 const TOO_LARGE: TutorError = { error: 'too_large' }
 
-const TAMPERED: TutorError = { error: 'tampered' }
+function respondCommonRejection(c: Context<TutorEnv>, rejected: CommonRejection) {
+  if (rejected.kind === 'not_configured') return c.json(rejected.body, 503)
 
-function rejection(admission: Exclude<Admission, { kind: 'admitted' }>): TutorError {
-  const retryAfter = admission.retryAfterSeconds
+  c.header('Retry-After', String(rejected.retryAfterSeconds))
 
-  if (admission.kind === 'rate_limited') return { error: 'rate_limited', retryAfter }
-
-  return { error: admission.scope === 'global' ? 'global_quota_exhausted' : 'quota_exhausted', retryAfter }
-}
-
-async function* sealedTurn(model: ModelPort, request: TurnRequest, seal: ConversationSeal, signal: AbortSignal) {
-  let text = ''
-
-  for await (const event of runTutorTurn(model, request, signal)) {
-    if (event.type === 'text-delta') text += event.text
-
-    if (event.type === 'done' || event.type === 'tool-calls') {
-      const calls: readonly ClientToolCall[] = event.type === 'tool-calls' ? event.calls : []
-      const reply = assistantMessage(text, calls)
-
-      if (reply) yield { type: 'seal', seal: seal.sign([...request.messages, reply]) } satisfies TurnEvent
-    }
-
-    yield event
-  }
-}
-
-function outcomeOf(event: TurnEvent): RequestOutcome | undefined {
-  if (event.type === 'error') return 'error'
-
-  if (event.type === 'tool-calls') return 'ok'
-
-  if (event.type !== 'done') return undefined
-
-  if (event.reason === 'off_topic') return 'off_topic'
-
-  return event.reason === 'refusal' ? 'refused' : 'ok'
+  return c.json(rejected.body, 429)
 }
 
 export function createTutorRoutes({ model, usage, seal, trustProxy, logger, deadlines }: TutorDependencies) {
   const routes = new OpenAPIHono<TutorEnv>()
+  const service = createTutorService({ model, usage, seal, deadlines })
   const trusted = proxyAddr.compile(trustProxy.split(',').map(entry => entry.trim()))
 
   routes.use('/tutor/*', async (c, next) => {
+    const requestId = c.get('requestId') ?? randomUUID()
+
     c.set('visitor', proxyAddr(c.env.incoming, trusted))
-    c.set('log', createRequestLog(logger, { requestId: randomUUID(), route: c.req.path }))
+    c.set('log', createRequestLog(logger, { requestId, route: c.req.path }))
     await next()
   })
 
@@ -152,46 +110,12 @@ export function createTutorRoutes({ model, usage, seal, trustProxy, logger, dead
   routes.use('/tutor/turn', limitBody)
   routes.use('/tutor/classify', limitBody)
 
-  const prepareModel = (c: Context<TutorEnv>, base: ModelPort) => {
-    const bounded = withDeadlines(base, deadlines)
-
-    return {
-      model: usage.meter(withModelLogging(bounded, c.var.log), c.var.visitor),
-      close: () => bounded.close(),
-    }
-  }
-
-  const refusal = async (c: Context<TutorEnv>, turn: Turn) => {
-    const verdict = await usage.admit(c.var.visitor, turn)
-
-    if (verdict.kind === 'admitted') return undefined
-
-    c.var.log.tutorRequest('limited')
-    c.header('Retry-After', String(verdict.retryAfterSeconds))
-
-    return c.json(rejection(verdict), 429)
-  }
-
   routes.openapi(turnRoute, async c => {
-    if (!model) {
-      c.var.log.tutorRequest('unavailable')
+    const started = await service.startTurn(c.var.visitor, c.req.valid('json'), c.var.log)
 
-      return c.json(NOT_CONFIGURED, 503)
-    }
+    if (started.kind === 'tampered') return c.json(started.body, 409)
 
-    const request = c.req.valid('json')
-
-    if (!seal.covers(request.messages, request.seal)) {
-      c.var.log.tutorRequest('tampered')
-
-      return c.json(TAMPERED, 409)
-    }
-
-    const refused = await refusal(c, continuesToolRound(request.messages) ? 'continuation' : 'question')
-
-    if (refused) return refused
-
-    const turnModel = prepareModel(c, model)
+    if (started.kind !== 'ready') return respondCommonRejection(c, started)
 
     const disconnected = new AbortController()
     const signal = AbortSignal.any([c.req.raw.signal, disconnected.signal])
@@ -199,23 +123,8 @@ export function createTutorRoutes({ model, usage, seal, trustProxy, logger, dead
     const response = streamSSE(c, async stream => {
       stream.onAbort(() => disconnected.abort())
 
-      let outcome: RequestOutcome | undefined
-
-      try {
-        for await (const event of sealedTurn(turnModel.model, request, seal, signal)) {
-          outcome = outcomeOf(event) ?? outcome
-          await stream.writeSSE({ event: event.type, data: JSON.stringify(event) })
-        }
-      } catch {
-        if (!signal.aborted) {
-          outcome = 'error'
-          const failed: TurnEvent = { type: 'error', code: 'failed' }
-
-          await stream.writeSSE({ event: failed.type, data: JSON.stringify(failed) }).catch(() => undefined)
-        }
-      } finally {
-        turnModel.close()
-        c.var.log.tutorRequest(outcome ?? 'aborted')
+      for await (const event of started.stream(signal)) {
+        await stream.writeSSE({ event: event.type, data: JSON.stringify(event) }).catch(() => undefined)
       }
     })
 
@@ -226,41 +135,16 @@ export function createTutorRoutes({ model, usage, seal, trustProxy, logger, dead
   })
 
   routes.openapi(classifyRoute, async c => {
-    if (!model) {
-      c.var.log.tutorRequest('unavailable')
+    const result = await service.classify(c.var.visitor, c.req.valid('json'), c.var.log, c.req.raw.signal)
 
-      return c.json(NOT_CONFIGURED, 503)
-    }
+    if (result.kind === 'ok') return c.json(result.classification, 200)
 
-    const refused = await refusal(c, 'question')
+    if (result.kind === 'failed') return c.json(result.body, 502)
 
-    if (refused) return refused
-
-    const signal = c.req.raw.signal
-    const turnModel = prepareModel(c, model)
-
-    try {
-      const classification = await classifyExplanation(turnModel.model, c.req.valid('json'), signal)
-
-      c.var.log.tutorRequest('ok')
-
-      return c.json(classification, 200)
-    } catch (error) {
-      c.var.log.tutorRequest(signal.aborted ? 'aborted' : 'error')
-
-      if (error instanceof ClassificationFailedError) {
-        return c.json({ error: 'classification_failed' as const }, 502)
-      }
-
-      return c.json({ error: describeModelError(error).code }, 502)
-    } finally {
-      turnModel.close()
-    }
+    return respondCommonRejection(c, result)
   })
 
-  routes.openapi(statusRoute, async c =>
-    c.json({ ai: model ? ('live' as const) : ('off' as const), quota: await usage.quota(c.var.visitor) }, 200),
-  )
+  routes.openapi(statusRoute, async c => c.json(await service.status(c.var.visitor), 200))
 
   return routes
 }

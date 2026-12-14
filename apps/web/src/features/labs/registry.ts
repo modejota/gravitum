@@ -1,13 +1,19 @@
+import type { LabId, SetLabInput } from '@gravitum/contracts/tutor'
+
 import {
   cannonLab,
-  predictCannon,
   type CannonLabAction,
   type CannonLabMeasurement,
   type CannonLabState,
 } from '#/features/labs/cannon-lab.ts'
 import {
+  energyLab,
+  type EnergyLabAction,
+  type EnergyLabMeasurement,
+  type EnergyLabState,
+} from '#/features/labs/energy-lab.ts'
+import {
   forceLab,
-  predictForce,
   type ForceLabAction,
   type ForceLabMeasurement,
   type ForceLabState,
@@ -15,14 +21,12 @@ import {
 import type { Lab } from '#/features/labs/lab.ts'
 import {
   mutualPull,
-  predictMutualPull,
   type MutualPullAction,
   type MutualPullMeasurement,
   type MutualPullState,
 } from '#/features/labs/mutual-pull.ts'
 import type { Prediction } from '#/features/labs/prediction.ts'
 import {
-  predictWeightOnMars,
   weightElsewhere,
   type WeightElsewhereAction,
   type WeightElsewhereMeasurement,
@@ -38,9 +42,8 @@ type LabCatalog = {
     action: WeightElsewhereAction
     measurement: WeightElsewhereMeasurement
   }
+  'energy-lab': { state: EnergyLabState; action: EnergyLabAction; measurement: EnergyLabMeasurement }
 }
-
-export type LabId = keyof LabCatalog
 
 export type LabState<Id extends LabId> = LabCatalog[Id]['state']
 
@@ -55,13 +58,23 @@ export const LABS: LabRegistry = {
   'force-lab': forceLab,
   'cannon-lab': cannonLab,
   'weight-elsewhere': weightElsewhere,
+  'energy-lab': energyLab,
 }
 
-type PredictorRegistry = { readonly [Id in LabId]: (state: LabState<Id>) => Prediction | undefined }
+export function predictLabInput(input: SetLabInput): Prediction | undefined {
+  if (input.labId === 'mutual-pull') {
+    return mutualPull.predict(mutualPull.reduce(mutualPull.initial, { type: 'set', params: input.params }))
+  }
 
-export const PREDICTORS: PredictorRegistry = {
-  'mutual-pull': predictMutualPull,
-  'force-lab': predictForce,
-  'cannon-lab': predictCannon,
-  'weight-elsewhere': predictWeightOnMars,
+  if (input.labId === 'force-lab') {
+    return forceLab.predict(forceLab.reduce(forceLab.initial, { type: 'set', params: input.params }))
+  }
+
+  if (input.labId === 'cannon-lab') {
+    return cannonLab.predict(cannonLab.reduce(cannonLab.initial, { type: 'set', params: input.params }))
+  }
+
+  if (input.labId === 'weight-elsewhere') return weightElsewhere.predict()
+
+  return energyLab.predict(energyLab.reduce(energyLab.initial, { type: 'set', params: input.params }))
 }

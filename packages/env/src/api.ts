@@ -30,39 +30,47 @@ const PreviousSealKeys = z
     ),
   )
 
-export const env = createEnv({
-  server: {
-    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-    API_PORT: z.coerce.number().int().min(1).max(65_535).default(8787),
-    AI_BASE_URL: z.url().optional(),
-    AI_API_KEY: z.string().min(1).optional(),
-    AI_MODEL: z.string().min(1).default('claude-opus-5-5'),
-    AI_SCOPE_MODEL: z.string().min(1).optional(),
-    AI_REQUEST_TIMEOUT_MS: DURATION_MS.default(90_000),
-    AI_FIRST_TOKEN_TIMEOUT_MS: DURATION_MS.default(30_000),
-    AI_STALL_TIMEOUT_MS: DURATION_MS.default(20_000),
-    AI_TURN_TIMEOUT_MS: DURATION_MS.default(150_000),
-    REDIS_URL: z.url().optional(),
-    TRUST_PROXY: z.string().min(1).default('loopback, uniquelocal'),
-    TUTOR_SEAL_SECRET: SEAL_SECRET.optional(),
-    TUTOR_SEAL_KEY_ID: SEAL_KEY_ID.default('k1'),
-    TUTOR_SEAL_PREVIOUS_KEYS: PreviousSealKeys.default([]),
-    TUTOR_UNLIMITED: z.stringbool().default(false),
-  },
-  createFinalSchema: shape =>
-    z.object(shape).transform(values => ({
-      ...values,
-      AI_SCOPE_MODEL:
-        values.AI_SCOPE_MODEL ?? (values.AI_BASE_URL === undefined ? ANTHROPIC_SCOPE_MODEL : values.AI_MODEL),
-    })),
-  runtimeEnv: process.env,
-  emptyStringAsUndefined: true,
-})
+export function parseApiEnv(runtimeEnv: Record<string, string | undefined> = process.env) {
+  const parsed = createEnv({
+    server: {
+      NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+      API_PORT: z.coerce.number().int().min(1).max(65_535).default(8787),
+      AI_BASE_URL: z.url().optional(),
+      AI_API_KEY: z.string().min(1).optional(),
+      AI_MODEL: z.string().min(1).default('claude-opus-5-5'),
+      AI_SCOPE_MODEL: z.string().min(1).optional(),
+      AI_REQUEST_TIMEOUT_MS: DURATION_MS.default(90_000),
+      AI_FIRST_TOKEN_TIMEOUT_MS: DURATION_MS.default(30_000),
+      AI_STALL_TIMEOUT_MS: DURATION_MS.default(20_000),
+      AI_TURN_TIMEOUT_MS: DURATION_MS.default(150_000),
+      REDIS_URL: z.url().optional(),
+      TRUST_PROXY: z.string().min(1).default('loopback, uniquelocal'),
+      TUTOR_SEAL_SECRET: SEAL_SECRET.optional(),
+      TUTOR_SEAL_KEY_ID: SEAL_KEY_ID.default('k1'),
+      TUTOR_SEAL_PREVIOUS_KEYS: PreviousSealKeys.default([]),
+      TUTOR_UNLIMITED: z.stringbool().default(false),
+    },
+    createFinalSchema: shape =>
+      z.object(shape).transform(values => ({
+        ...values,
+        AI_SCOPE_MODEL:
+          values.AI_SCOPE_MODEL ?? (values.AI_BASE_URL === undefined ? ANTHROPIC_SCOPE_MODEL : values.AI_MODEL),
+      })),
+    runtimeEnv,
+    emptyStringAsUndefined: true,
+  })
 
-if (env.TUTOR_UNLIMITED && env.NODE_ENV === 'production') {
-  throw new Error('TUTOR_UNLIMITED only exists for development; remove it from the production environment.')
+  if (parsed.TUTOR_UNLIMITED && parsed.NODE_ENV === 'production') {
+    throw new Error('TUTOR_UNLIMITED only exists for development; remove it from the production environment.')
+  }
+
+  if (parsed.NODE_ENV === 'production' && parsed.TUTOR_SEAL_SECRET === undefined) {
+    throw new Error('TUTOR_SEAL_SECRET is required in production so open conversations survive restarts and replicas.')
+  }
+
+  return parsed
 }
 
-if (env.NODE_ENV === 'production' && env.TUTOR_SEAL_SECRET === undefined) {
-  throw new Error('TUTOR_SEAL_SECRET is required in production so open conversations survive restarts and replicas.')
-}
+export type ApiEnv = ReturnType<typeof parseApiEnv>
+
+export const env = parseApiEnv()

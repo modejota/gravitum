@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { divergenceAfterNudge, measureOrbit, orbitBySlug, ORBITS, type Orbit } from '#/orbits.ts'
-import { energy, traceOrbit } from '#/three-body.ts'
+import { divergenceAfterNudge, measureOrbit, orbitBySlug, ORBITS, type Orbit, type OrbitSlug } from '#/orbits.ts'
+import { bodyX, bodyY, energy, sampleCount, traceOrbit } from '#/three-body.ts'
 
 const PERTURBATION = 1e-6
 
@@ -68,6 +68,31 @@ describe('conserved quantities', () => {
         expect(Math.abs(sumOfBodies(momentumX, sample))).toBeLessThan(1e-9)
         expect(Math.abs(sumOfBodies(angularMomentum, sample) - sumOfBodies(angularMomentum, 0))).toBeLessThan(1e-8)
       }
+    },
+  )
+})
+
+describe('choreographies', () => {
+  it.each(['lagrange', 'figure-eight'] as const satisfies readonly OrbitSlug[])(
+    'GIVEN %s, WHEN a body is shifted by a third of the period, THEN it lands on the position of another body',
+    slug => {
+      const { period, initial } = orbitBySlug(slug)
+      const { positions } = traceOrbit(initial, period)
+      const samples = sampleCount(positions) - 1
+      const third = samples / 3
+
+      const gap = Math.max(
+        ...Array.from({ length: samples }, (_, sample) => {
+          const shifted = (sample + third) % samples
+
+          return Math.hypot(
+            bodyX(positions, sample, 1) - bodyX(positions, shifted, 0),
+            bodyY(positions, sample, 1) - bodyY(positions, shifted, 0),
+          )
+        }),
+      )
+
+      expect(gap).toBeLessThan(5e-3)
     },
   )
 })

@@ -161,7 +161,8 @@
     "bound": "At {speed} km/s the total energy is negative: the body is bound to the Earth and sooner or later falls back.",
     "label": "Energy per kilogram launched at {speed} km/s from the surface: kinetic {kinetic}, potential {potential} and total {total} megajoules.",
     "circular": "<lead>{circular} km/s.</lead> Circular speed: at this speed, just above the ground, you orbit the Earth.",
-    "escape": "<lead>{escape} km/s.</lead> Escape speed: the total energy goes from negative to zero."
+    "escape": "<lead>{escape} km/s.</lead> Escape speed: the total energy goes from negative to zero.",
+    "ask": "Why is total gravitational energy negative for a bound orbit and zero at escape speed?"
   },
   "moonTest": {
     "label": "In one second, an apple at {appleRadii, plural, one {# Earth radius} other {# Earth radii}} from the Earth’s centre falls {appleFall} metres; the Moon, at {moonRadii} radii, falls {moonFall} millimetres: {ratio} times less.",

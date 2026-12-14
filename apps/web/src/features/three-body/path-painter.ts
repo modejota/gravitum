@@ -1,4 +1,7 @@
+import { bodyX, bodyY, positionsBounds, sampleCount } from '@gravitum/physics/three-body'
+
 import { ORBIT_INKS } from '#/features/three-body/orbit-facts.ts'
+import { sizeCanvas } from '#/lib/canvas.ts'
 
 const PADDING = 0.14
 
@@ -9,29 +12,20 @@ export function paintPaths(canvas: HTMLCanvasElement, positions: Float32Array) {
 
   if (!context) return
 
-  const rect = canvas.getBoundingClientRect()
-  const pixelRatio = Math.min(window.devicePixelRatio, 2)
-  const width = Math.max(1, rect.width)
-  const height = Math.max(1, rect.height)
+  const { width, height } = sizeCanvas(canvas, context)
 
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
   context.clearRect(0, 0, width, height)
 
-  const { minX, maxX, minY, maxY } = extentOf(positions)
+  const { minX, maxX, minY, maxY } = positionsBounds(positions)
   const scale = Math.min(width / (maxX - minX || 1), height / (maxY - minY || 1)) * (1 - PADDING)
 
-  const point = (sample: number, body: number) => {
-    const index = sample * 6 + body * 2
-
-    return [
-      width / 2 + ((positions[index] ?? 0) - (minX + maxX) / 2) * scale,
-      height / 2 - ((positions[index + 1] ?? 0) - (minY + maxY) / 2) * scale,
+  const point = (sample: number, body: number) =>
+    [
+      width / 2 + (bodyX(positions, sample, body) - (minX + maxX) / 2) * scale,
+      height / 2 - (bodyY(positions, sample, body) - (minY + maxY) / 2) * scale,
     ] as const
-  }
 
-  const samples = positions.length / 6
+  const samples = sampleCount(positions)
 
   for (const [body, ink] of ORBIT_INKS.entries()) {
     context.beginPath()
@@ -62,23 +56,4 @@ export function paintPaths(canvas: HTMLCanvasElement, positions: Float32Array) {
     context.strokeStyle = ink
     context.stroke()
   }
-}
-
-function extentOf(positions: Float32Array) {
-  let minX = Infinity
-  let maxX = -Infinity
-  let minY = Infinity
-  let maxY = -Infinity
-
-  for (let index = 0; index < positions.length; index += 2) {
-    const x = positions[index] ?? 0
-    const y = positions[index + 1] ?? 0
-
-    minX = Math.min(minX, x)
-    maxX = Math.max(maxX, x)
-    minY = Math.min(minY, y)
-    maxY = Math.max(maxY, y)
-  }
-
-  return { minX, maxX, minY, maxY }
 }

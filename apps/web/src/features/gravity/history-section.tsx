@@ -1,10 +1,10 @@
+import { chapterTarget } from '@gravitum/contracts/tutor'
 import { useTranslations } from 'next-intl'
 
 import { Cite } from '#/features/bibliography/citations.tsx'
 import { Scholium } from '#/features/book/scholium.tsx'
 import { BOOK_SOURCES } from '#/features/gravity/book-sources.ts'
 import { BOOK_TAGS } from '#/features/gravity/rich-tags.tsx'
-import { chapterTarget } from '#/features/labs/targets.ts'
 
 const HISTORY = [
   { year: '1609–1619', event: 'kepler', sources: ['kepler-astronomia-nova', 'kepler-harmonices-mundi'] },

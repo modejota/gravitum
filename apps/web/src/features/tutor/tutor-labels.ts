@@ -2,6 +2,7 @@ import type { ChapterId, ClientToolCall, PageContext } from '@gravitum/contracts
 import type { OrbitSlug } from '@gravitum/physics/orbits'
 
 import type { AppMessages } from '#/i18n/messages.ts'
+import { APP_ROUTES } from '#/i18n/routes.ts'
 import type { Translator } from '#/i18n/translator.ts'
 
 type Suggestion = keyof AppMessages['tutor']['suggestions']
@@ -52,7 +53,7 @@ function suggestionKeys(pathname: string, context: PageContext) {
   if (context.page === 'gravity') return CHAPTER_SUGGESTIONS[context.visibleChapterId]
 
   if (context.page === 'three-body') {
-    return pathname === '/orbits/explorer' ? EXPLORER_SUGGESTIONS : THREE_BODY_SUGGESTIONS
+    return pathname === APP_ROUTES.explorer ? EXPLORER_SUGGESTIONS : THREE_BODY_SUGGESTIONS
   }
 
   return GENERAL_SUGGESTIONS

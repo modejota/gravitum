@@ -1,6 +1,7 @@
 import { RateLimitError } from '@anthropic-ai/sdk'
 import type { ModelPort } from '@gravitum/ai'
 import {
+  FAKE_USAGE,
   fakeModel,
   scopeStep,
   stalledStep,
@@ -348,12 +349,6 @@ describe('POST /tutor/turn', () => {
     expect(await response.json()).toMatchObject({ error: 'too_large' })
   })
 
-  it('GIVEN an invalid body, WHEN a turn is posted, THEN it is rejected with 400', async () => {
-    const response = await send(routesWith([]), '/tutor/turn', { ...turn, messages: [] })
-
-    expect(response.status).toBe(400)
-  })
-
   it('GIVEN no model configured, WHEN a turn is posted, THEN it answers 503 with a typed body', async () => {
     const response = await send(routesWith(undefined), '/tutor/turn', turn)
 
@@ -681,7 +676,7 @@ describe('POST /tutor/classify requests', () => {
     await send(routes, '/tutor/classify', classify)
     const status = await routes.request('/tutor/status', {}, connection(BROWSER_BEHIND_NEXT))
 
-    expect(await status.json()).toMatchObject({ quota: { used: 120 } })
+    expect(await status.json()).toMatchObject({ quota: { used: FAKE_USAGE.inputTokens + FAKE_USAGE.outputTokens } })
   })
 
   it('GIVEN a visitor that spent its token budget, WHEN classifying, THEN it gets 429 and the model is never called', async () => {

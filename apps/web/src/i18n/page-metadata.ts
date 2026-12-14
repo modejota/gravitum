@@ -1,19 +1,26 @@
-import { LOCALES } from '@gravitum/contracts/locale'
+import { LOCALES, type Locale } from '@gravitum/contracts/locale'
 import type { Metadata } from 'next'
 import { getLocale, getTranslations } from 'next-intl/server'
 
-type MetadataPage = 'home' | 'gravity' | 'orbits' | 'explorer' | 'bibliography'
+import { APP_ROUTES } from '#/i18n/routes.ts'
 
-export async function pageMetadata(page: MetadataPage, pathname: string): Promise<Metadata> {
-  const [t, locale] = await Promise.all([getTranslations('metadata'), getLocale()])
+type MetadataPage = keyof typeof APP_ROUTES
+
+export function pageAlternates(pathname: string, locale: Locale): NonNullable<Metadata['alternates']> {
   const suffix = pathname === '/' ? '' : pathname
+
+  return {
+    canonical: `/${locale}${suffix}`,
+    languages: Object.fromEntries(LOCALES.map(code => [code, `/${code}${suffix}`])),
+  }
+}
+
+export async function pageMetadata(page: MetadataPage): Promise<Metadata> {
+  const [t, locale] = await Promise.all([getTranslations('metadata'), getLocale()])
 
   return {
     title: page === 'home' ? { absolute: t('home.title') } : t(`${page}.title`),
     description: t(`${page}.description`),
-    alternates: {
-      canonical: `/${locale}${suffix}`,
-      languages: Object.fromEntries(LOCALES.map(code => [code, `/${code}${suffix}`])),
-    },
+    alternates: pageAlternates(APP_ROUTES[page], locale),
   }
 }

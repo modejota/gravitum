@@ -51,7 +51,9 @@ When('I choose the option {string}', async ({ world }, name: string) => {
 })
 
 When('I check the hidden option {string}', async ({ world }, name: string) => {
-  await (await hydrated(world.scope.getByRole('radio', { name }))).check({ force: true })
+  const radio = world.scope.getByRole('radio', { name })
+
+  await (await hydrated(radio)).locator('..').click()
 })
 
 When('I open the settings', async ({ page }) => {
@@ -203,10 +205,6 @@ Then('the table {string} has a row for {string}', async ({ page }, name: string,
 
 Then('I see the list item {string}', async ({ world }, text: string) => {
   await expect(world.scope.getByRole('listitem').filter({ hasText: text }).first()).toBeVisible()
-})
-
-Then('the setting {string} is on', async ({ page }, name: string) => {
-  await expect(page.getByRole('switch', { name })).toBeChecked()
 })
 
 Then('the setting {string} is off', async ({ page }, name: string) => {

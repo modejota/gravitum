@@ -63,9 +63,6 @@ export function ApplePlate() {
         <pattern id="apple-hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
           <path d="M0 0v3.2" stroke="var(--ink)" strokeWidth="0.7" />
         </pattern>
-        <pattern id="apple-dense" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
-          <path d="M0 0v2.2" stroke="var(--ink)" strokeWidth="0.75" />
-        </pattern>
         <pattern id="apple-ground" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-50)">
           <path d="M0 0v6" stroke="var(--ink)" strokeWidth="0.7" />
         </pattern>

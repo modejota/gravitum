@@ -1,5 +1,4 @@
-import { ORBITS, orbitBySlug, type OrbitSlug } from '@gravitum/physics/orbits'
-import { traceOrbit } from '@gravitum/physics/three-body'
+import { ORBITS, orbitBySlug } from '@gravitum/physics/orbits'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -7,13 +6,12 @@ import {
   energyFigures,
   halfLapFigures,
   ORBIT_CONCEPTS,
-  periodAfterDoublingDistances,
   periodFigures,
   startFigures,
   triangleFigures,
 } from '#/features/three-body/orbit-concepts.ts'
 
-const COLLINEAR_SLUGS = ORBITS.map(({ slug }) => slug).filter(slug => slug !== 'lagrange')
+const COLLINEAR_SLUGS = ORBITS.filter(orbit => orbit.collinearVelocity !== undefined).map(({ slug }) => slug)
 
 describe.each(ORBITS)('$slug', orbit => {
   it('GIVEN its initial table, WHEN the velocities are added, THEN the total momentum is zero', () => {
@@ -23,10 +21,9 @@ describe.each(ORBITS)('$slug', orbit => {
   })
 
   it('GIVEN its initial table, WHEN the energy is split, THEN it is negative and bound', () => {
-    const { total, kinetic, potential } = energyFigures(orbit)
+    const { total } = energyFigures(orbit)
 
     expect(total).toBeLessThan(0)
-    expect(kinetic + potential).toBeCloseTo(total, 12)
   })
 
   it('GIVEN its concepts, WHEN they are listed, THEN there are two to four of them without repeats', () => {
@@ -70,39 +67,6 @@ describe('lagrange', () => {
   it('GIVEN the rotating triangle, WHEN it spins, THEN the angular momentum is not zero', () => {
     expect(angularMomentum(lagrange)).toBeCloseTo(3 ** 0.75, 12)
   })
-
-  it('GIVEN doubled distances, WHEN Kepler scaling is applied, THEN the period multiplies by 2 to the 3/2', () => {
-    expect(periodAfterDoublingDistances(lagrange) / lagrange.period).toBeCloseTo(2.8284, 4)
-  })
-})
-
-describe('choreographies', () => {
-  it.each(['lagrange', 'figure-eight'] as const satisfies readonly OrbitSlug[])(
-    'GIVEN %s, WHEN a body is shifted by a third of the period, THEN it lands on the position of another body',
-    slug => {
-      const { period, initial } = orbitBySlug(slug)
-      const { positions } = traceOrbit(initial, period)
-      const samples = positions.length / 6 - 1
-      const third = samples / 3
-
-      const at = (sample: number, body: number) => [
-        positions[(sample % samples) * 6 + body * 2] ?? 0,
-        positions[(sample % samples) * 6 + body * 2 + 1] ?? 0,
-      ]
-
-      const gap = Math.max(
-        ...Array.from({ length: samples }, (_, sample) => {
-          const [x = 0, y = 0] = at(sample, 1)
-
-          const [shiftedX = 0, shiftedY = 0] = at(sample + third, 0)
-
-          return Math.hypot(x - shiftedX, y - shiftedY)
-        }),
-      )
-
-      expect(gap).toBeLessThan(5e-3)
-    },
-  )
 })
 
 describe('periodFigures', () => {

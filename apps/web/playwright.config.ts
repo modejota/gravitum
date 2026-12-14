@@ -21,12 +21,12 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'pnpm --filter @gravitum/api start',
+      command: 'node ../api/src/server.ts',
       url: 'http://localhost:8787/api/health',
       reuseExistingServer: !env.CI,
     },
     {
-      command: 'pnpm --filter @gravitum/web start',
+      command: 'node ./node_modules/next/dist/bin/next start',
       url: 'http://localhost:3000',
       reuseExistingServer: !env.CI,
     },

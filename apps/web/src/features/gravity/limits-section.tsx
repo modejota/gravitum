@@ -1,7 +1,7 @@
+import { chapterTarget } from '@gravitum/contracts/tutor'
 import { useTranslations } from 'next-intl'
 
 import { BOOK_TAGS } from '#/features/gravity/rich-tags.tsx'
-import { chapterTarget } from '#/features/labs/targets.ts'
 import { Link } from '#/i18n/navigation.ts'
 import { ArrowIcon } from '#/lib/arrow-icon.tsx'
 

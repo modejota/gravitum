@@ -62,5 +62,16 @@
       "same": "The same"
     },
     "explanation": "Gravity on Mars is {mars} m/s², compared with {earth} on Earth: it pulls on you with {share}% of the force. Your mass doesn’t change."
+  },
+  "energy": {
+    "prompt": "Launched from Earth’s surface at {speed} km/s, does the object stay bound or escape?",
+    "choices": {
+      "bound": "It stays bound to Earth",
+      "free": "It escapes Earth’s gravity"
+    },
+    "explanations": {
+      "bound": "Below {escape} km/s, kinetic energy is smaller than the gravitational well: total energy is negative, so it stays bound.",
+      "free": "At or above {escape} km/s, kinetic energy overcomes the gravitational well: total energy reaches zero or more, so it escapes."
+    }
   }
 }

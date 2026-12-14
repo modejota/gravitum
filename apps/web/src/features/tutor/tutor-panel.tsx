@@ -41,7 +41,7 @@ export function TutorPanel() {
   const t = useTranslations('tutor.panel')
   const { session, snapshot, hide } = useTutor()
   const titleId = useId()
-  const busy = snapshot.status.kind === 'thinking' || snapshot.status.kind === 'acting'
+  const busy = session.busy
   const logRef = useRef<HTMLDivElement>(null)
   const [browsingHistory, setBrowsingHistory] = useState(false)
 
@@ -66,7 +66,7 @@ export function TutorPanel() {
   return (
     <aside
       aria-labelledby={titleId}
-      className="fixed inset-x-0 bottom-0 z-50 flex h-[78dvh] flex-col border-t-[3px] border-double border-ink/60 bg-paper shadow-[0_-12px_40px_-16px_rgb(28_25_21/0.5)] lg:inset-y-0 lg:right-0 lg:left-auto lg:h-auto lg:w-[min(34rem,40vw)] lg:border-t-0 lg:border-l-[3px] lg:shadow-[-12px_0_40px_-16px_rgb(28_25_21/0.5)] xl:shadow-none"
+      className="fixed inset-x-0 bottom-0 z-50 flex h-[78dvh] flex-col border-t-[3px] border-double border-ink/60 bg-paper shadow-[0_-12px_40px_-16px_rgb(28_25_21/0.5)] lg:inset-y-0 lg:right-0 lg:left-auto lg:h-auto lg:w-(--tutor-panel-width) lg:border-t-0 lg:border-l-[3px] lg:shadow-[-12px_0_40px_-16px_rgb(28_25_21/0.5)] xl:shadow-none"
     >
       <header className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:px-5">
         <div className="flex items-center justify-between gap-3">
@@ -187,7 +187,7 @@ function NoAiNotice() {
 function OfflinePractice() {
   const t = useTranslations('tutor.panel')
   const quizzes = useTranslations('quizzes')
-  const { practice, practise } = useTutor()
+  const { practice, openOfflineQuiz } = useTutor()
   const pathname = usePathname()
   const pageKey = offlineQuizKeyFor(currentPageContext(pathname))
   const items = practice ? offlineQuizItems(practice, quizzes) : undefined
@@ -199,7 +199,7 @@ function OfflinePractice() {
   return (
     <button
       type="button"
-      onClick={() => practise(pageKey, '')}
+      onClick={() => openOfflineQuiz(pageKey)}
       className="min-h-10 self-start border border-ink/40 px-4 py-2 text-base hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper"
     >
       {t('practiceThisPage')}

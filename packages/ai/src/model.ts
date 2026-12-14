@@ -7,7 +7,7 @@ export type AiConfig = {
   readonly scopeModel: string
 }
 
-export type ProviderProfile = 'anthropic' | 'local'
+type ProviderProfile = 'anthropic' | 'local'
 
 export type ModelPurpose = 'scope' | 'turn' | 'classify'
 
@@ -41,7 +41,7 @@ export type ModelPort = {
 
 const LOCAL_API_KEY = 'local'
 
-export function providerProfile(config: Pick<AiConfig, 'baseUrl'>): ProviderProfile {
+function providerProfile(config: Pick<AiConfig, 'baseUrl'>): ProviderProfile {
   return config.baseUrl === undefined ? 'anthropic' : 'local'
 }
 
@@ -58,7 +58,11 @@ export function createModelClient(config: Pick<AiConfig, 'baseUrl' | 'apiKey'>) 
   })
 }
 
-export function localParams(model: string, request: ModelRequest) {
+export function createConfiguredModel(config: AiConfig): ModelPort | undefined {
+  return isModelConfigured(config) ? createModelPort(createModelClient(config), config) : undefined
+}
+
+function localParams(model: string, request: ModelRequest) {
   return {
     model,
     max_tokens: request.maxTokens,
@@ -69,7 +73,7 @@ export function localParams(model: string, request: ModelRequest) {
   } satisfies Anthropic.MessageCreateParamsNonStreaming
 }
 
-export function anthropicParams(model: string, request: ModelRequest) {
+function anthropicParams(model: string, request: ModelRequest) {
   return {
     ...localParams(model, request),
     output_config: { effort: 'low' },

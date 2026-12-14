@@ -19,8 +19,10 @@ export function readStorage(storage: KeyValueStorage | undefined, key: string): 
 }
 
 export function writeStorage(storage: KeyValueStorage | undefined, key: string, value: string): boolean {
+  if (!storage) return false
+
   try {
-    storage?.setItem(key, value)
+    storage.setItem(key, value)
 
     return true
   } catch {

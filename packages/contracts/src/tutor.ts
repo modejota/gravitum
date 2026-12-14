@@ -15,7 +15,6 @@ export const TUTOR_LIMITS = {
   explanation: 1200,
   feedback: 400,
   quizItems: 5,
-  labs: 4,
 } as const
 
 export const CONCEPT_IDS = [
@@ -50,24 +49,42 @@ export const CHAPTER_IDS = [
 
 export const ChapterIdSchema = z.enum(CHAPTER_IDS)
 
-export const LAB_IDS = ['mutual-pull', 'force-lab', 'cannon-lab', 'weight-elsewhere'] as const
+export const LAB_IDS = ['mutual-pull', 'force-lab', 'cannon-lab', 'weight-elsewhere', 'energy-lab'] as const
 
 export const LabIdSchema = z.enum(LAB_IDS)
 
 export const FORCE_LAB_SCENARIOS = ['students', 'apple', 'moon'] as const
 
-const FactorSchema = z.number().min(0.5).max(4)
+export const LAB_RANGES = {
+  mutualPull: { min: 1, max: 10 },
+  forceFactor: { min: 0.5, max: 4 },
+  cannonSpeed: { min: 3.6, max: 12 },
+  weightMass: { min: 30, max: 120 },
+  energySpeed: { min: 0, max: 13 },
+} as const
+
+const FactorSchema = z.number().min(LAB_RANGES.forceFactor.min).max(LAB_RANGES.forceFactor.max)
 
 const LAB_STATES = {
-  'mutual-pull': z.object({ ratio: z.number().min(1).max(10) }),
+  'mutual-pull': z.object({
+    ratio: z.number().min(LAB_RANGES.mutualPull.min).max(LAB_RANGES.mutualPull.max),
+  }),
   'force-lab': z.object({
     scenario: z.enum(FORCE_LAB_SCENARIOS),
     firstFactor: FactorSchema,
     secondFactor: FactorSchema,
     distanceFactor: FactorSchema,
   }),
-  'cannon-lab': z.object({ speed: z.number().min(3.6).max(12) }),
-  'weight-elsewhere': z.object({ mass: z.number().min(30).max(120), drops: z.number().int().min(0) }),
+  'cannon-lab': z.object({
+    speed: z.number().min(LAB_RANGES.cannonSpeed.min).max(LAB_RANGES.cannonSpeed.max),
+  }),
+  'weight-elsewhere': z.object({
+    mass: z.number().min(LAB_RANGES.weightMass.min).max(LAB_RANGES.weightMass.max),
+    drops: z.number().int().min(0),
+  }),
+  'energy-lab': z.object({
+    speed: z.number().min(LAB_RANGES.energySpeed.min).max(LAB_RANGES.energySpeed.max),
+  }),
 } as const
 
 export const LabStateSchema = z.discriminatedUnion('labId', [
@@ -75,19 +92,34 @@ export const LabStateSchema = z.discriminatedUnion('labId', [
   LAB_STATES['force-lab'].extend({ labId: z.literal('force-lab') }),
   LAB_STATES['cannon-lab'].extend({ labId: z.literal('cannon-lab') }),
   LAB_STATES['weight-elsewhere'].extend({ labId: z.literal('weight-elsewhere') }),
+  LAB_STATES['energy-lab'].extend({ labId: z.literal('energy-lab') }),
 ])
 
 export const SetLabInputSchema = z.discriminatedUnion('labId', [
   z.object({ labId: z.literal('mutual-pull'), params: LAB_STATES['mutual-pull'].partial() }),
   z.object({ labId: z.literal('force-lab'), params: LAB_STATES['force-lab'].partial() }),
   z.object({ labId: z.literal('cannon-lab'), params: LAB_STATES['cannon-lab'].partial() }),
-  z.object({ labId: z.literal('weight-elsewhere'), params: LAB_STATES['weight-elsewhere'].partial() }),
+  z.object({
+    labId: z.literal('weight-elsewhere'),
+    params: LAB_STATES['weight-elsewhere'].omit({ drops: true }).partial(),
+  }),
+  z.object({ labId: z.literal('energy-lab'), params: LAB_STATES['energy-lab'].partial() }),
 ])
 
 export const HighlightTargetSchema = z.union([
   z.templateLiteral(['lab:', LabIdSchema]),
   z.templateLiteral(['chapter:', ChapterIdSchema]),
 ])
+
+export type HighlightTarget = z.infer<typeof HighlightTargetSchema>
+
+export function labTarget(labId: LabId): HighlightTarget {
+  return `lab:${labId}`
+}
+
+export function chapterTarget(chapterId: ChapterId): HighlightTarget {
+  return `chapter:${chapterId}`
+}
 
 export const MISCONCEPTIONS = [
   'heavier-falls-faster',
@@ -111,7 +143,7 @@ export const PageContextSchema = z.discriminatedUnion('page', [
   z.object({
     page: z.literal('gravity'),
     visibleChapterId: ChapterIdSchema,
-    labs: z.array(LabStateSchema).max(TUTOR_LIMITS.labs),
+    labs: z.array(LabStateSchema).max(LAB_IDS.length),
   }),
   z.object({ page: z.literal('three-body') }),
   z.object({ page: z.literal('orbit'), slug: z.enum(ORBIT_SLUGS) }),
@@ -165,6 +197,13 @@ export const CLIENT_TOOL_INPUTS = {
 } as const
 
 export type ClientToolName = keyof typeof CLIENT_TOOL_INPUTS
+
+export const BOOK_TOOL_NAMES = [
+  'go_to_chapter',
+  'highlight',
+  'set_lab',
+  'run_experiment',
+] as const satisfies readonly ClientToolName[]
 
 const ToolUseIdSchema = z.string().min(1).max(100)
 
@@ -321,8 +360,6 @@ export type TutorQuota = z.infer<typeof TutorQuotaSchema>
 export type TutorStatus = z.infer<typeof TutorStatusSchema>
 
 export type TurnErrorCode = (typeof TURN_ERROR_CODES)[number]
-
-export type TutorErrorCode = (typeof TUTOR_ERROR_CODES)[number]
 
 export function assistantMessage(text: string, calls: readonly ClientToolCall[]): TutorMessage | undefined {
   const content = [

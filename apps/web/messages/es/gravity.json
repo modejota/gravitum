@@ -161,7 +161,8 @@
     "bound": "A {speed} km/s la energía total es negativa: el cuerpo está ligado a la Tierra y, tarde o temprano, vuelve.",
     "label": "Energía por kilogramo lanzado a {speed} km/s desde la superficie: cinética {kinetic}, potencial {potential} y total {total} megajulios.",
     "circular": "<lead>{circular} km/s.</lead> Velocidad circular: con ella, a ras de suelo, se orbita la Tierra.",
-    "escape": "<lead>{escape} km/s.</lead> Velocidad de escape: la energía total pasa de negativa a cero."
+    "escape": "<lead>{escape} km/s.</lead> Velocidad de escape: la energía total pasa de negativa a cero.",
+    "ask": "¿Por qué la energía total es negativa en una órbita ligada y cero en la velocidad de escape?"
   },
   "moonTest": {
     "label": "En un segundo, una manzana a {appleRadii, plural, one {# radio terrestre} other {# radios terrestres}} del centro de la Tierra cae {appleFall} metros; la Luna, a {moonRadii} radios, cae {moonFall} milímetros: {ratio} veces menos.",

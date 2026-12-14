@@ -21,7 +21,7 @@ const ComputeForceInputSchema = z.object({
   distance: z.number().positive().describe('Distancia entre sus centros en metros'),
 })
 
-export const SERVER_TOOLS = {
+const SERVER_TOOLS = {
   compute_force: {
     description: 'Calcula la fuerza de atracción gravitatoria entre dos cuerpos con la ley de Newton, en newtons.',
     input: ComputeForceInputSchema,
@@ -31,7 +31,7 @@ export const SERVER_TOOLS = {
   },
 } as const
 
-export type ServerToolName = keyof typeof SERVER_TOOLS
+type ServerToolName = keyof typeof SERVER_TOOLS
 
 export function toolDefinition(name: string, description: string, input: z.ZodType): Anthropic.Tool {
   const { $schema: _schema, ...schema } = z.toJSONSchema(input, { io: 'input' })
@@ -58,6 +58,8 @@ export const SERVER_TOOL_DEFINITIONS = Object.keys(SERVER_TOOLS)
 export const TUTOR_TOOLS = [...CLIENT_TOOL_DEFINITIONS, ...SERVER_TOOL_DEFINITIONS]
 
 export const CLASSIFICATION_TOOL_NAME = 'classify_explanation'
+
+export const SCOPE_TOOL_NAME = 'record_scope'
 
 export const CLASSIFICATION_TOOL = toolDefinition(
   CLASSIFICATION_TOOL_NAME,

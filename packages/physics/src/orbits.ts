@@ -1,4 +1,14 @@
-import { energy, phaseSpaceDistance, SAMPLES_PER_PERIOD, traceOrbit, type ThreeBodyState } from '#/three-body.ts'
+import {
+  BODY_COUNT,
+  bodyX,
+  bodyY,
+  energy,
+  phaseSpaceDistance,
+  SAMPLES_PER_PERIOD,
+  traceOrbit,
+  type ThreeBodyState,
+  type Vector,
+} from '#/three-body.ts'
 
 export const ORBIT_SLUGS = ['lagrange', 'figure-eight', 'butterfly-i', 'goggles', 'moth-i', 'yin-yang-i'] as const
 
@@ -12,6 +22,7 @@ export type Orbit = {
   readonly initial: ThreeBodyState
   readonly discoveredIn: number
   readonly stability: Stability
+  readonly collinearVelocity?: Vector
 }
 
 export type Divergence = {
@@ -22,7 +33,7 @@ export type Divergence = {
   readonly separation: Float32Array
 }
 
-export type OrbitMeasurements = {
+type OrbitMeasurements = {
   readonly energy: number
   readonly closestApproach: number
   readonly closureError: number
@@ -54,6 +65,7 @@ const ORBITS_BY_SLUG: Record<OrbitSlug, Orbit> = {
     slug: 'figure-eight',
     period: 6.324449,
     initial: collinearStart(0.347111, 0.532728),
+    collinearVelocity: { x: 0.347111, y: 0.532728 },
     discoveredIn: 1993,
     stability: 'stable',
   },
@@ -61,6 +73,7 @@ const ORBITS_BY_SLUG: Record<OrbitSlug, Orbit> = {
     slug: 'butterfly-i',
     period: 6.234671,
     initial: collinearStart(0.306893, 0.125507),
+    collinearVelocity: { x: 0.306893, y: 0.125507 },
     discoveredIn: 2013,
     stability: 'stable',
   },
@@ -68,6 +81,7 @@ const ORBITS_BY_SLUG: Record<OrbitSlug, Orbit> = {
     slug: 'goggles',
     period: 10.466818,
     initial: collinearStart(0.0833, 0.127889),
+    collinearVelocity: { x: 0.0833, y: 0.127889 },
     discoveredIn: 2013,
     stability: 'unstable',
   },
@@ -75,6 +89,7 @@ const ORBITS_BY_SLUG: Record<OrbitSlug, Orbit> = {
     slug: 'moth-i',
     period: 14.893911,
     initial: collinearStart(0.464445, 0.39606),
+    collinearVelocity: { x: 0.464445, y: 0.39606 },
     discoveredIn: 2013,
     stability: 'stable',
   },
@@ -82,6 +97,7 @@ const ORBITS_BY_SLUG: Record<OrbitSlug, Orbit> = {
     slug: 'yin-yang-i',
     period: 17.32837,
     initial: collinearStart(0.513938, 0.304736),
+    collinearVelocity: { x: 0.513938, y: 0.304736 },
     discoveredIn: 2013,
     stability: 'stable',
   },
@@ -118,10 +134,9 @@ export function divergenceAfterNudge(orbit: Orbit, nudge: number, periods: numbe
 function widestGap(reference: Float32Array, nudged: Float32Array, sample: number) {
   let widest = 0
 
-  for (let body = 0; body < 3; body++) {
-    const index = sample * 6 + body * 2
-    const dx = (nudged[index] ?? 0) - (reference[index] ?? 0)
-    const dy = (nudged[index + 1] ?? 0) - (reference[index + 1] ?? 0)
+  for (let body = 0; body < BODY_COUNT; body++) {
+    const dx = bodyX(nudged, sample, body) - bodyX(reference, sample, body)
+    const dy = bodyY(nudged, sample, body) - bodyY(reference, sample, body)
 
     widest = Math.max(widest, Math.hypot(dx, dy))
   }

@@ -4,21 +4,19 @@ import type { TutorMessage } from '@gravitum/contracts/tutor'
 import { env } from '@gravitum/env/api'
 
 import { SCOPE_CASES, type ScopeCase } from '#/evals/scope-cases.ts'
-import { createModelClient, createModelPort, isModelConfigured } from '#/model.ts'
+import { createConfiguredModel } from '#/model.ts'
 import { checkScope } from '#/scope.ts'
 
 const EVAL_TIMEOUT_MS = 120_000
 
-const aiConfig = {
+const model = createConfiguredModel({
   baseUrl: env.AI_BASE_URL,
   apiKey: env.AI_API_KEY,
   model: env.AI_MODEL,
   scopeModel: env.AI_SCOPE_MODEL,
-}
+})
 
-if (!isModelConfigured(aiConfig)) throw new Error('Configure AI_BASE_URL or AI_API_KEY in .env to run the evals')
-
-const model = createModelPort(createModelClient(aiConfig), aiConfig)
+if (!model) throw new Error('Configure AI_BASE_URL or AI_API_KEY in .env to run the evals')
 
 const signal = AbortSignal.timeout(EVAL_TIMEOUT_MS)
 

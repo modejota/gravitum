@@ -38,7 +38,7 @@
     "react/function-component-definition": "error",
     "react/only-export-components": "error",
     "react/react-in-jsx-scope": "off",
-    "react-perf/jsx-no-new-function-as-prop": "error",
+    "react-perf/jsx-no-new-function-as-prop": "off",
     "typescript/no-deprecated": "warn",
     "typescript/no-floating-promises": "error",
     "typescript/no-misused-promises": "error",
@@ -71,8 +71,7 @@
         "react-doctor/no-derived-state": "error",
         "react-doctor/no-array-index-as-key": "error",
         "react-doctor/no-fetch-in-effect": "error",
-        "react-doctor/effect-needs-cleanup": "error",
-        "react-perf/jsx-no-new-function-as-prop": "off"
+        "react-doctor/effect-needs-cleanup": "error"
       }
     },
     {

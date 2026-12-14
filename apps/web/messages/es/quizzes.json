@@ -75,6 +75,23 @@
       "prompt": "La Tierra (5,97 × 10²⁴ kg) y la Luna (7,34 × 10²² kg) están a 3,84 × 10⁸ m. ¿Con qué fuerza se atraen, en newtons?"
     }
   },
+  "energy": {
+    "sign": {
+      "prompt": "¿Cuándo está un cuerpo ligado gravitatoriamente a un planeta?",
+      "negative": "Cuando su energía total (cinética + potencial) es negativa",
+      "positive": "Cuando su energía total es positiva",
+      "zero": "Solo cuando su velocidad es cero"
+    },
+    "escape": {
+      "prompt": "Lanzas un cuerpo de 1 kg desde la superficie terrestre a 12 km/s."
+    },
+    "well": {
+      "prompt": "Al alejarse un cuerpo de un planeta, ¿qué pasa con su energía potencial gravitatoria?",
+      "rises": "Sube hacia cero (se vuelve menos negativa)",
+      "falls": "Se vuelve más negativa",
+      "constant": "Se mantiene constante"
+    }
+  },
   "threeBody": {
     "superposition": {
       "prompt": "Sobre un cuerpo tiran otros dos. ¿Cuál es la fuerza total?",

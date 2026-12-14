@@ -1,5 +1,5 @@
 import type { Orbit } from '@gravitum/physics/orbits'
-import { SAMPLES_PER_PERIOD, traceOrbit } from '@gravitum/physics/three-body'
+import { bodyX, bodyY, positionsBounds, SAMPLES_PER_PERIOD, traceOrbit } from '@gravitum/physics/three-body'
 
 export type OrbitOutline = {
   readonly viewBox: string
@@ -10,7 +10,7 @@ export type OrbitOutline = {
 
 type Point = { readonly x: number; readonly y: number }
 
-const SIZE = 100
+export const OUTLINE_SIZE = 100
 
 const PADDING = 6
 
@@ -18,18 +18,15 @@ const STRIDE = 4
 
 export function orbitOutline(orbit: Orbit): OrbitOutline {
   const { positions } = traceOrbit(orbit.initial, orbit.period)
-  const xs = positions.filter((_, index) => index % 2 === 0)
-  const ys = positions.filter((_, index) => index % 2 === 1)
-  const minX = Math.min(...xs)
-  const minY = Math.min(...ys)
-  const span = Math.max(Math.max(...xs) - minX, Math.max(...ys) - minY)
-  const scale = (SIZE - 2 * PADDING) / span
-  const offsetX = (SIZE - (Math.max(...xs) - minX) * scale) / 2
-  const offsetY = (SIZE - (Math.max(...ys) - minY) * scale) / 2
+  const { minX, maxX, minY, maxY } = positionsBounds(positions)
+  const span = Math.max(maxX - minX, maxY - minY)
+  const scale = (OUTLINE_SIZE - 2 * PADDING) / span
+  const offsetX = (OUTLINE_SIZE - (maxX - minX) * scale) / 2
+  const offsetY = (OUTLINE_SIZE - (maxY - minY) * scale) / 2
 
   const pointAt = (sample: number, body: number): Point => ({
-    x: round(offsetX + ((positions[sample * 6 + body * 2] ?? 0) - minX) * scale),
-    y: round(SIZE - offsetY - ((positions[sample * 6 + body * 2 + 1] ?? 0) - minY) * scale),
+    x: round(offsetX + (bodyX(positions, sample, body) - minX) * scale),
+    y: round(OUTLINE_SIZE - offsetY - (bodyY(positions, sample, body) - minY) * scale),
   })
 
   const pathOf = (body: number) => {
@@ -45,7 +42,7 @@ export function orbitOutline(orbit: Orbit): OrbitOutline {
   }
 
   return {
-    viewBox: `0 0 ${SIZE} ${SIZE}`,
+    viewBox: `0 0 ${OUTLINE_SIZE} ${OUTLINE_SIZE}`,
     paths: [pathOf(0), pathOf(1), pathOf(2)],
     starts: [pointAt(0, 0), pointAt(0, 1), pointAt(0, 2)],
     launches: [launchOf(0), launchOf(1), launchOf(2)],

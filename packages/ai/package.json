@@ -19,11 +19,11 @@
   "dependencies": {
     "@anthropic-ai/sdk": "catalog:",
     "@gravitum/contracts": "workspace:*",
-    "@gravitum/env": "workspace:*",
     "@gravitum/physics": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@gravitum/env": "workspace:*",
     "@gravitum/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:",

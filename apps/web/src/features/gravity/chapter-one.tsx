@@ -1,3 +1,4 @@
+import { labTarget } from '@gravitum/contracts/tutor'
 import { EARTH, surfaceGravity } from '@gravitum/physics/gravitation'
 import { useTranslations } from 'next-intl'
 
@@ -7,7 +8,6 @@ import { FigureCaption } from '#/features/book/figure-caption.tsx'
 import { Scholium } from '#/features/book/scholium.tsx'
 import { MutualPull } from '#/features/gravity/mutual-pull.tsx'
 import { BOOK_TAGS } from '#/features/gravity/rich-tags.tsx'
-import { labTarget } from '#/features/labs/targets.ts'
 import { useAppLocale } from '#/i18n/app-locale.ts'
 import { formatQuantity } from '#/lib/format.ts'
 

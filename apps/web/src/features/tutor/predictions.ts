@@ -1,32 +1,17 @@
 import type { SetLabInput } from '@gravitum/contracts/tutor'
 
-import type { Prediction, PredictionVoice } from '#/features/labs/prediction.ts'
-import { LABS, PREDICTORS } from '#/features/labs/registry.ts'
+import type { PredictionVoice } from '#/features/labs/prediction.ts'
+import { predictLabInput } from '#/features/labs/registry.ts'
 
-export type QuizPrediction = {
+type QuizPrediction = {
   readonly question: string
   readonly choices: readonly string[]
   readonly correctIndex: number
   readonly explanation: string
 }
 
-function labPrediction(lab: SetLabInput): Prediction | undefined {
-  if (lab.labId === 'mutual-pull')
-    return PREDICTORS[lab.labId](LABS[lab.labId].reduce(LABS[lab.labId].initial, { type: 'set', params: lab.params }))
-
-  if (lab.labId === 'force-lab')
-    return PREDICTORS[lab.labId](LABS[lab.labId].reduce(LABS[lab.labId].initial, { type: 'set', params: lab.params }))
-
-  if (lab.labId === 'cannon-lab')
-    return PREDICTORS[lab.labId](LABS[lab.labId].reduce(LABS[lab.labId].initial, { type: 'set', params: lab.params }))
-
-  return PREDICTORS[lab.labId](
-    LABS[lab.labId].reduce(LABS[lab.labId].initial, { type: 'set', params: { ...lab.params } }),
-  )
-}
-
 export function predictionFor(lab: SetLabInput, voice: PredictionVoice): QuizPrediction | undefined {
-  const prediction = labPrediction(lab)
+  const prediction = predictLabInput(lab)
 
   if (!prediction) return undefined
 

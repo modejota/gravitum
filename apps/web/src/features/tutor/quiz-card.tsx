@@ -16,7 +16,7 @@ import { tryInLab } from '#/features/tutor/client-tools.ts'
 import { predictionFor } from '#/features/tutor/predictions.ts'
 import { conceptsOf, expectedAnswer, isCorrect, parseAnswer, type NumericItem } from '#/features/tutor/quiz-answers.ts'
 import { classifyExplanation } from '#/features/tutor/turn-stream.ts'
-import { useTutor } from '#/features/tutor/tutor-context.ts'
+import { useTutorControls } from '#/features/tutor/tutor-context.ts'
 import { formatQuantity } from '#/lib/format.ts'
 
 type Verdict = {
@@ -47,7 +47,7 @@ export function QuizCard({ items }: { items: readonly QuizItem[] }) {
 }
 
 function QuizQuestion({ item }: { item: QuizItem }) {
-  const { session } = useTutor()
+  const { session } = useTutorControls()
   const [verdict, setVerdict] = useState<Verdict>()
 
   const settle = (next: Verdict) => {

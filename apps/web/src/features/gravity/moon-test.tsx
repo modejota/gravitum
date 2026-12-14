@@ -2,6 +2,7 @@ import { EARTH, MOON, moonTest, surfaceGravity } from '@gravitum/physics/gravita
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
+import { FigureCaption } from '#/features/book/figure-caption.tsx'
 import { Fraction } from '#/features/book/fraction.tsx'
 import { LEAD_TAG } from '#/features/book/lead-tag.tsx'
 import { useAppLocale } from '#/i18n/app-locale.ts'
@@ -25,7 +26,6 @@ type MoonTestProps = { intro?: ReactNode }
 
 export function MoonTest({ intro }: MoonTestProps) {
   const t = useTranslations('gravity.moonTest')
-  const book = useTranslations('book')
   const bodies = useTranslations('bodies')
   const locale = useAppLocale()
   const format = (value: number, digits = 3) => formatQuantity(value, digits, locale)
@@ -104,10 +104,7 @@ export function MoonTest({ intro }: MoonTestProps) {
               </g>
             </svg>
           </div>
-          <figcaption className="text-lg">
-            <span className="font-heading text-rubric">{book('figure', { number: 6 })}.</span>{' '}
-            <span className="italic">{t('caption')}</span>
-          </figcaption>
+          <FigureCaption number={6}>{t('caption')}</FigureCaption>
         </figure>
       </div>
 

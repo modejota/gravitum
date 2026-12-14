@@ -1,3 +1,4 @@
+import { CONCEPT_IDS } from '@gravitum/contracts/tutor'
 import { describe, expect, it } from 'vitest'
 
 import { classifierSystemPrompt, contextBlock, systemBlocks } from '#/prompt.ts'
@@ -40,4 +41,12 @@ describe('reply language', () => {
       expect(classifierSystemPrompt(locale)).toContain(`comentario ${language}`)
     },
   )
+
+  it('GIVEN all curriculum concepts, WHEN building the tutor prompt, THEN every concept id is listed', () => {
+    const [instructions] = systemBlocks({ page: 'home' }, PROFILE, 'es')
+
+    for (const id of CONCEPT_IDS) {
+      expect(instructions?.text).toContain(id)
+    }
+  })
 })

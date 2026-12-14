@@ -4,6 +4,7 @@ import {
   isCollision,
   matchingOrbit,
   PERIODIC_ENOUGH,
+  RETURN_MAP,
   SEARCH_HORIZON,
   type Attempt,
   type LaunchVelocity,
@@ -16,9 +17,9 @@ import { z } from 'zod'
 
 import { ChoiceGroup } from '#/features/book/choice-group.tsx'
 import { RangeControl } from '#/features/book/range-control.tsx'
+import { CopyLinkButton } from '#/features/explorer/copy-link-button.tsx'
 import { LaunchSearch, type LaunchView } from '#/features/explorer/launch-search.ts'
 import { ReturnMap } from '#/features/explorer/return-map.tsx'
-import { CopyLinkButton } from '#/features/three-body/copy-link-button.tsx'
 import { PathsPlate } from '#/features/three-body/paths-plate.tsx'
 import { Link } from '#/i18n/navigation.ts'
 import type { Translator } from '#/i18n/translator.ts'
@@ -34,11 +35,11 @@ const STARTS: Record<Start, LaunchVelocity> = {
   moth: { x: 0.46, y: 0.4 },
 }
 
-const SPEED_RANGE = { min: 0, max: 0.7, step: 0.0001 } as const
+const SPEED_RANGE = { min: 0, max: RETURN_MAP.fastest, step: 0.0001 } as const
 
 const NEAR_MISS = 0.1
 
-const SharedSpeedSchema = z.string().transform(Number).pipe(z.number().min(0).max(0.7))
+const SharedSpeedSchema = z.string().transform(Number).pipe(z.number().min(0).max(RETURN_MAP.fastest))
 
 const VelocitySchema = z.object({ x: SharedSpeedSchema, y: SharedSpeedSchema })
 
@@ -71,7 +72,11 @@ export function OrbitExplorer({ children }: { children: ReactNode }) {
   const { x: velocityX, y: velocityY } = view.velocity
 
   useEffect(() => {
-    window.history.replaceState(null, '', `?vx=${velocityX.toFixed(6)}&vy=${velocityY.toFixed(6)}`)
+    const url = new URL(window.location.href)
+
+    url.searchParams.set('vx', velocityX.toFixed(6))
+    url.searchParams.set('vy', velocityY.toFixed(6))
+    window.history.replaceState(null, '', url)
   }, [velocityX, velocityY])
 
   const choose = (next: Start) => {
@@ -121,7 +126,7 @@ export function OrbitExplorer({ children }: { children: ReactNode }) {
         <CopyLinkButton />
       </div>
       <div className="flex flex-col gap-10">
-        <LaunchPlate view={view} />
+        <PathsPlate positions={view.attempt?.path} label={t('canvasLabel')} plate={t('plate')} caption={t('caption')} />
         <ReturnMap at={view.velocity} onPick={velocity => search.launch(velocity)} />
       </div>
     </div>
@@ -194,12 +199,4 @@ function verdictText({ distance }: Attempt, t: Translator<'explorer'>) {
   if (distance < NEAR_MISS) return t('verdict.near')
 
   return t('verdict.far', { horizon: String(SEARCH_HORIZON) })
-}
-
-function LaunchPlate({ view }: { view: LaunchView }) {
-  const t = useTranslations('explorer')
-
-  return (
-    <PathsPlate positions={view.attempt?.path} label={t('canvasLabel')} plate={t('plate')} caption={t('caption')} />
-  )
 }

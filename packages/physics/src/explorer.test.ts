@@ -10,7 +10,7 @@ import {
   tryLaunch,
   type LaunchVelocity,
 } from '#/explorer.ts'
-import { collinearStart } from '#/orbits.ts'
+import { collinearStart, orbitBySlug } from '#/orbits.ts'
 import { phaseSpaceDistance, traceOrbit } from '#/three-body.ts'
 
 function finish(search: Generator<unknown, ReturnType<typeof tryLaunch>>) {
@@ -25,10 +25,17 @@ const SLOW_SEARCH_TIMEOUT = 30_000
 
 describe('tryLaunch', () => {
   it('GIVEN the published figure-eight velocity, WHEN launched, THEN it comes back to its start after one period', () => {
-    const attempt = tryLaunch({ x: 0.347111, y: 0.532728 })
+    const eight = orbitBySlug('figure-eight')
+    const velocity = eight.collinearVelocity
+
+    expect(velocity).toBeDefined()
+
+    if (!velocity) return
+
+    const attempt = tryLaunch(velocity)
 
     expect(attempt.distance).toBeLessThan(PERIODIC_ENOUGH)
-    expect(attempt.time % 6.324449).toBeLessThan(0.01)
+    expect(attempt.time % eight.period).toBeLessThan(0.01)
   })
 
   it('GIVEN a velocity off by a few thousandths, WHEN launched, THEN it misses its start clearly', () => {
@@ -94,9 +101,15 @@ describe('refineLaunch', () => {
 
 describe('scoutRow', () => {
   it('GIVEN a row of the return map, WHEN it is scouted, THEN every cell is a distance or a collision and the figure-eight basin is closer than a far corner', () => {
+    const velocity = orbitBySlug('figure-eight').collinearVelocity
+
+    expect(velocity).toBeDefined()
+
+    if (!velocity) return
+
     const cells = RETURN_MAP.cells
-    const row = Math.floor((0.532728 / RETURN_MAP.fastest) * cells)
-    const column = Math.floor((0.347111 / RETURN_MAP.fastest) * cells)
+    const row = Math.floor((velocity.y / RETURN_MAP.fastest) * cells)
+    const column = Math.floor((velocity.x / RETURN_MAP.fastest) * cells)
     const scouted = scoutRow(row)
 
     expect(scouted).toHaveLength(cells)

@@ -6,7 +6,7 @@ import { useMemo } from 'react'
 import { ChoiceGroup } from '#/features/book/choice-group.tsx'
 import { RangeControl } from '#/features/book/range-control.tsx'
 import { Term } from '#/features/book/term.tsx'
-import { FACTOR_RANGE, forceLab, SCENARIO_IDS } from '#/features/labs/force-lab.ts'
+import { FACTOR_RANGE, SCENARIO_IDS } from '#/features/labs/force-lab.ts'
 import { useLab } from '#/features/labs/labs-context.ts'
 import { Concealed, PredictionPrompt } from '#/features/labs/prediction-panel.tsx'
 import { AskTutorButton } from '#/features/tutor/ask-tutor-button.tsx'
@@ -16,6 +16,8 @@ import { formatQuantity } from '#/lib/format.ts'
 const PLOT = { left: 48, right: 584, top: 16, bottom: 196 }
 
 const { min: MIN_FACTOR, max: MAX_FACTOR } = FACTOR_RANGE
+
+const MAX_RELATIVE_FORCE = 1 / MIN_FACTOR ** 2
 
 const CURVE = Array.from({ length: 141 }, (_, index) => {
   const factor = MIN_FACTOR + (index / 140) * (MAX_FACTOR - MIN_FACTOR)
@@ -30,9 +32,9 @@ export function ForceLab() {
   const labs = useTranslations('labs')
   const book = useTranslations('book')
   const locale = useAppLocale()
-  const { state, dispatch } = useLab('force-lab')
+  const { state, measurement, dispatch } = useLab('force-lab')
   const { scenario: scenarioId, firstFactor, secondFactor, distanceFactor } = state
-  const { force, relativeForce: relative } = forceLab.measure(state)
+  const { force, relativeForce: relative } = measurement
   const format = (value: number) => formatQuantity(value, 3, locale)
 
   const scenarioChoices = useMemo(
@@ -169,5 +171,5 @@ function plotX(factor: number) {
 }
 
 function plotY(relativeForce: number) {
-  return PLOT.bottom - (relativeForce / 4) * (PLOT.bottom - PLOT.top)
+  return PLOT.bottom - (relativeForce / MAX_RELATIVE_FORCE) * (PLOT.bottom - PLOT.top)
 }

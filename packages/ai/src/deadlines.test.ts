@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ModelTimeoutError, withDeadlines, type ModelDeadlines } from '#/deadlines.ts'
-import { describeModelError } from '#/errors.ts'
+import { modelErrorCode } from '#/errors.ts'
 import { fakeModel, slowStep, stalledStep, textStep } from '#/fake-model.ts'
 import { collectReply, type ModelReply, type ModelRequest, type ModelStream } from '#/model.ts'
 
@@ -68,7 +68,7 @@ describe('withDeadlines', () => {
     bounded.close()
 
     expect(error).toBeInstanceOf(ModelTimeoutError)
-    expect(describeModelError(error)).toEqual({ code: 'unavailable' })
+    expect(modelErrorCode(error)).toBe('unavailable')
   })
 
   it('GIVEN a scope call that only collects the final reply, WHEN it hangs before its first chunk, THEN the first-token deadline still cuts it off', async () => {

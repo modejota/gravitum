@@ -3,11 +3,12 @@
 import { useTranslations } from 'next-intl'
 import type { Ref } from 'react'
 
-import { useTutor } from '#/features/tutor/tutor-context.ts'
+import { useTutorAi, useTutorControls } from '#/features/tutor/tutor-context.ts'
 
 export function TutorLauncher({ ref }: { ref: Ref<HTMLButtonElement> }) {
   const t = useTranslations('tutor.launcher')
-  const { open, show, snapshot } = useTutor()
+  const { open, show } = useTutorControls()
+  const ai = useTutorAi()
 
   return (
     <button
@@ -23,7 +24,7 @@ export function TutorLauncher({ ref }: { ref: Ref<HTMLButtonElement> }) {
         ?
       </span>
       <span className="sr-only">{t('label')}</span>
-      {snapshot.ai === 'off' && (
+      {ai === 'off' && (
         <span className="absolute -top-2.5 right-0 border border-ink bg-paper px-1 text-xs leading-tight tracking-wide text-ink uppercase">
           {t('noAi')}
         </span>

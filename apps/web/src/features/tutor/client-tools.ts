@@ -1,9 +1,15 @@
-import type { ClientToolCall, SetLabInput } from '@gravitum/contracts/tutor'
+import {
+  BOOK_TOOL_NAMES,
+  chapterTarget,
+  labTarget,
+  type ClientToolCall,
+  type HighlightTarget,
+  type LabId,
+  type SetLabInput,
+} from '@gravitum/contracts/tutor'
 import type { OrbitSlug } from '@gravitum/physics/orbits'
 
-import { dispatchLabAction, isLabsPageActive, labsPageReady, measureLab, readLabState } from '#/features/labs/api.ts'
-import type { LabId } from '#/features/labs/registry.ts'
-import { labTarget, type TutorTarget } from '#/features/labs/targets.ts'
+import { applyLabParams, isLabsPageActive, labsPageReady, readLabState, runLabExperiment } from '#/features/labs/api.ts'
 import type { ToolResultPart } from '#/features/tutor/tutor-session.ts'
 
 type Outcome = { readonly result: unknown; readonly isError: boolean }
@@ -41,7 +47,7 @@ function scrollTo(element: HTMLElement, behavior: ScrollBehavior, retries: numbe
   )
 }
 
-function reveal(target: TutorTarget) {
+function reveal(target: HighlightTarget) {
   const element = document.querySelector<HTMLElement>(`[data-tutor-target="${target}"]`)
 
   if (!element) return false
@@ -56,28 +62,9 @@ function reveal(target: TutorTarget) {
 }
 
 function setLab(input: SetLabInput) {
-  switch (input.labId) {
-    case 'mutual-pull':
-      dispatchLabAction(input.labId, { type: 'set', params: input.params })
-      break
-    case 'force-lab':
-      dispatchLabAction(input.labId, { type: 'set', params: input.params })
-      break
-    case 'cannon-lab':
-      dispatchLabAction(input.labId, { type: 'set', params: input.params })
-      break
-    case 'weight-elsewhere':
-      dispatchLabAction(input.labId, { type: 'set', params: { ...input.params } })
-      break
-  }
+  applyLabParams(input)
 
   return readLabState(input.labId)
-}
-
-function runExperiment(labId: LabId) {
-  if (labId === 'weight-elsewhere') dispatchLabAction(labId, { type: 'drop' })
-
-  return measureLab(labId)
 }
 
 function onLabsPage(labId: LabId, act: () => unknown): Outcome {
@@ -90,11 +77,11 @@ function onLabsPage(labId: LabId, act: () => unknown): Outcome {
   return done(result)
 }
 
-const BOOK_TOOLS = new Set<ClientToolCall['name']>(['go_to_chapter', 'highlight', 'set_lab', 'run_experiment'])
+const BOOK_TOOLS = new Set<ClientToolCall['name']>(BOOK_TOOL_NAMES)
 
 function run(call: ClientToolCall, navigation: Navigation): Outcome {
   if (call.name === 'go_to_chapter') {
-    return reveal(`chapter:${call.input.chapterId}`) ? done({ shown: call.input.chapterId }) : NOT_ON_THIS_PAGE
+    return reveal(chapterTarget(call.input.chapterId)) ? done({ shown: call.input.chapterId }) : NOT_ON_THIS_PAGE
   }
 
   if (call.name === 'highlight')
@@ -102,7 +89,7 @@ function run(call: ClientToolCall, navigation: Navigation): Outcome {
 
   if (call.name === 'set_lab') return onLabsPage(call.input.labId, () => setLab(call.input))
 
-  if (call.name === 'run_experiment') return onLabsPage(call.input.labId, () => runExperiment(call.input.labId))
+  if (call.name === 'run_experiment') return onLabsPage(call.input.labId, () => runLabExperiment(call.input.labId))
 
   if (call.name === 'open_orbit') {
     navigation.openOrbit(call.input.slug)
@@ -136,6 +123,6 @@ export function tryInLab(input: SetLabInput) {
   return !onLabsPage(input.labId, () => {
     setLab(input)
 
-    return runExperiment(input.labId)
+    return runLabExperiment(input.labId)
   }).isError
 }

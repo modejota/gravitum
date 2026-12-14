@@ -1,0 +1,110 @@
+:root {
+  --tutor-panel-width: min(34rem, 40vw);
+}
+
+@layer components {
+  .falling-apple {
+    transform-box: fill-box;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: apple-fall 5.5s 2;
+    }
+  }
+
+  .dropping-ball {
+    animation-name: drop;
+    animation-duration: var(--requested-duration);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+    animation-fill-mode: forwards;
+  }
+
+  .falling-toward {
+    transform-box: fill-box;
+    transform: translate(var(--fall-x), var(--fall-y));
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: none;
+      animation: fall-toward 0.9s cubic-bezier(0.333, 0, 0.667, 0.333) 1.2s forwards;
+    }
+  }
+
+  .tutor-highlight {
+    animation: tutor-highlight 2.4s var(--ease-out-expo);
+  }
+
+  .tutor-quota {
+    appearance: none;
+    background: var(--plate);
+    border: 0;
+  }
+
+  .tutor-quota::-webkit-meter-bar {
+    background: var(--plate);
+    border: 0;
+    border-radius: 0;
+  }
+
+  .tutor-quota::-webkit-meter-optimum-value {
+    background: var(--ink);
+  }
+
+  .tutor-quota::-moz-meter-bar {
+    background: var(--ink);
+  }
+
+  @keyframes fall-toward {
+    to {
+      transform: translate(var(--fall-x), var(--fall-y));
+    }
+  }
+
+  @keyframes drop {
+    to {
+      transform: translateY(11.5rem);
+    }
+  }
+
+  @keyframes apple-fall {
+    0%,
+    24% {
+      transform: translateY(0);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+    }
+
+    56%,
+    86% {
+      transform: translateY(var(--fall));
+      opacity: 1;
+      animation-timing-function: linear;
+    }
+
+    94% {
+      transform: translateY(var(--fall));
+      opacity: 0;
+    }
+
+    95% {
+      transform: translateY(0);
+      opacity: 0;
+    }
+
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes tutor-highlight {
+    0%,
+    60% {
+      outline: 3px solid var(--rubric);
+      outline-offset: 8px;
+    }
+
+    100% {
+      outline: 3px solid transparent;
+      outline-offset: 8px;
+    }
+  }
+}

@@ -5,14 +5,12 @@ import { z } from 'zod'
 
 import { collectReply, type ModelPort } from '#/model.ts'
 import { SCOPE_SYSTEM_PROMPT } from '#/prompt.ts'
-import { toolDefinition } from '#/tools.ts'
+import { SCOPE_TOOL_NAME, toolDefinition } from '#/tools.ts'
 
 export const OFF_TOPIC_REPLY = {
   es: 'Solo puedo ayudarte con la gravedad de Newton y el problema de los tres cuerpos. ¿Quieres, por ejemplo, que veamos por qué la Luna no cae sobre la Tierra?',
   en: 'I can only help with Newton’s gravity and the three-body problem. Would you like to see, for example, why the Moon does not fall onto the Earth?',
 } as const satisfies Record<Locale, string>
-
-const SCOPE_TOOL_NAME = 'record_scope'
 
 const SCOPE_MAX_TOKENS = 200
 
@@ -50,7 +48,7 @@ function textOf(message: TutorMessage) {
     .trim()
 }
 
-export function unsealedTail(messages: readonly TutorMessage[]) {
+function unsealedTail(messages: readonly TutorMessage[]) {
   const lastReply = messages.findLastIndex(message => message.role === 'assistant')
 
   return { previous: messages[lastReply], tail: messages.slice(lastReply + 1) }

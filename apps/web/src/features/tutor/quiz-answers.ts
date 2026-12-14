@@ -1,17 +1,12 @@
 import type { Locale } from '@gravitum/contracts/locale'
-import type { ConceptId, LabId, QuizItem } from '@gravitum/contracts/tutor'
+import type { ConceptId, QuizItem } from '@gravitum/contracts/tutor'
 import { gravitationalForce } from '@gravitum/physics/gravitation'
+
+import { LABS } from '#/features/labs/registry.ts'
 
 export type NumericItem = Extract<QuizItem, { type: 'ratio' | 'numeric' }>
 
 const TOLERANCE = { ratio: 0.02, numeric: 0.05 } as const
-
-const LAB_CONCEPTS: Record<LabId, ConceptId> = {
-  'mutual-pull': 'mutual-attraction',
-  'force-lab': 'inverse-square',
-  'weight-elsewhere': 'mass',
-  'cannon-lab': 'orbit',
-}
 
 export function expectedAnswer(item: NumericItem) {
   if (item.type === 'ratio') return item.massFactor / item.distanceFactor ** 2
@@ -51,7 +46,7 @@ export function conceptsOf(item: QuizItem): readonly ConceptId[] {
 
   if (item.type === 'numeric') return ['mass', 'inverse-square']
 
-  if (item.type === 'predict') return [LAB_CONCEPTS[item.lab.labId]]
+  if (item.type === 'predict') return [LABS[item.lab.labId].concept]
 
   return [item.concept]
 }

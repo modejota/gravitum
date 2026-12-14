@@ -2,7 +2,7 @@ import { Bibliography } from '#/features/bibliography/bibliography.tsx'
 import { pageMetadata } from '#/i18n/page-metadata.ts'
 
 export function generateMetadata() {
-  return pageMetadata('bibliography', '/bibliography')
+  return pageMetadata('bibliography')
 }
 
 export default function BibliographyPage() {

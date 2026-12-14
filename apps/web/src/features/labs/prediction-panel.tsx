@@ -1,12 +1,12 @@
 'use client'
 
+import type { LabId } from '@gravitum/contracts/tutor'
 import { useTranslations } from 'next-intl'
 import { useRef, useState, type ReactNode } from 'react'
 
 import { ChoiceGroup } from '#/features/book/choice-group.tsx'
-import { useLabPrediction } from '#/features/labs/labs-context.ts'
+import { useLabPrediction, useLabRevealed } from '#/features/labs/labs-context.ts'
 import type { PredictionText } from '#/features/labs/prediction.ts'
-import type { LabId } from '#/features/labs/registry.ts'
 
 export function PredictionPrompt({ labId }: { labId: LabId }) {
   const t = useTranslations('labs.prediction')
@@ -39,7 +39,7 @@ export function PredictionPrompt({ labId }: { labId: LabId }) {
 
 export function Concealed({ labId, cue = false, children }: { labId: LabId; cue?: boolean; children: ReactNode }) {
   const t = useTranslations('labs.prediction')
-  const { revealed } = useLabPrediction(labId)
+  const revealed = useLabRevealed(labId)
 
   return (
     <div className="relative">

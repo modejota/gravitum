@@ -2,9 +2,13 @@ import type { ChapterId, PageContext, QuizItem } from '@gravitum/contracts/tutor
 
 import type { Translator } from '#/i18n/translator.ts'
 
-export type OfflineQuizItem = Exclude<QuizItem, { type: 'explain' }>
+type OfflineQuizItem = Exclude<QuizItem, { type: 'explain' }>
 
-export type OfflineQuizKey = ChapterId | 'three-body'
+type PractisedChapterId = Exclude<ChapterId, 'history' | 'limits'>
+
+export type OfflineQuizId = PractisedChapterId | 'three-body'
+
+type OfflineQuizKey = ChapterId | 'three-body'
 
 type QuizTranslator = Translator<'quizzes'>
 
@@ -162,16 +166,37 @@ const THREE_BODY = (t: QuizTranslator): readonly OfflineQuizItem[] => [
   },
 ]
 
+const ENERGY = (t: QuizTranslator): readonly OfflineQuizItem[] => [
+  {
+    type: 'concept_choice',
+    prompt: t('energy.sign.prompt'),
+    concept: 'energy',
+    choices: [t('energy.sign.negative'), t('energy.sign.positive'), t('energy.sign.zero')],
+    correctIndex: 0,
+  },
+  {
+    type: 'predict',
+    prompt: t('energy.escape.prompt'),
+    lab: { labId: 'energy-lab', params: { speed: 12 } },
+  },
+  {
+    type: 'concept_choice',
+    prompt: t('energy.well.prompt'),
+    concept: 'energy',
+    choices: [t('energy.well.rises'), t('energy.well.falls'), t('energy.well.constant')],
+    correctIndex: 0,
+  },
+]
+
 const QUIZZES = {
   'chapter-1': CHAPTER_ONE,
   'chapter-2': CHAPTER_TWO,
   'chapter-3': CHAPTER_THREE,
   'chapter-4': CHAPTER_FOUR,
   'chapter-5': CHAPTER_FIVE,
+  energy: ENERGY,
   'three-body': THREE_BODY,
-} as const satisfies Partial<Record<OfflineQuizKey, (t: QuizTranslator) => readonly OfflineQuizItem[]>>
-
-export type OfflineQuizId = keyof typeof QUIZZES
+} as const satisfies Record<OfflineQuizId, (t: QuizTranslator) => readonly OfflineQuizItem[]>
 
 export const OFFLINE_QUIZ_KEYS = Object.keys(QUIZZES).filter((key): key is OfflineQuizId => key in QUIZZES)
 

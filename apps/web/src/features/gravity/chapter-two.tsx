@@ -1,3 +1,4 @@
+import { labTarget } from '@gravitum/contracts/tutor'
 import { EARTH, gravitationalForce, surfaceGravity } from '@gravitum/physics/gravitation'
 import { useTranslations } from 'next-intl'
 
@@ -10,11 +11,15 @@ import { ForceLab } from '#/features/gravity/force-lab.tsx'
 import { InverseSquarePlate } from '#/features/gravity/inverse-square-plate.tsx'
 import { ConstantNote, LawFormula } from '#/features/gravity/law-formula.tsx'
 import { BOOK_TAGS } from '#/features/gravity/rich-tags.tsx'
-import { labTarget } from '#/features/labs/targets.ts'
+import { SCENARIOS } from '#/features/labs/force-lab.ts'
 import { useAppLocale } from '#/i18n/app-locale.ts'
 import { formatQuantity } from '#/lib/format.ts'
 
-const STUDENT_PULL = gravitationalForce(60, 70, 1)
+const STUDENT_PULL = gravitationalForce(
+  SCENARIOS.students.firstMass,
+  SCENARIOS.students.secondMass,
+  SCENARIOS.students.distance,
+)
 
 const MILLIGRAMS_PER_NEWTON = 1e6 / surfaceGravity(EARTH)
 

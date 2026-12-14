@@ -8,26 +8,26 @@ import {
 } from '@gravitum/contracts/tutor'
 import { z } from 'zod'
 
-import { describeModelError } from '#/errors.ts'
+import { modelErrorCode } from '#/errors.ts'
 import type { ModelPort, ModelReply } from '#/model.ts'
 import { systemBlocks } from '#/prompt.ts'
 import { checkScope, OFF_TOPIC_REPLY } from '#/scope.ts'
 import { isClientTool, isServerTool, runServerTool, SERVER_TOOL_DEFINITIONS, TUTOR_TOOLS } from '#/tools.ts'
 
-export const MAX_SERVER_TOOL_ITERATIONS = 4
+const MAX_SERVER_TOOL_ITERATIONS = 4
 
-export const MAX_CLIENT_TOOL_ROUNDS = 4
+const MAX_CLIENT_TOOL_ROUNDS = 4
 
 const NARRATE_NOW: Anthropic.TextBlockParam = {
   type: 'text',
   text: 'Ya has actuado sobre la página varias veces seguidas. No pidas más acciones: explica ahora al alumno, con palabras, lo que has medido.',
 }
 
-export const TURN_MAX_TOKENS = 1500
+const TURN_MAX_TOKENS = 1500
 
 type ToolUse = Anthropic.ToolUseBlockParam
 
-export function toMessageParams(messages: readonly TutorMessage[]): Anthropic.MessageParam[] {
+function toMessageParams(messages: readonly TutorMessage[]): Anthropic.MessageParam[] {
   return messages.map(message => {
     if (message.role === 'assistant') {
       return {
@@ -185,6 +185,6 @@ export async function* runTutorTurn(
   } catch (error) {
     if (signal.aborted) return
 
-    yield { type: 'error', ...describeModelError(error) }
+    yield { type: 'error', code: modelErrorCode(error) }
   }
 }

@@ -1,10 +1,11 @@
 import type { Locale } from '@gravitum/contracts/locale'
+import type { LabId } from '@gravitum/contracts/tutor'
 
 import type { Translator } from '#/i18n/translator.ts'
 
 export type PredictionVoice = { readonly t: Translator<'labs'>; readonly locale: Locale }
 
-export type PredictionChoice = { readonly value: string; readonly label: string }
+type PredictionChoice = { readonly value: string; readonly label: string }
 
 export type PredictionText = {
   readonly prompt: string
@@ -18,10 +19,10 @@ export type Prediction = {
   readonly speak: (voice: PredictionVoice) => PredictionText
 }
 
-export type Resolution = { readonly key: string; readonly correct: boolean | undefined }
+type Resolution = { readonly key: string; readonly correct: boolean | undefined }
 
-export type PredictionLog<Id extends string> = {
-  readonly resolutions: Readonly<Partial<Record<Id, Resolution>>>
+export type PredictionLog = {
+  readonly resolutions: Readonly<Partial<Record<LabId, Resolution>>>
   readonly asked: number
   readonly right: number
 }

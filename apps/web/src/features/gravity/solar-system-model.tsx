@@ -1,6 +1,6 @@
 'use client'
 
-import { ASTRONOMICAL_UNIT, orbitalPeriodDays, PLANETS, SUN } from '@gravitum/physics/gravitation'
+import { ASTRONOMICAL_UNIT, EARTH, orbitalPeriodDays, PLANETS, SUN } from '@gravitum/physics/gravitation'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { useTranslations } from 'next-intl'
 import { useRef, useState } from 'react'
@@ -13,7 +13,7 @@ import { usePrefersReducedMotion } from '#/lib/use-prefers-reduced-motion.ts'
 
 type Triple = [number, number, number]
 
-const INK = '#1c1915'
+const INK = PLANET_COLORS.sun
 
 const DAYS_PER_SECOND = 40
 
@@ -29,7 +29,7 @@ const ORBITS = PLANETS.map((planet, index) => {
     phase: index * 1.7,
     color: PLANET_COLORS[planet.id],
     ring: ringOf(radius),
-    size: sphereOf(0.06 + Math.cbrt(planet.radius / 6.371e6) * 0.05),
+    size: sphereOf(0.06 + Math.cbrt(planet.radius / EARTH.radius) * 0.05),
   }
 })
 

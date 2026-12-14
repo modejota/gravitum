@@ -1,7 +1,7 @@
 import { collinearStart, ORBITS, type OrbitSlug } from '#/orbits.ts'
-import { closestReturn, scoutReturn, type Return } from '#/three-body.ts'
+import { closestReturn, scoutReturn, type Return, type Vector } from '#/three-body.ts'
 
-export type LaunchVelocity = { readonly x: number; readonly y: number }
+export type LaunchVelocity = Vector
 
 export type Attempt = Return & { readonly velocity: LaunchVelocity }
 
@@ -9,7 +9,7 @@ export const SEARCH_HORIZON = 20
 
 export const PERIODIC_ENOUGH = 1e-2
 
-export const NEAR_COLLISION = 5e-3
+const NEAR_COLLISION = 5e-3
 
 export const RETURN_MAP = { cells: 36, fastest: 0.7 } as const
 
@@ -36,9 +36,9 @@ export function scoutRow(row: number): Float32Array {
   const y = cellCentre(row)
 
   return Float32Array.from({ length: RETURN_MAP.cells }, (_, column) => {
-    const { distance, closestApproach } = scoutReturn(collinearStart(cellCentre(column), y), SEARCH_HORIZON)
+    const result = scoutReturn(collinearStart(cellCentre(column), y), SEARCH_HORIZON)
 
-    return closestApproach < NEAR_COLLISION ? Infinity : distance
+    return isCollision(result) ? Infinity : result.distance
   })
 }
 
@@ -46,7 +46,7 @@ export function cellCentre(index: number) {
   return ((index + 0.5) / RETURN_MAP.cells) * RETURN_MAP.fastest
 }
 
-export function isCollision(attempt: Attempt) {
+export function isCollision(attempt: Pick<Return, 'closestApproach'>) {
   return attempt.closestApproach < NEAR_COLLISION
 }
 
@@ -80,10 +80,9 @@ export function* refineLaunch(velocity: LaunchVelocity): Generator<Attempt, Atte
 }
 
 export function matchingOrbit(velocity: LaunchVelocity): OrbitSlug | undefined {
-  return ORBITS.find(orbit => {
-    const [first, second, third] = orbit.initial
-    const collinear = first.position.x === -1 && second.position.x === 1 && third.position.x === 0
-
-    return collinear && Math.hypot(first.velocity.x - velocity.x, first.velocity.y - velocity.y) < SAME_ORBIT
-  })?.slug
+  return ORBITS.find(
+    orbit =>
+      orbit.collinearVelocity !== undefined &&
+      Math.hypot(orbit.collinearVelocity.x - velocity.x, orbit.collinearVelocity.y - velocity.y) < SAME_ORBIT,
+  )?.slug
 }

@@ -62,5 +62,16 @@
       "same": "Lo mismo"
     },
     "explanation": "En Marte la gravedad es {mars} m/s², frente a {earth} en la Tierra: te atrae con el {share} % de la fuerza. Tu masa no cambia."
+  },
+  "energy": {
+    "prompt": "Lanzado desde la superficie terrestre a {speed} km/s, ¿el cuerpo queda atrapado o escapa?",
+    "choices": {
+      "bound": "Queda atrapado por la Tierra",
+      "free": "Escapa de la gravedad terrestre"
+    },
+    "explanations": {
+      "bound": "Por debajo de {escape} km/s la energía cinética no compensa el pozo gravitatorio: la energía total es negativa y el cuerpo queda atrapado.",
+      "free": "A partir de {escape} km/s la energía cinética compensa el pozo gravitatorio: la energía total es cero o positiva y el cuerpo escapa."
+    }
   }
 }

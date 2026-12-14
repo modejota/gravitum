@@ -91,88 +91,14 @@
     animation: engrave var(--requested-duration, 2.6s) var(--ease-out-expo) forwards;
   }
 
-  .falling-apple {
-    transform-box: fill-box;
-
-    @media (prefers-reduced-motion: no-preference) {
-      animation: apple-fall 5.5s 2;
-    }
-  }
-
-  .dropping-ball {
-    animation-name: drop;
-    animation-duration: var(--requested-duration);
-    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
-    animation-fill-mode: forwards;
-  }
-
-  .falling-toward {
-    transform-box: fill-box;
-    transform: translate(var(--fall-x), var(--fall-y));
-
-    @media (prefers-reduced-motion: no-preference) {
-      transform: none;
-      animation: fall-toward 0.9s cubic-bezier(0.333, 0, 0.667, 0.333) 1.2s forwards;
-    }
-  }
-
   .deferred-section {
     content-visibility: auto;
     contain-intrinsic-block-size: auto 48rem;
   }
 
-  @supports not (content-visibility: auto) {
-    .deferred-section {
-      contain: layout style paint;
-    }
-  }
-
-  @keyframes fall-toward {
-    to {
-      transform: translate(var(--fall-x), var(--fall-y));
-    }
-  }
-
-  @keyframes drop {
-    to {
-      transform: translateY(11.5rem);
-    }
-  }
-
   @keyframes engrave {
     to {
       stroke-dashoffset: 0;
-    }
-  }
-
-  @keyframes apple-fall {
-    0%,
-    24% {
-      transform: translateY(0);
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
-    }
-
-    56%,
-    86% {
-      transform: translateY(var(--fall));
-      opacity: 1;
-      animation-timing-function: linear;
-    }
-
-    94% {
-      transform: translateY(var(--fall));
-      opacity: 0;
-    }
-
-    95% {
-      transform: translateY(0);
-      opacity: 0;
-    }
-
-    100% {
-      transform: translateY(0);
-      opacity: 1;
     }
   }
 }
@@ -203,46 +129,5 @@
     html {
       scroll-behavior: auto;
     }
-  }
-}
-
-@layer components {
-  .tutor-highlight {
-    animation: tutor-highlight 2.4s var(--ease-out-expo);
-  }
-
-  @keyframes tutor-highlight {
-    0%,
-    60% {
-      outline: 3px solid var(--rubric);
-      outline-offset: 8px;
-    }
-
-    100% {
-      outline: 3px solid transparent;
-      outline-offset: 8px;
-    }
-  }
-}
-
-@layer components {
-  .tutor-quota {
-    appearance: none;
-    background: var(--plate);
-    border: 0;
-  }
-
-  .tutor-quota::-webkit-meter-bar {
-    background: var(--plate);
-    border: 0;
-    border-radius: 0;
-  }
-
-  .tutor-quota::-webkit-meter-optimum-value {
-    background: var(--ink);
-  }
-
-  .tutor-quota::-moz-meter-bar {
-    background: var(--ink);
   }
 }

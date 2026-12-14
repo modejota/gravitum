@@ -11,6 +11,7 @@ import { TutorProvider } from '#/features/tutor/tutor-provider.tsx'
 import { routing } from '#/i18n/routing.ts'
 
 import '@gravitum/ui/globals.css'
+import '#/app/web.css'
 
 const garamond = EB_Garamond({ variable: '--font-garamond', subsets: ['latin'], style: ['normal', 'italic'] })
 

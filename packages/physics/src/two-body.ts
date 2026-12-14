@@ -1,8 +1,8 @@
-import { traceSketch, type Body, type ThreeBodyState, type Vector } from '#/three-body.ts'
+import { bodyX, bodyY, sampleCount, traceSketch, type Body, type ThreeBodyState, type Vector } from '#/three-body.ts'
 
-export const BINARY_PERIOD = (2 * Math.PI) / Math.SQRT2
+const BINARY_PERIOD = (2 * Math.PI) / Math.SQRT2
 
-export const SAMPLES_PER_LAP = 200
+const SAMPLES_PER_LAP = 200
 
 const INTRUDER_DISTANCE = 2
 
@@ -43,12 +43,12 @@ export function runBinary(mass: number, laps: number): BinaryRun {
   let closestPair = Infinity
   let farthestPair = 0
 
-  for (let sample = 0; sample * 6 < positions.length; sample++) {
-    const index = sample * 6
+  const samples = sampleCount(positions)
 
+  for (let sample = 0; sample < samples; sample++) {
     const gap = Math.hypot(
-      (positions[index + 2] ?? 0) - (positions[index] ?? 0),
-      (positions[index + 3] ?? 0) - (positions[index + 1] ?? 0),
+      bodyX(positions, sample, 1) - bodyX(positions, sample, 0),
+      bodyY(positions, sample, 1) - bodyY(positions, sample, 0),
     )
 
     closestPair = Math.min(closestPair, gap)

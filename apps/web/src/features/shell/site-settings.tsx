@@ -10,7 +10,24 @@ import { useId } from 'react'
 import { setPredictionsEnabled, usePredictionsEnabled } from '#/features/shell/predictions-preference.ts'
 import { useRouter } from '#/i18n/navigation.ts'
 import { pathnameWithoutLocale } from '#/i18n/pathname.ts'
-import { SettingsIcon } from '#/lib/settings-icon.tsx'
+
+function SettingsIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d="M10.3 3h3.4l.5 2.6a7.5 7.5 0 0 1 1.8 1l2.5-.9 1.7 3-2 1.7a7.6 7.6 0 0 1 0 2.1l2 1.7-1.7 3-2.5-.9a7.5 7.5 0 0 1-1.8 1L13.7 21h-3.4l-.5-2.6a7.5 7.5 0 0 1-1.8-1l-2.5.9-1.7-3 2-1.7a7.6 7.6 0 0 1 0-2.1l-2-1.7 1.7-3 2.5.9a7.5 7.5 0 0 1 1.8-1z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  )
+}
 
 export function SiteSettings() {
   const t = useTranslations('shell.settings')
@@ -23,10 +40,11 @@ export function SiteSettings() {
   const choose = (value: unknown) => {
     const next = LocaleSchema.safeParse(value)
 
-    if (next.success)
+    if (next.success) {
       router.replace(`${pathnameWithoutLocale(window.location.pathname)}${window.location.search}`, {
         locale: next.data,
       })
+    }
   }
 
   return (

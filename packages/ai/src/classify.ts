@@ -7,7 +7,7 @@ import { collectReply, type ModelPort, type ModelReply } from '#/model.ts'
 import { classifierSystemPrompt } from '#/prompt.ts'
 import { CLASSIFICATION_TOOL, CLASSIFICATION_TOOL_NAME } from '#/tools.ts'
 
-export const CLASSIFY_MAX_TOKENS = 400
+const CLASSIFY_MAX_TOKENS = 400
 
 export class ClassificationFailedError extends Error {
   constructor() {

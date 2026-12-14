@@ -1,20 +1,13 @@
 import type { ModelPort } from '@gravitum/ai'
 import type { TutorQuota } from '@gravitum/contracts/tutor'
 import type { Redis } from 'ioredis'
-import {
-  RateLimiterMemory,
-  RateLimiterRedis,
-  RateLimiterRes,
-  type IRateLimiterOptions,
-  type RateLimiterAbstract,
-} from 'rate-limiter-flexible'
 
-type Window = Required<Pick<IRateLimiterOptions, 'points' | 'duration'>>
+import { createUsageRepository, type RateWindow } from '#/tutor/usage-repository.ts'
 
 export type UsagePolicy = {
-  readonly requests: Window
-  readonly visitorTokens: Window
-  readonly globalTokens: Window
+  readonly requests: RateWindow
+  readonly visitorTokens: RateWindow
+  readonly globalTokens: RateWindow
   readonly continuationGrace: number
 }
 
@@ -44,50 +37,38 @@ export const UNLIMITED_USAGE: UsageLimits = {
   quota: () => Promise.resolve(null),
 }
 
-const GLOBAL_KEY = 'all-visitors'
-
-function limiter(redis: Redis | undefined, keyPrefix: string, window: Window): RateLimiterAbstract {
-  const options = { keyPrefix: `tutor:${keyPrefix}`, ...window }
-
-  if (!redis) return new RateLimiterMemory(options)
-
-  return new RateLimiterRedis({ ...options, storeClient: redis, insuranceLimiter: new RateLimiterMemory(options) })
-}
-
-function secondsUntil(window: RateLimiterRes) {
-  return Math.max(1, Math.ceil(window.msBeforeNext / 1000))
+function secondsUntil(msBeforeNext: number) {
+  return Math.max(1, Math.ceil(msBeforeNext / 1000))
 }
 
 export function createUsageLimits(redis: Redis | undefined, policy = TUTOR_USAGE_POLICY): UsageLimits {
-  const requests = limiter(redis, 'requests', policy.requests)
-  const visitorTokens = limiter(redis, 'visitor-tokens', policy.visitorTokens)
-  const globalTokens = limiter(redis, 'global-tokens', policy.globalTokens)
-
-  async function spend(visitor: string, tokens: number) {
-    await Promise.all([visitorTokens.penalty(visitor, tokens), globalTokens.penalty(GLOBAL_KEY, tokens)])
-  }
+  const repository = createUsageRepository(redis, policy)
 
   return {
     async admit(visitor, turn) {
-      try {
-        await requests.consume(visitor)
-      } catch (rejection) {
-        if (rejection instanceof RateLimiterRes) {
-          return { kind: 'rate_limited', retryAfterSeconds: secondsUntil(rejection) }
-        }
+      const requestVerdict = await repository.consumeRequest(visitor)
 
-        throw rejection
+      if (!requestVerdict.allowed) {
+        return { kind: 'rate_limited', retryAfterSeconds: secondsUntil(requestVerdict.msBeforeNext) }
       }
 
-      const [spentByVisitor, spentByAll] = await Promise.all([visitorTokens.get(visitor), globalTokens.get(GLOBAL_KEY)])
+      const [spentByVisitor, spentByAll] = await Promise.all([
+        repository.readVisitorTokens(visitor),
+        repository.readGlobalTokens(),
+      ])
+
       const allowance = turn === 'continuation' ? 1 + policy.continuationGrace : 1
 
       if (spentByVisitor && spentByVisitor.consumedPoints >= policy.visitorTokens.points * allowance) {
-        return { kind: 'quota_exhausted', scope: 'visitor', retryAfterSeconds: secondsUntil(spentByVisitor) }
+        return {
+          kind: 'quota_exhausted',
+          scope: 'visitor',
+          retryAfterSeconds: secondsUntil(spentByVisitor.msBeforeNext),
+        }
       }
 
       if (spentByAll && spentByAll.consumedPoints >= policy.globalTokens.points * allowance) {
-        return { kind: 'quota_exhausted', scope: 'global', retryAfterSeconds: secondsUntil(spentByAll) }
+        return { kind: 'quota_exhausted', scope: 'global', retryAfterSeconds: secondsUntil(spentByAll.msBeforeNext) }
       }
 
       return { kind: 'admitted' }
@@ -98,7 +79,7 @@ export function createUsageLimits(redis: Redis | undefined, policy = TUTOR_USAGE
         async *stream(request) {
           for await (const chunk of model.stream(request)) {
             if (chunk.type === 'reply') {
-              await spend(visitor, chunk.reply.usage.inputTokens + chunk.reply.usage.outputTokens)
+              await repository.recordTokens(visitor, chunk.reply.usage.inputTokens + chunk.reply.usage.outputTokens)
             }
 
             yield chunk
@@ -108,7 +89,7 @@ export function createUsageLimits(redis: Redis | undefined, policy = TUTOR_USAGE
     },
 
     async quota(visitor) {
-      const spent = await visitorTokens.get(visitor)
+      const spent = await repository.readVisitorTokens(visitor)
 
       return {
         limit: policy.visitorTokens.points,

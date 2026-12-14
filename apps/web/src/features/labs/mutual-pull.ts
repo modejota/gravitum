@@ -1,7 +1,9 @@
+import { LAB_RANGES } from '@gravitum/contracts/tutor'
+
 import { clampTo, type Lab, type Patch, type Range } from '#/features/labs/lab.ts'
 import type { Prediction } from '#/features/labs/prediction.ts'
 
-export const MASS_RATIO_RANGE = { min: 1, max: 10, step: 1 } as const satisfies Range
+export const MASS_RATIO_RANGE = { ...LAB_RANGES.mutualPull, step: 1 } as const satisfies Range
 
 export type MutualPullState = { readonly ratio: number }
 
@@ -14,9 +16,11 @@ export type MutualPullMeasurement = {
 }
 
 export const mutualPull = {
+  concept: 'mutual-attraction',
   initial: { ratio: 4 },
   reduce: (state, { params }) => ({ ratio: clampTo(MASS_RATIO_RANGE, params.ratio ?? state.ratio) }),
   measure: ({ ratio }) => ({ massRatio: ratio, forceRatio: 1, accelerationRatio: 1 / ratio }),
+  predict: predictMutualPull,
 } satisfies Lab<{ state: MutualPullState; action: MutualPullAction; measurement: MutualPullMeasurement }>
 
 export function predictMutualPull({ ratio }: MutualPullState): Prediction {

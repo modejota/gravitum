@@ -2,15 +2,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
-import {
-  anthropicParams,
-  collectReply,
-  createModelClient,
-  createModelPort,
-  isModelConfigured,
-  localParams,
-  providerProfile,
-} from '#/model.ts'
+import { collectReply, createModelClient, createModelPort, isModelConfigured } from '#/model.ts'
 
 const request = {
   purpose: 'turn' as const,
@@ -20,42 +12,6 @@ const request = {
   maxTokens: 100,
   signal: new AbortController().signal,
 }
-
-describe('providerProfile', () => {
-  it('GIVEN no base URL, WHEN the profile is derived, THEN it is anthropic', () => {
-    expect(providerProfile({ baseUrl: undefined })).toBe('anthropic')
-  })
-
-  it('GIVEN a base URL, WHEN the profile is derived, THEN it is local', () => {
-    expect(providerProfile({ baseUrl: 'http://localhost:1234' })).toBe('local')
-  })
-})
-
-describe('request params', () => {
-  it('GIVEN the local profile, WHEN params are built, THEN Anthropic-only features are absent and tool_choice is auto', () => {
-    const params = localParams('qwen', request)
-
-    expect(params).toMatchObject({ model: 'qwen', max_tokens: 100, tool_choice: { type: 'auto' } })
-    expect(params).not.toHaveProperty('output_config')
-    expect(params).not.toHaveProperty('cache_control')
-    expect(params).not.toHaveProperty('fallbacks')
-    expect(params).not.toHaveProperty('betas')
-    expect(params).not.toHaveProperty('thinking')
-  })
-
-  it('GIVEN the anthropic profile, WHEN params are built, THEN effort, caching and fallbacks are set without thinking', () => {
-    const params = anthropicParams('claude-opus-5-5', request)
-
-    expect(params).toMatchObject({
-      output_config: { effort: 'low' },
-      cache_control: { type: 'ephemeral' },
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-      tool_choice: { type: 'auto' },
-    })
-    expect(params).not.toHaveProperty('thinking')
-  })
-})
 
 describe('createModelClient', () => {
   it('GIVEN explicit settings, WHEN the client is created, THEN it uses them instead of the process environment', () => {

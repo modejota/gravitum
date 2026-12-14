@@ -8,11 +8,11 @@ const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-
 const VIEWPORT_HEIGHT = 800
 
 Then('the page has no accessibility violations', async ({ page }) => {
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(animation => animation.playState !== 'running' || animation.effect?.getTiming().iterations === Infinity),
-  )
+  await page.evaluate(() => {
+    for (const animation of document.getAnimations()) {
+      if (animation.effect?.getTiming().iterations !== Infinity) animation.finish()
+    }
+  })
 
   const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()
 

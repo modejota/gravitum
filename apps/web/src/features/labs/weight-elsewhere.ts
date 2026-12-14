@@ -1,3 +1,4 @@
+import { LAB_RANGES } from '@gravitum/contracts/tutor'
 import { EARTH, fallTime, JUPITER, MARS, MOON, surfaceGravity, type BodyId } from '@gravitum/physics/gravitation'
 
 import { clampTo, type Lab, type Patch, type Range } from '#/features/labs/lab.ts'
@@ -14,7 +15,7 @@ export const WORLDS = [EARTH, MOON, MARS, JUPITER].map(body => {
   return { id: body.id, gravity, fallSeconds: fallTime(DROP_HEIGHT, gravity) }
 })
 
-export const MASS_RANGE = { min: 30, max: 120, step: 1 } as const satisfies Range
+export const MASS_RANGE = { ...LAB_RANGES.weightMass, step: 1 } as const satisfies Range
 
 export type WeightElsewhereState = { readonly mass: number; readonly drops: number }
 
@@ -34,6 +35,7 @@ export type WeightElsewhereMeasurement = {
 }
 
 export const weightElsewhere = {
+  concept: 'mass',
   initial: { mass: 60, drops: 0 },
   reduce: (state, action) => {
     if (action.type === 'drop') return { ...state, drops: state.drops + 1 }
@@ -50,6 +52,8 @@ export const weightElsewhere = {
       fallSeconds: world.fallSeconds,
     })),
   }),
+  predict: predictWeightOnMars,
+  experiment: { type: 'drop' },
 } satisfies Lab<{ state: WeightElsewhereState; action: WeightElsewhereAction; measurement: WeightElsewhereMeasurement }>
 
 export function predictWeightOnMars(): Prediction {

@@ -1,4 +1,6 @@
-import { PREDICTORS, type LabAction, type LabId, type LabMeasurement, type LabState } from '#/features/labs/registry.ts'
+import type { LabId, LabState as ContractLabState, SetLabInput } from '@gravitum/contracts/tutor'
+
+import { LABS, type LabAction, type LabMeasurement, type LabState } from '#/features/labs/registry.ts'
 import type { LabsStore } from '#/features/labs/store.ts'
 
 let activeStore: LabsStore | undefined
@@ -19,11 +21,54 @@ export function dispatchLabAction<Id extends LabId>(labId: Id, action: LabAction
   const store = requireStore()
 
   store.dispatch(labId, action)
-  store.waivePrediction(labId, PREDICTORS[labId](store.read(labId)))
+  store.waivePrediction(labId, LABS[labId].predict(store.read(labId)))
+}
+
+export function applyLabParams(input: SetLabInput) {
+  switch (input.labId) {
+    case 'mutual-pull':
+      dispatchLabAction('mutual-pull', { type: 'set', params: input.params })
+
+      return
+    case 'force-lab':
+      dispatchLabAction('force-lab', { type: 'set', params: input.params })
+
+      return
+    case 'cannon-lab':
+      dispatchLabAction('cannon-lab', { type: 'set', params: input.params })
+
+      return
+    case 'weight-elsewhere':
+      dispatchLabAction('weight-elsewhere', { type: 'set', params: input.params })
+
+      return
+    case 'energy-lab':
+      dispatchLabAction('energy-lab', { type: 'set', params: input.params })
+  }
+}
+
+export function runLabExperiment<Id extends LabId>(labId: Id): LabMeasurement<Id> {
+  const experiment = LABS[labId].experiment
+
+  if (experiment) dispatchLabAction(labId, experiment)
+
+  return measureLab(labId)
 }
 
 export function readLabState<Id extends LabId>(labId: Id): LabState<Id> {
   return requireStore().read(labId)
+}
+
+export function readAllLabStates(): ContractLabState[] {
+  if (!isLabsPageActive()) return []
+
+  return [
+    { labId: 'mutual-pull', ...readLabState('mutual-pull') },
+    { labId: 'force-lab', ...readLabState('force-lab') },
+    { labId: 'cannon-lab', ...readLabState('cannon-lab') },
+    { labId: 'weight-elsewhere', ...readLabState('weight-elsewhere') },
+    { labId: 'energy-lab', ...readLabState('energy-lab') },
+  ]
 }
 
 export function measureLab<Id extends LabId>(labId: Id): LabMeasurement<Id> {

@@ -1,10 +1,15 @@
+import { chapterTarget, type ChapterId } from '@gravitum/contracts/tutor'
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
-import { chapterTarget } from '#/features/labs/targets.ts'
 import { PracticeButton } from '#/features/tutor/practice-button.tsx'
 
-type ChapterProps = { id: string; numeral: string; title: string; children: ReactNode }
+type ChapterProps = {
+  id: Exclude<ChapterId, 'history' | 'limits'>
+  numeral: string
+  title: string
+  children: ReactNode
+}
 
 export function Chapter({ id, numeral, title, children }: ChapterProps) {
   const t = useTranslations('book')

@@ -1,3 +1,4 @@
+import { LAB_RANGES } from '@gravitum/contracts/tutor'
 import {
   circularSpeed,
   escapeSpeed,
@@ -7,13 +8,13 @@ import {
   PLANET_RADIUS,
   type CannonShot,
 } from '@gravitum/physics/cannon'
-import { EARTH, G } from '@gravitum/physics/gravitation'
+import { circularSpeed as orbitalCircularSpeed, EARTH } from '@gravitum/physics/gravitation'
 
 import { clampTo, type Lab, type Patch, type Range } from '#/features/labs/lab.ts'
 import type { Prediction } from '#/features/labs/prediction.ts'
 import { formatQuantity } from '#/lib/format.ts'
 
-const KILOMETRES_PER_SPEED_UNIT = Math.sqrt((G * EARTH.mass) / EARTH.radius) / 1000
+const KILOMETRES_PER_SPEED_UNIT = orbitalCircularSpeed(EARTH.mass, EARTH.radius) / 1000
 
 const KILOMETRES_PER_RADIUS = EARTH.radius / 1000
 
@@ -23,7 +24,7 @@ export const ESCAPE_KMS = escapeSpeed(MOUNTAIN_TOP) * KILOMETRES_PER_SPEED_UNIT
 
 export const MOUNTAIN_KM = (MOUNTAIN_TOP - PLANET_RADIUS) * KILOMETRES_PER_RADIUS
 
-export const SPEED_RANGE = { min: 3.6, max: 12, step: 0.1 } as const satisfies Range
+export const SPEED_RANGE = { ...LAB_RANGES.cannonSpeed, step: 0.1 } as const satisfies Range
 
 export type CannonLabState = { readonly speed: number }
 
@@ -53,9 +54,11 @@ export function analyzeCannon({ speed }: CannonLabState) {
 }
 
 export const cannonLab = {
+  concept: 'orbit',
   initial: { speed: 6 },
   reduce: (state, { params }) => ({ speed: clampTo(SPEED_RANGE, params.speed ?? state.speed) }),
   measure: state => analyzeCannon(state).measurement,
+  predict: predictCannon,
 } satisfies Lab<{ state: CannonLabState; action: CannonLabAction; measurement: CannonLabMeasurement }>
 
 const OUTCOMES = ['lands', 'orbits', 'escapes'] as const satisfies readonly CannonOutcome['outcome'][]

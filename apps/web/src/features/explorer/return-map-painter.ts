@@ -1,6 +1,8 @@
 import { cellCentre, RETURN_MAP, type LaunchVelocity } from '@gravitum/physics/explorer'
 import { ORBITS } from '@gravitum/physics/orbits'
 
+import { sizeCanvas } from '#/lib/canvas.ts'
+
 const CLOSE = 0.01
 
 const FAR = 1
@@ -12,18 +14,14 @@ export function paintReturnMap(canvas: HTMLCanvasElement, distances: Float32Arra
 
   if (!context) return
 
-  const rect = canvas.getBoundingClientRect()
-  const pixelRatio = Math.min(window.devicePixelRatio, 2)
-  const size = Math.max(1, Math.min(rect.width, rect.height))
+  const { width, height } = sizeCanvas(canvas, context)
+  const size = Math.max(1, Math.min(width, height))
   const cell = size / RETURN_MAP.cells
   const styles = getComputedStyle(canvas)
   const ink = styles.getPropertyValue('--ink')
   const rubric = styles.getPropertyValue('--rubric')
 
-  canvas.width = Math.round(rect.width * pixelRatio)
-  canvas.height = Math.round(rect.height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-  context.clearRect(0, 0, rect.width, rect.height)
+  context.clearRect(0, 0, width, height)
 
   for (let row = 0; row < RETURN_MAP.cells; row++) {
     for (let column = 0; column < RETURN_MAP.cells; column++) {
@@ -44,14 +42,12 @@ export function paintReturnMap(canvas: HTMLCanvasElement, distances: Float32Arra
   context.strokeStyle = rubric
 
   for (const orbit of ORBITS) {
-    const [first] = orbit.initial
-
-    if (first.position.x === -1) mark(context, first.velocity, cell, size, 'circle')
+    if (orbit.collinearVelocity) mark(context, orbit.collinearVelocity, size, 'circle')
   }
 
   context.strokeStyle = ink
   context.lineWidth = 2
-  mark(context, at, cell, size, 'cross')
+  mark(context, at, size, 'cross')
 }
 
 function closeness(distance: number) {
@@ -60,13 +56,7 @@ function closeness(distance: number) {
   return 0.08 + 0.92 * Math.min(1, Math.max(0, ratio))
 }
 
-function mark(
-  context: CanvasRenderingContext2D,
-  velocity: LaunchVelocity,
-  cell: number,
-  size: number,
-  shape: 'circle' | 'cross',
-) {
+function mark(context: CanvasRenderingContext2D, velocity: LaunchVelocity, size: number, shape: 'circle' | 'cross') {
   const x = (velocity.x / RETURN_MAP.fastest) * size
   const y = size - (velocity.y / RETURN_MAP.fastest) * size
 

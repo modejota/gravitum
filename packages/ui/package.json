@@ -4,15 +4,11 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#/components/*": "./src/components/*.tsx",
-    "#/hooks/*": "./src/hooks/*.ts",
-    "#/lib/*": "./src/lib/*.ts"
+    "#/components/*": "./src/components/*.tsx"
   },
   "exports": {
     "./globals.css": "./src/styles/globals.css",
-    "./components/*": "./src/components/*.tsx",
-    "./hooks/*": "./src/hooks/*.ts",
-    "./lib/*": "./src/lib/*.ts"
+    "./components/*": "./src/components/*.tsx"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p ."

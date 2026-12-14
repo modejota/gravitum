@@ -1,6 +1,14 @@
-import { SAMPLES_PER_PERIOD } from '@gravitum/physics/three-body'
+import {
+  bodyX,
+  bodyY,
+  POSITION_STRIDE,
+  positionsBounds,
+  SAMPLES_PER_PERIOD,
+  type PositionBounds,
+} from '@gravitum/physics/three-body'
 
 import { ORBIT_INKS } from '#/features/three-body/orbit-facts.ts'
+import { sizeCanvas } from '#/lib/canvas.ts'
 
 const TRAIL = 220
 
@@ -13,7 +21,7 @@ export class TwinPainter {
   readonly #context: CanvasRenderingContext2D | null
   readonly #reference: Float32Array
   readonly #nudged: Float32Array
-  readonly #extent: { readonly minX: number; readonly maxX: number; readonly minY: number; readonly maxY: number }
+  readonly #extent: PositionBounds
   #width = 1
   #height = 1
   #scale = 1
@@ -25,21 +33,17 @@ export class TwinPainter {
     this.#context = canvas.getContext('2d')
     this.#reference = reference
     this.#nudged = nudged
-    this.#extent = extentOf(reference.subarray(0, (SAMPLES_PER_PERIOD + 1) * 6))
+    this.#extent = positionsBounds(reference.subarray(0, (SAMPLES_PER_PERIOD + 1) * POSITION_STRIDE))
     this.resize()
   }
 
   resize() {
     if (!this.#context) return
 
-    const rect = this.#canvas.getBoundingClientRect()
-    const pixelRatio = Math.min(window.devicePixelRatio, 2)
+    const { width, height } = sizeCanvas(this.#canvas, this.#context)
 
-    this.#width = Math.max(1, rect.width)
-    this.#height = Math.max(1, rect.height)
-    this.#canvas.width = Math.round(this.#width * pixelRatio)
-    this.#canvas.height = Math.round(this.#height * pixelRatio)
-    this.#context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
+    this.#width = width
+    this.#height = height
 
     const { minX, maxX, minY, maxY } = this.#extent
     const spanX = Math.max(1e-6, maxX - minX)
@@ -65,12 +69,12 @@ export class TwinPainter {
     }
   }
 
-  #screenX(positions: Float32Array, index: number) {
-    return this.#width / 2 + ((positions[index] ?? 0) - this.#centerX) * this.#scale
+  #screenX(positions: Float32Array, sample: number, body: number) {
+    return this.#width / 2 + (bodyX(positions, sample, body) - this.#centerX) * this.#scale
   }
 
-  #screenY(positions: Float32Array, index: number) {
-    return this.#height / 2 - ((positions[index + 1] ?? 0) - this.#centerY) * this.#scale
+  #screenY(positions: Float32Array, sample: number, body: number) {
+    return this.#height / 2 - (bodyY(positions, sample, body) - this.#centerY) * this.#scale
   }
 
   #trail(
@@ -90,9 +94,8 @@ export class TwinPainter {
     context.lineWidth = 1.4
 
     for (let step = first; step <= sample; step++) {
-      const index = step * 6 + body * 2
-      const x = this.#screenX(positions, index)
-      const y = this.#screenY(positions, index)
+      const x = this.#screenX(positions, step, body)
+      const y = this.#screenY(positions, step, body)
 
       if (step === first) context.moveTo(x, y)
       else context.lineTo(x, y)
@@ -111,9 +114,8 @@ export class TwinPainter {
     ink: string,
     filled: boolean,
   ) {
-    const index = sample * 6 + body * 2
-    const x = this.#screenX(positions, index)
-    const y = this.#screenY(positions, index)
+    const x = this.#screenX(positions, sample, body)
+    const y = this.#screenY(positions, sample, body)
 
     context.beginPath()
     context.arc(x, y, RADIUS, 0, Math.PI * 2)
@@ -129,23 +131,4 @@ export class TwinPainter {
     context.strokeStyle = ink
     context.stroke()
   }
-}
-
-function extentOf(positions: Float32Array) {
-  let minX = Infinity
-  let maxX = -Infinity
-  let minY = Infinity
-  let maxY = -Infinity
-
-  for (let index = 0; index < positions.length; index += 2) {
-    const x = positions[index] ?? 0
-    const y = positions[index + 1] ?? 0
-
-    minX = Math.min(minX, x)
-    maxX = Math.max(maxX, x)
-    minY = Math.min(minY, y)
-    maxY = Math.max(maxY, y)
-  }
-
-  return { minX, maxX, minY, maxY }
 }

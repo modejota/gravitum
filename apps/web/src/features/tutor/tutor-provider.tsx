@@ -1,6 +1,6 @@
 'use client'
 
-import { LocaleSchema } from '@gravitum/contracts/locale'
+import { DEFAULT_LOCALE, LocaleSchema } from '@gravitum/contracts/locale'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { createClientTools } from '#/features/tutor/client-tools.ts'
@@ -14,6 +14,7 @@ import { TutorPanel } from '#/features/tutor/tutor-panel.tsx'
 import { TutorSession } from '#/features/tutor/tutor-session.ts'
 import { useRouter } from '#/i18n/navigation.ts'
 import { pathnameWithoutLocale } from '#/i18n/pathname.ts'
+import { APP_ROUTES } from '#/i18n/routes.ts'
 import { browserStorage } from '#/lib/safe-storage.ts'
 
 export function TutorProvider({ children }: { children: ReactNode }) {
@@ -27,14 +28,14 @@ export function TutorProvider({ children }: { children: ReactNode }) {
       new TutorSession({
         streamTurn,
         runTools: createClientTools({
-          openOrbit: slug => router.push(`/orbits/${slug}`),
-          openBook: () => router.push('/gravity'),
+          openOrbit: slug => router.push(`${APP_ROUTES.orbits}/${slug}`),
+          openBook: () => router.push(APP_ROUTES.gravity),
         }),
         pageContext: () => currentPageContext(pathnameWithoutLocale(window.location.pathname)),
         locale: () => {
           const parsed = LocaleSchema.safeParse(document.documentElement.lang)
 
-          return parsed.success ? parsed.data : 'es'
+          return parsed.success ? parsed.data : DEFAULT_LOCALE
         },
         fetchStatus,
         storage: browserStorage('session'),
@@ -61,6 +62,10 @@ export function TutorProvider({ children }: { children: ReactNode }) {
 
         if (session.snapshot().ai === 'off') setPractice(quizKey)
         else void session.ask(question)
+      },
+      openOfflineQuiz: (quizKey: string) => {
+        show()
+        setPractice(quizKey)
       },
       hide: () => {
         setOpen(false)

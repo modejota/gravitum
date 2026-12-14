@@ -1,5 +1,5 @@
 import { collectReply, type ModelPort, type ModelRequest } from '@gravitum/ai'
-import { fakeModel, textStep } from '@gravitum/ai/testing'
+import { FAKE_USAGE, fakeModel, textStep } from '@gravitum/ai/testing'
 import { Redis } from 'ioredis'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -14,7 +14,7 @@ const request: ModelRequest = {
   signal: new AbortController().signal,
 }
 
-const SPENT_PER_CALL = 120
+const SPENT_PER_CALL = FAKE_USAGE.inputTokens + FAKE_USAGE.outputTokens
 
 const policy: UsagePolicy = {
   requests: { points: 3, duration: 60 },

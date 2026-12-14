@@ -9,7 +9,7 @@ import { Link } from '#/i18n/navigation.ts'
 import { pageMetadata } from '#/i18n/page-metadata.ts'
 
 export function generateMetadata() {
-  return pageMetadata('explorer', '/orbits/explorer')
+  return pageMetadata('explorer')
 }
 
 const SOURCES = defineSources(['suvakov-dmitrasinovic-2013', 'li-liao-2017'])

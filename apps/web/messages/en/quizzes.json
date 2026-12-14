@@ -75,6 +75,23 @@
       "prompt": "The Earth (5.97 × 10²⁴ kg) and the Moon (7.34 × 10²² kg) are 3.84 × 10⁸ m apart. How strongly do they attract each other, in newtons?"
     }
   },
+  "energy": {
+    "sign": {
+      "prompt": "When is a body gravitationally bound to a planet?",
+      "negative": "When its total energy (kinetic + potential) is negative",
+      "positive": "When its total energy is positive",
+      "zero": "Only when its speed is zero"
+    },
+    "escape": {
+      "prompt": "You launch a 1 kg object from Earth’s surface at 12 km/s."
+    },
+    "well": {
+      "prompt": "As a body moves farther away from a planet, what happens to its gravitational potential energy?",
+      "rises": "It rises towards zero (becomes less negative)",
+      "falls": "It becomes more negative",
+      "constant": "It stays constant"
+    }
+  },
   "threeBody": {
     "superposition": {
       "prompt": "Two other bodies pull on one body. What is the total force?",

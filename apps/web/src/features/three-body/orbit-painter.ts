@@ -1,8 +1,7 @@
-import { SAMPLES_PER_PERIOD } from '@gravitum/physics/three-body'
+import { bodyX, bodyY, positionsBounds, SAMPLES_PER_PERIOD, type PositionBounds } from '@gravitum/physics/three-body'
 
 import { ORBIT_INKS } from '#/features/three-body/orbit-facts.ts'
-
-type Bounds = { readonly minX: number; readonly maxX: number; readonly minY: number; readonly maxY: number }
+import { sizeCanvas } from '#/lib/canvas.ts'
 
 const TRAIL_SAMPLES = Math.floor(SAMPLES_PER_PERIOD * 0.25)
 
@@ -18,8 +17,9 @@ export class OrbitPainter {
   readonly #backdrop: HTMLCanvasElement | null
   readonly #backdropContext: CanvasRenderingContext2D | null
   readonly #positions: Float32Array
-  readonly #bounds: Bounds
+  readonly #bounds: PositionBounds
   readonly #period: number
+  readonly #halo: string
   #width = 1
   #height = 1
   #scale = 1
@@ -32,22 +32,19 @@ export class OrbitPainter {
     this.#backdrop = this.#context ? document.createElement('canvas') : null
     this.#backdropContext = this.#backdrop?.getContext('2d') ?? null
     this.#positions = positions
-    this.#bounds = boundsOf(positions)
+    this.#bounds = positionsBounds(positions)
     this.#period = period
+    this.#halo = getComputedStyle(canvas).getPropertyValue('--paper').trim() || '#f2ede1'
     this.resize()
   }
 
   resize() {
     if (!this.#context) return
 
-    const rect = this.#canvas.getBoundingClientRect()
-    const pixelRatio = Math.min(window.devicePixelRatio, 2)
+    const { width, height, pixelRatio } = sizeCanvas(this.#canvas, this.#context)
 
-    this.#width = Math.max(1, rect.width)
-    this.#height = Math.max(1, rect.height)
-    this.#canvas.width = Math.round(this.#width * pixelRatio)
-    this.#canvas.height = Math.round(this.#height * pixelRatio)
-    this.#context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
+    this.#width = width
+    this.#height = height
 
     const { minX, maxX, minY, maxY } = this.#bounds
     const padding = Math.min(this.#width, this.#height) * PADDING
@@ -70,11 +67,7 @@ export class OrbitPainter {
 
     context.clearRect(0, 0, this.#width, this.#height)
 
-    if (this.#backdrop) {
-      context.drawImage(this.#backdrop, 0, 0, this.#width, this.#height)
-    } else {
-      for (const [body, ink] of ORBIT_INKS.entries()) this.#paintPath(context, body, ink)
-    }
+    if (this.#backdrop) context.drawImage(this.#backdrop, 0, 0, this.#width, this.#height)
 
     if (trails) {
       for (const [body, ink] of ORBIT_INKS.entries()) this.#paintTrail(context, body, ink, sample)
@@ -94,12 +87,12 @@ export class OrbitPainter {
     for (const [body, ink] of ORBIT_INKS.entries()) this.#paintPath(this.#backdropContext, body, ink)
   }
 
-  #screenX(index: number) {
-    return this.#width / 2 + ((this.#positions[index] ?? 0) - this.#middleX) * this.#scale
+  #screenX(sample: number, body: number) {
+    return this.#width / 2 + (bodyX(this.#positions, sample, body) - this.#middleX) * this.#scale
   }
 
-  #screenY(index: number) {
-    return this.#height / 2 - ((this.#positions[index + 1] ?? 0) - this.#middleY) * this.#scale
+  #screenY(sample: number, body: number) {
+    return this.#height / 2 - (bodyY(this.#positions, sample, body) - this.#middleY) * this.#scale
   }
 
   #paintPath(context: CanvasRenderingContext2D, body: number, ink: string) {
@@ -110,9 +103,7 @@ export class OrbitPainter {
     context.beginPath()
 
     for (let sample = 0; sample <= SAMPLES_PER_PERIOD; sample += 2) {
-      const index = sample * 6 + body * 2
-
-      context.lineTo(this.#screenX(index), this.#screenY(index))
+      context.lineTo(this.#screenX(sample, body), this.#screenY(sample, body))
     }
 
     context.stroke()
@@ -132,9 +123,9 @@ export class OrbitPainter {
       context.beginPath()
 
       for (let offset = 0; offset <= TRAIL_CHUNK; offset++) {
-        const index = ((sample - age + offset + SAMPLES_PER_PERIOD) % SAMPLES_PER_PERIOD) * 6 + body * 2
+        const at = (sample - age + offset + SAMPLES_PER_PERIOD) % SAMPLES_PER_PERIOD
 
-        context.lineTo(this.#screenX(index), this.#screenY(index))
+        context.lineTo(this.#screenX(at, body), this.#screenY(at, body))
       }
 
       context.stroke()
@@ -144,12 +135,11 @@ export class OrbitPainter {
   }
 
   #paintBody(context: CanvasRenderingContext2D, body: number, ink: string, sample: number) {
-    const index = sample * 6 + body * 2
-    const x = this.#screenX(index)
-    const y = this.#screenY(index)
+    const x = this.#screenX(sample, body)
+    const y = this.#screenY(sample, body)
 
     context.fillStyle = ink
-    context.strokeStyle = '#f2ede1'
+    context.strokeStyle = this.#halo
     context.lineWidth = 2
     context.beginPath()
     context.arc(x, y, 7, 0, Math.PI * 2)
@@ -159,23 +149,4 @@ export class OrbitPainter {
     context.fillStyle = ink
     context.fillText(String(body + 1), x + 10, y - 9)
   }
-}
-
-function boundsOf(positions: Float32Array): Bounds {
-  let minX = Infinity
-  let maxX = -Infinity
-  let minY = Infinity
-  let maxY = -Infinity
-
-  for (let index = 0; index < positions.length; index += 2) {
-    const x = positions[index] ?? 0
-    const y = positions[index + 1] ?? 0
-
-    minX = Math.min(minX, x)
-    maxX = Math.max(maxX, x)
-    minY = Math.min(minY, y)
-    maxY = Math.max(maxY, y)
-  }
-
-  return { minX, maxX, minY, maxY }
 }

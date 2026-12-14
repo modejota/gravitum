@@ -15,7 +15,52 @@ export type OrbitTrace = {
   readonly closestApproach: number
 }
 
+export const BODY_COUNT = 3
+
+export const POSITION_STRIDE = BODY_COUNT * 2
+
 export const SAMPLES_PER_PERIOD = 1500
+
+export type PositionBounds = {
+  readonly minX: number
+  readonly maxX: number
+  readonly minY: number
+  readonly maxY: number
+}
+
+export function sampleCount(positions: Float32Array) {
+  return Math.floor(positions.length / POSITION_STRIDE)
+}
+
+export function bodyX(positions: Float32Array, sample: number, body: number) {
+  return positions[sample * POSITION_STRIDE + body * 2] ?? 0
+}
+
+export function bodyY(positions: Float32Array, sample: number, body: number) {
+  return positions[sample * POSITION_STRIDE + body * 2 + 1] ?? 0
+}
+
+export function positionsBounds(positions: Float32Array): PositionBounds {
+  let minX = Infinity
+  let maxX = -Infinity
+  let minY = Infinity
+  let maxY = -Infinity
+
+  for (let index = 0; index < positions.length; index += 2) {
+    const x = positions[index] ?? 0
+    const y = positions[index + 1] ?? 0
+
+    if (x < minX) minX = x
+
+    if (x > maxX) maxX = x
+
+    if (y < minY) minY = y
+
+    if (y > maxY) maxY = y
+  }
+
+  return { minX, maxX, minY, maxY }
+}
 
 const MAX_STEP = 7.5e-5
 
@@ -73,8 +118,8 @@ export function traceOrbit(initial: ThreeBodyState, period: number, periods = 1)
         sample * 6,
       )
 
-      kinetic[sample] = bodies.reduce((sum, body) => sum + (body.vx ** 2 + body.vy ** 2) / 2, 0)
-      potential[sample] = pairs.reduce((sum, [a, b]) => sum - 1 / Math.hypot(b.x - a.x, b.y - a.y), 0)
+      kinetic[sample] = bodies.reduce((sum, body) => sum + (body.mass * (body.vx ** 2 + body.vy ** 2)) / 2, 0)
+      potential[sample] = pairs.reduce((sum, [a, b]) => sum - (a.mass * b.mass) / Math.hypot(b.x - a.x, b.y - a.y), 0)
 
       for (const [index, body] of bodies.entries()) {
         momentumX[sample * 3 + index] = body.mass * body.vx
@@ -240,11 +285,24 @@ function evolve(
   }
 }
 
+function massOf(body: Body) {
+  return body.mass ?? 1
+}
+
 export function energy(state: ThreeBodyState) {
   const [a, b, c] = state
-  const kinetic = state.reduce((sum, body) => sum + (body.velocity.x ** 2 + body.velocity.y ** 2) / 2, 0)
 
-  return kinetic - 1 / separation(a, b) - 1 / separation(a, c) - 1 / separation(b, c)
+  const kinetic = state.reduce(
+    (sum, body) => sum + (massOf(body) * (body.velocity.x ** 2 + body.velocity.y ** 2)) / 2,
+    0,
+  )
+
+  return (
+    kinetic -
+    (massOf(a) * massOf(b)) / separation(a, b) -
+    (massOf(a) * massOf(c)) / separation(a, c) -
+    (massOf(b) * massOf(c)) / separation(b, c)
+  )
 }
 
 export function phaseSpaceDistance(from: ThreeBodyState, to: ThreeBodyState) {
@@ -301,5 +359,9 @@ function toMoving(body: Body): MovingBody {
 }
 
 function toBody(body: MovingBody): Body {
-  return { position: { x: body.x, y: body.y }, velocity: { x: body.vx, y: body.vy } }
+  return {
+    position: { x: body.x, y: body.y },
+    velocity: { x: body.vx, y: body.vy },
+    ...(body.mass !== 1 ? { mass: body.mass } : {}),
+  }
 }

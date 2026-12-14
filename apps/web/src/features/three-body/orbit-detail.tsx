@@ -17,7 +17,7 @@ import {
   WATCH_ITEMS,
 } from '#/features/three-body/orbit-facts.ts'
 import { OrbitIndex } from '#/features/three-body/orbit-index.tsx'
-import { orbitOutline } from '#/features/three-body/orbit-outline.ts'
+import { OUTLINES } from '#/features/three-body/orbit-outlines.ts'
 import { OrbitPlaybackProvider } from '#/features/three-body/orbit-playback-provider.tsx'
 import { OrbitStage } from '#/features/three-body/orbit-stage.tsx'
 import { PageSection } from '#/features/three-body/page-section.tsx'
@@ -191,7 +191,7 @@ export function OrbitDetail({ slug }: { slug: OrbitSlug }) {
               })}
             </p>
           </div>
-          <StartingPlate outline={orbitOutline(orbit)} />
+          <StartingPlate outline={OUTLINES[orbit.slug]} />
         </div>
       </PageSection>
 

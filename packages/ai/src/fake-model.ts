@@ -1,8 +1,9 @@
 import type Anthropic from '@anthropic-ai/sdk'
 
 import type { ModelChunk, ModelPort, ModelPurpose, ModelReply, ModelRequest } from '#/model.ts'
+import { SCOPE_TOOL_NAME } from '#/tools.ts'
 
-const USAGE = { inputTokens: 100, outputTokens: 20 }
+export const FAKE_USAGE = { inputTokens: 100, outputTokens: 20 } as const
 
 const FAKE_MODELS: Record<ModelPurpose, string> = {
   scope: 'scope-model',
@@ -18,17 +19,20 @@ export type FakeStep = {
 }
 
 export function textStep(...deltas: string[]): FakeStep {
-  return { deltas, reply: { stopReason: 'end_turn', content: [{ type: 'text', text: deltas.join('') }], usage: USAGE } }
+  return {
+    deltas,
+    reply: { stopReason: 'end_turn', content: [{ type: 'text', text: deltas.join('') }], usage: FAKE_USAGE },
+  }
 }
 
 export function toolStep(...uses: Anthropic.ToolUseBlockParam[]): FakeStep {
-  return { reply: { stopReason: 'tool_use', content: uses, usage: USAGE } }
+  return { reply: { stopReason: 'tool_use', content: uses, usage: FAKE_USAGE } }
 }
 
 export function stopStep(stopReason: string, text = ''): FakeStep {
   return {
     deltas: text ? [text] : [],
-    reply: { stopReason, content: text ? [{ type: 'text', text }] : [], usage: USAGE },
+    reply: { stopReason, content: text ? [{ type: 'text', text }] : [], usage: FAKE_USAGE },
   }
 }
 
@@ -45,7 +49,7 @@ export function toolUse(id: string, name: string, input: unknown): Anthropic.Too
 }
 
 export function scopeStep(verdict: 'on_topic' | 'off_topic'): FakeStep {
-  return toolStep(toolUse('scope', 'record_scope', { verdict }))
+  return toolStep(toolUse('scope', SCOPE_TOOL_NAME, { verdict }))
 }
 
 const never = () => new Promise<never>(() => undefined)

@@ -1,3 +1,4 @@
+import { labTarget } from '@gravitum/contracts/tutor'
 import { EARTH, surfaceGravity } from '@gravitum/physics/gravitation'
 import { useTranslations } from 'next-intl'
 
@@ -9,7 +10,6 @@ import { Fraction } from '#/features/book/fraction.tsx'
 import { Term } from '#/features/book/term.tsx'
 import { BOOK_TAGS } from '#/features/gravity/rich-tags.tsx'
 import { WeightElsewhere } from '#/features/gravity/weight-elsewhere.tsx'
-import { labTarget } from '#/features/labs/targets.ts'
 import { useAppLocale } from '#/i18n/app-locale.ts'
 import { formatQuantity } from '#/lib/format.ts'
 
