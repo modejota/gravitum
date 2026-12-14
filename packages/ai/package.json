@@ -1,0 +1,32 @@
+{
+  "name": "@gravitum/ai",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/fake-model.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "eval": "pnpm run eval:scope && pnpm run eval:classify",
+    "eval:scope": "node src/evals/run-scope-eval.ts",
+    "eval:classify": "node src/evals/run-classify-eval.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "catalog:",
+    "@gravitum/contracts": "workspace:*",
+    "@gravitum/env": "workspace:*",
+    "@gravitum/physics": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@gravitum/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

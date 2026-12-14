@@ -12,17 +12,24 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
+    "@gravitum/ai": "workspace:*",
     "@gravitum/contracts": "workspace:*",
     "@gravitum/env": "workspace:*",
     "@hono/node-server": "catalog:",
     "@hono/zod-openapi": "catalog:",
     "@scalar/hono-api-reference": "catalog:",
     "hono": "catalog:",
+    "ioredis": "catalog:",
+    "pino": "catalog:",
+    "proxy-addr": "catalog:",
+    "rate-limiter-flexible": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "catalog:",
     "@gravitum/tsconfig": "workspace:*",
     "@types/node": "catalog:",
+    "@types/proxy-addr": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

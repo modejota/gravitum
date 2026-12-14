@@ -4,6 +4,7 @@
   "ignorePatterns": [
     "pnpm-lock.yaml",
     "**/.next/**",
+    "**/.features-gen/**",
     "**/node_modules/**",
     "docs/*.pdf",
     "*.pdf",

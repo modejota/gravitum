@@ -1,4 +1,13 @@
 services:
+  redis:
+    image: redis:8-alpine
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
   api:
     build:
       context: .
@@ -8,8 +17,10 @@ services:
         required: false
     environment:
       API_PORT: '8787'
-    ports:
-      - '8787:8787'
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
     healthcheck:
       test:
         [
@@ -33,8 +44,14 @@ services:
         required: false
     environment:
       API_URL: http://api:8787
-    ports:
-      - '3000:3000'
     depends_on:
       api:
         condition: service_healthy
+
+  edge:
+    image: caddy:2-alpine
+    command: ['caddy', 'reverse-proxy', '--from', ':3000', '--to', 'web:3000']
+    ports:
+      - '3000:3000'
+    depends_on:
+      - web

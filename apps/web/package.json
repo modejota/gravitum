@@ -4,24 +4,31 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#/*": "./src/*"
+    "#/*": "./src/*",
+    "#messages/*": "./messages/*",
+    "#e2e/*": "./e2e/*"
   },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit -p .",
-    "test:e2e": "playwright test"
+    "test:e2e": "bddgen && playwright test"
   },
   "dependencies": {
+    "@gravitum/contracts": "workspace:*",
     "@gravitum/env": "workspace:*",
     "@gravitum/physics": "workspace:*",
     "@gravitum/ui": "workspace:*",
     "@react-three/fiber": "catalog:",
+    "eventsource-parser": "catalog:",
     "next": "catalog:",
+    "next-intl": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "three": "catalog:"
+    "react-markdown": "catalog:",
+    "three": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@axe-core/playwright": "catalog:",
@@ -37,6 +44,7 @@
     "@types/three": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "jsdom": "catalog:",
+    "playwright-bdd": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

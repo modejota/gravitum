@@ -97,6 +97,7 @@
     "**/dist/**",
     "**/coverage/**",
     "**/playwright-report/**",
+    "**/.features-gen/**",
     "**/test-results/**",
     "**/next-env.d.ts",
     "**/node_modules/**",

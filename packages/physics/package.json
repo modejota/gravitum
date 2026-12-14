@@ -8,8 +8,11 @@
   },
   "exports": {
     "./cannon": "./src/cannon.ts",
+    "./explorer": "./src/explorer.ts",
+    "./gravitation": "./src/gravitation.ts",
     "./orbits": "./src/orbits.ts",
-    "./three-body": "./src/three-body.ts"
+    "./three-body": "./src/three-body.ts",
+    "./two-body": "./src/two-body.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p ."
@@ -17,6 +20,7 @@
   "devDependencies": {
     "@gravitum/tsconfig": "workspace:*",
     "@types/node": "catalog:",
+    "fast-check": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

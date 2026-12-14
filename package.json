@@ -14,7 +14,11 @@
     "format:check": "oxfmt --check",
     "doctor": "react-doctor --yes --scope full --no-telemetry --no-color --blocking warning --verbose --project @gravitum/web,@gravitum/ui",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm run doctor",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "eval": "pnpm --filter @gravitum/ai eval",
+    "eval:scope": "pnpm --filter @gravitum/ai eval:scope",
+    "eval:classify": "pnpm --filter @gravitum/ai eval:classify",
+    "test:coverage": "vitest run --coverage --project api --project ai"
   },
   "devDependencies": {
     "@commitlint/cli": "catalog:",
@@ -22,6 +26,7 @@
     "@commitlint/types": "catalog:",
     "@gravitum/tsconfig": "workspace:*",
     "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
     "lefthook": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",

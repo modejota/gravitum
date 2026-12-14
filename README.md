@@ -16,10 +16,36 @@ The web app runs at http://localhost:3000 and the API at http://localhost:8787.
 The agent guides rely on symlinks (`CLAUDE.md` → `AGENTS.md`, `.claude/skills` → `.agents/skills`). On Windows, enable
 Developer Mode and clone with `git clone -c core.symlinks=true`.
 
+## Languages
+
+The app is available in English and Spanish and picks the browser's language, falling back to English; the gear in the
+header changes it. Strings live in `apps/web/messages/{en,es}/<namespace>.json`.
+
+- **Add a string:** add the same key to both files of its namespace and read it with `useTranslations('<namespace>')` (or
+  `getTranslations` in async server code). A missing or misspelled key is a type error, and a unit test checks that both
+  languages define the same keys.
+- **Add a namespace:** create `en/<name>.json` and `es/<name>.json` and add one entry to `CATALOG` in
+  `apps/web/src/i18n/messages.ts`.
+- **Add a language:** add it to `LOCALES` in `packages/contracts/src/locale.ts`, add its folder under `messages/` and
+  a loader per namespace in `CATALOG`, and give the tutor prompt its language lines in `packages/ai/src/prompt.ts`.
+
+See [ADR 0019](docs/adr/0019-internacionalizacion.md).
+
 ## Production
 
 ```sh
 docker compose up --build
 ```
 
-The app is served at http://localhost:3000.
+The app is served at http://localhost:3000 through a Caddy reverse proxy, which sets `X-Forwarded-For` from the real
+connection. The API and Redis, which keeps the tutor's usage limits, are only reachable inside the Compose network; the
+web app forwards `/api` to the API. The tutor needs `AI_BASE_URL`, `AI_API_KEY` and `AI_MODEL` in `.env` to reach a
+model from inside the containers.
+
+## Checks
+
+```sh
+pnpm check
+```
+
+Runs formatting, Oxlint, types, unit and property tests and React Doctor. `pnpm test:e2e` runs the Gherkin scenarios in `apps/web/e2e/features` (Playwright and axe). `pnpm eval` runs the tutor evals (`eval:scope` and `eval:classify`) against the model configured in `.env`.

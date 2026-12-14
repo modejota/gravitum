@@ -7,6 +7,7 @@ loadRootEnv()
 
 export const env = createEnv({
   server: {
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     API_URL: z.url().default('http://localhost:8787'),
     ALLOWED_DEV_ORIGINS: z
       .string()
@@ -20,6 +21,7 @@ export const env = createEnv({
   },
   client: {},
   runtimeEnv: {
+    NODE_ENV: process.env['NODE_ENV'],
     API_URL: process.env['API_URL'],
     ALLOWED_DEV_ORIGINS: process.env['ALLOWED_DEV_ORIGINS'],
   },

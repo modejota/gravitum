@@ -7,12 +7,15 @@
     "#/*": "./src/*"
   },
   "exports": {
-    "./health": "./src/health.ts"
+    "./health": "./src/health.ts",
+    "./locale": "./src/locale.ts",
+    "./tutor": "./src/tutor.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
+    "@gravitum/physics": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {

@@ -23,9 +23,9 @@ Before implementing or refactoring, read and follow [coding-standards](.agents/s
 
 ## Tests
 
-Unit tests use Vitest and sit next to the code as `*.test.ts`. User flows and accessibility use Playwright with axe in `apps/web/e2e`, on desktop and mobile.
+Unit tests use Vitest and sit next to the code as `*.test.ts`. User flows and accessibility are Gherkin scenarios in `apps/web/e2e/features/*.feature`, run on Playwright through `playwright-bdd`, with their steps in `apps/web/e2e/steps` and axe for accessibility, on desktop and mobile. Write each flow as a `.feature` narrative and reuse existing steps before adding new ones; a scenario tagged `@lang-<locale>` runs with that browser language. `pnpm test:e2e` generates the specs into `.features-gen` first.
 
-Run affected tests with concise output. If a suite is expensive, run focused coverage and report what remains unverified; keep full logs out of the conversation.
+`pnpm test:coverage` reports coverage for the API and the AI package; a change to the tutor, the usage limits or the API routes should keep it from dropping. Run affected tests with concise output. If a suite is expensive, run focused coverage and report what remains unverified; keep full logs out of the conversation.
 
 ## Before handoff
 
