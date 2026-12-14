@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { measureOrbit, ORBITS, type Orbit } from '#/orbits.ts'
-import { energy, traceOrbit, type Body, type ThreeBodyState } from '#/three-body.ts'
+import { divergenceAfterNudge, measureOrbit, orbitBySlug, ORBITS, type Orbit } from '#/orbits.ts'
+import { energy, traceOrbit } from '#/three-body.ts'
 
 const PERTURBATION = 1e-6
 
@@ -32,24 +32,42 @@ function stabilityFrom(separation: number) {
 }
 
 function separationAfterNudge(orbit: Orbit) {
-  const [first, second, third] = orbit.initial
+  return divergenceAfterNudge(orbit, PERTURBATION, STABILITY_PERIODS).separation.at(-1) ?? 0
+}
 
-  const nudged: ThreeBodyState = [
-    { ...first, position: { x: first.position.x + PERTURBATION, y: first.position.y } },
-    second,
-    third,
-  ]
+describe('traceOrbit energies', () => {
+  it('GIVEN the Lagrange triangle, WHEN its potential energy is sampled over a lap, THEN it never changes because the distances never change', () => {
+    const lagrange = orbitBySlug('lagrange')
+    const { potential } = traceOrbit(lagrange.initial, lagrange.period)
 
-  const reference = traceOrbit(orbit.initial, orbit.period, STABILITY_PERIODS).final
-  const perturbed = traceOrbit(nudged, orbit.period, STABILITY_PERIODS).final
+    expect(Math.max(...potential) - Math.min(...potential)).toBeLessThan(1e-6)
+  })
 
-  return Math.max(
-    distance(reference[0], perturbed[0]),
-    distance(reference[1], perturbed[1]),
-    distance(reference[2], perturbed[2]),
+  it('GIVEN the figure eight, WHEN kinetic and potential energy are measured independently, THEN they trade places while their sum stays at the initial energy', () => {
+    const eight = orbitBySlug('figure-eight')
+    const { kinetic, potential } = traceOrbit(eight.initial, eight.period)
+    const total = energy(eight.initial)
+    const drift = Math.max(...kinetic.map((value, sample) => Math.abs(value + (potential[sample] ?? 0) - total)))
+
+    expect(Math.max(...potential) - Math.min(...potential)).toBeGreaterThan(0.1)
+    expect(drift / Math.abs(total)).toBeLessThan(1e-8)
+  })
+})
+
+function sumOfBodies(values: Float64Array, sample: number) {
+  return (values[sample * 3] ?? 0) + (values[sample * 3 + 1] ?? 0) + (values[sample * 3 + 2] ?? 0)
+}
+
+describe('conserved quantities', () => {
+  it.each(ORBITS)(
+    'GIVEN $slug, WHEN it runs for a lap, THEN total momentum and angular momentum stay at their start',
+    orbit => {
+      const { momentumX, angularMomentum, samples } = traceOrbit(orbit.initial, orbit.period)
+
+      for (const sample of [0, Math.floor(samples / 2), samples]) {
+        expect(Math.abs(sumOfBodies(momentumX, sample))).toBeLessThan(1e-9)
+        expect(Math.abs(sumOfBodies(angularMomentum, sample) - sumOfBodies(angularMomentum, 0))).toBeLessThan(1e-8)
+      }
+    },
   )
-}
-
-function distance(a: Body, b: Body) {
-  return Math.hypot(b.position.x - a.position.x, b.position.y - a.position.y)
-}
+})

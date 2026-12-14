@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { fireCannon, MOUNTAIN_TOP, PLANET_RADIUS } from '#/cannon.ts'
+import { farthestDistance, fireCannon, HORIZON, MOUNTAIN_TOP, PLANET_RADIUS } from '#/cannon.ts'
 
 describe('fireCannon', () => {
   it('GIVEN half the circular speed, WHEN fired, THEN the ball lands on the planet', () => {
@@ -27,5 +27,27 @@ describe('fireCannon', () => {
     })
 
     expect(reach).toEqual(reach.toSorted((a, b) => a - b))
+  })
+
+  it('GIVEN a shot just below escape speed, WHEN fired, THEN it leaves the horizon bound to come back', () => {
+    const shot = fireCannon(1.38)
+
+    expect(shot.outcome).toBe('returns')
+    expect(farthestDistance(1.38)).toBeGreaterThan(HORIZON)
+  })
+
+  it('GIVEN a shot above escape speed, WHEN fired, THEN it escapes and never comes back', () => {
+    const shot = fireCannon(1.6)
+
+    expect(shot.outcome).toBe('escapes')
+    expect(farthestDistance(1.6)).toBe(Number.POSITIVE_INFINITY)
+  })
+
+  it('GIVEN an elliptical orbit, WHEN measuring its farthest point, THEN the simulated path reaches it', () => {
+    const shot = fireCannon(1.15)
+    const farthest = Math.max(...shot.path.map(point => Math.hypot(point.x, point.y)))
+
+    expect(shot.outcome).toBe('orbits')
+    expect(farthest).toBeCloseTo(farthestDistance(1.15), 2)
   })
 })

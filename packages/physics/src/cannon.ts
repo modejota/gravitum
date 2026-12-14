@@ -3,12 +3,14 @@ import type { Vector } from '#/three-body.ts'
 export type CannonShot = {
   readonly speedRatio: number
   readonly path: readonly Vector[]
-  readonly outcome: 'lands' | 'orbits'
+  readonly outcome: 'lands' | 'orbits' | 'returns' | 'escapes'
 }
 
 export const PLANET_RADIUS = 1
 
 export const MOUNTAIN_TOP = 1.2
+
+export const HORIZON = 4.5
 
 const STEP = 2e-3
 
@@ -41,6 +43,12 @@ export function fireCannon(speedRatio: number): CannonShot {
       return { speedRatio, path, outcome: 'lands' }
     }
 
+    if (Math.hypot(position.x, position.y) >= HORIZON) {
+      path.push({ ...position })
+
+      return { speedRatio, path, outcome: isBound(speedRatio) ? 'returns' : 'escapes' }
+    }
+
     if (swept >= 2 * Math.PI) {
       path.push(path[0] ?? position)
 
@@ -51,6 +59,22 @@ export function fireCannon(speedRatio: number): CannonShot {
   }
 
   throw new Error(`The shot at ${speedRatio} of circular speed neither landed nor closed`)
+}
+
+export function escapeSpeed(radius: number) {
+  return Math.SQRT2 * circularSpeed(radius)
+}
+
+export function farthestDistance(speedRatio: number) {
+  if (!isBound(speedRatio)) return Number.POSITIVE_INFINITY
+
+  const squared = speedRatio ** 2
+
+  return MOUNTAIN_TOP * Math.max(1, squared / (2 - squared))
+}
+
+function isBound(speedRatio: number) {
+  return speedRatio < Math.SQRT2
 }
 
 function kick(position: { x: number; y: number }, velocity: { x: number; y: number }, duration: number) {

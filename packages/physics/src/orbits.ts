@@ -1,4 +1,4 @@
-import { energy, phaseSpaceDistance, traceOrbit, type ThreeBodyState } from '#/three-body.ts'
+import { energy, phaseSpaceDistance, SAMPLES_PER_PERIOD, traceOrbit, type ThreeBodyState } from '#/three-body.ts'
 
 export const ORBIT_SLUGS = ['lagrange', 'figure-eight', 'butterfly-i', 'goggles', 'moth-i', 'yin-yang-i'] as const
 
@@ -12,6 +12,14 @@ export type Orbit = {
   readonly initial: ThreeBodyState
   readonly discoveredIn: number
   readonly stability: Stability
+}
+
+export type Divergence = {
+  readonly nudge: number
+  readonly periods: number
+  readonly reference: Float32Array
+  readonly nudged: Float32Array
+  readonly separation: Float32Array
 }
 
 export type OrbitMeasurements = {
@@ -95,7 +103,33 @@ export function measureOrbit(orbit: Orbit): OrbitMeasurements {
   }
 }
 
-function collinearStart(vx: number, vy: number): ThreeBodyState {
+export function divergenceAfterNudge(orbit: Orbit, nudge: number, periods: number): Divergence {
+  const [first, second, third] = orbit.initial
+  const moved = { ...first, position: { x: first.position.x + nudge, y: first.position.y } }
+  const reference = traceOrbit(orbit.initial, orbit.period, periods).positions
+  const nudged = traceOrbit([moved, second, third], orbit.period, periods).positions
+  const separation = new Float32Array(SAMPLES_PER_PERIOD * periods + 1)
+
+  for (const sample of separation.keys()) separation[sample] = widestGap(reference, nudged, sample)
+
+  return { nudge, periods, reference, nudged, separation }
+}
+
+function widestGap(reference: Float32Array, nudged: Float32Array, sample: number) {
+  let widest = 0
+
+  for (let body = 0; body < 3; body++) {
+    const index = sample * 6 + body * 2
+    const dx = (nudged[index] ?? 0) - (reference[index] ?? 0)
+    const dy = (nudged[index + 1] ?? 0) - (reference[index + 1] ?? 0)
+
+    widest = Math.max(widest, Math.hypot(dx, dy))
+  }
+
+  return widest
+}
+
+export function collinearStart(vx: number, vy: number): ThreeBodyState {
   return [
     { position: { x: -1, y: 0 }, velocity: { x: vx, y: vy } },
     { position: { x: 1, y: 0 }, velocity: { x: vx, y: vy } },
