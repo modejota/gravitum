@@ -1,0 +1,77 @@
+{
+  "lagrange": {
+    "name": "Lagrange",
+    "summary": "Los tres cuerpos forman un triángulo equilátero que gira sin deformarse.",
+    "story": "Es la solución más antigua y la única que se encontró sin ordenador. En cada instante, la atracción de los otros dos sobre cada cuerpo apunta al centro del triángulo, así que los tres giran como si estuvieran atados a ese punto por hilos iguales.",
+    "foundBy": "Joseph-Louis Lagrange",
+    "watch": {
+      "first": "El triángulo no se deforma: solo gira, siempre equilátero.",
+      "second": "Cada cuerpo recorre una circunferencia alrededor del centro.",
+      "third": "En la gráfica de energía, la cinética y la potencial no se mueven: nada se intercambia."
+    }
+  },
+  "figure-eight": {
+    "name": "Figura de ocho",
+    "summary": "Los tres cuerpos se persiguen sobre un mismo ocho, separados por un tercio de vuelta.",
+    "story": "Cristopher Moore la encontró por ordenador en 1993, y Alain Chenciner y Richard Montgomery demostraron en 2000 que existe de verdad, no solo en la simulación. Es una coreografía: los tres recorren exactamente la misma curva.",
+    "foundBy": "Cristopher Moore",
+    "watch": {
+      "first": "Los tres cuerpos recorren la misma curva, separados por un tercio de periodo.",
+      "second": "Una y otra vez, un cuerpo pasa justo entre los otros dos, los tres en línea.",
+      "third": "Es estable: en la sección de abajo, un empujón mínimo apenas la altera."
+    }
+  },
+  "butterfly-i": {
+    "name": "Butterfly I",
+    "summary": "Dos lazos como alas: el cuerpo central va y viene entre los otros dos.",
+    "story": "Es una de las trece órbitas periódicas que Milovan Šuvakov y Veljko Dmitrašinović encontraron en 2013 con una búsqueda por ordenador. Los cuerpos llegan a pasar a una centésima de unidad unos de otros, así que la simulación tiene que avanzar a pasos muy finos.",
+    "foundBy": "Šuvakov y Dmitrašinović",
+    "watch": {
+      "first": "El cuerpo central va y viene entre los otros dos, dibujando las alas.",
+      "second": "Los encuentros más cerrados disparan la energía cinética: mira los picos de la gráfica.",
+      "third": "Abajo puedes comprobar que aguanta un empujón mínimo durante diez vueltas. Diez vueltas no demuestran la estabilidad, que exige un análisis lineal de la órbita, pero la ilustran."
+    }
+  },
+  "goggles": {
+    "name": "Goggles",
+    "summary": "Dos lentes unidas por un puente, como unas gafas de bucear.",
+    "story": "Es la que arranca más despacio de las seis. Los cuerpos caen unos hacia otros, se cruzan y se frenan justo donde empezaron, para volver a caer.",
+    "foundBy": "Šuvakov y Dmitrašinović",
+    "watch": {
+      "first": "Los cuerpos caen unos hacia otros, se cruzan y se frenan para volver a caer.",
+      "second": "En la gráfica de energía, la cinética pasa casi toda la vuelta cerca de cero y se dispara en cada encuentro cercano.",
+      "third": "Compara su estabilidad con la de la figura de ocho en la sección de abajo."
+    }
+  },
+  "moth-i": {
+    "name": "Moth I",
+    "summary": "El vuelo enredado de una polilla, con lazos dentro de lazos.",
+    "story": "Su periodo es más del doble que el de la figura de ocho. En ese tiempo los cuerpos se cruzan una y otra vez antes de volver a la casilla de salida.",
+    "foundBy": "Šuvakov y Dmitrašinović",
+    "watch": {
+      "first": "Los lazos interiores son pasos cercanos entre dos de los cuerpos.",
+      "second": "Cada vuelta completa dura más del doble que la de la figura de ocho.",
+      "third": "Fíjate en cuántas veces se intercambian el papel de cuerpo central."
+    }
+  },
+  "yin-yang-i": {
+    "name": "Yin-Yang I",
+    "summary": "Dos mitades que se envuelven la una a la otra, como el símbolo del yin y el yang.",
+    "story": "Es la más larga de las seis: tarda más de 17 unidades de tiempo en repetirse, casi el triple que la figura de ocho.",
+    "foundBy": "Šuvakov y Dmitrašinović",
+    "watch": {
+      "first": "Las dos mitades de la figura se envuelven una a la otra.",
+      "second": "Es la órbita más larga de la galería: más de 17 unidades de tiempo por vuelta.",
+      "third": "La gráfica de energía muestra más de diez encuentros cercanos en cada vuelta."
+    }
+  },
+  "discoveries": {
+    "lagrange": "Lagrange la dedujo en 1772 con papel y pluma, buscando movimientos en los que la forma del conjunto no cambie. Vale para masas cualesquiera, pero con masas iguales es inestable. Solo aguanta cuando una masa domina a las otras, como el Sol y Júpiter con los asteroides troyanos, que comparten la órbita de Júpiter sesenta grados por delante y por detrás de él.",
+    "figure-eight": "Moore no buscó condiciones iniciales: fijó la forma del recorrido, como una trenza que los tres cuerpos tejen en el espacio y el tiempo, y dejó que el ordenador relajara esa trenza hasta la trayectoria que exigen las leyes de Newton. Chenciner y Montgomery demostraron después que la órbita existe de verdad y que en cada vuelta pasa por todas las posiciones en las que un cuerpo queda justo en medio de los otros dos.",
+    "numericalSearch": "Šuvakov y Dmitrašinović empezaron siempre igual: los tres cuerpos en línea, el central entre los otros dos y el conjunto sin girar. Probaron miles de velocidades iniciales en el ordenador, se quedaron con las que devolvían el sistema casi a su punto de partida y las afinaron hasta que la vuelta cerraba. Después las clasificaron por la forma de su recorrido. Li y Liao repitieron la búsqueda con más cifras de precisión en 2017 y encontraron cientos de familias más."
+  },
+  "stability": {
+    "stable": "Estable",
+    "unstable": "Inestable"
+  }
+}

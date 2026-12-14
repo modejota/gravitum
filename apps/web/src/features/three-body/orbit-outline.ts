@@ -5,6 +5,7 @@ export type OrbitOutline = {
   readonly viewBox: string
   readonly paths: readonly [string, string, string]
   readonly starts: readonly [Point, Point, Point]
+  readonly launches: readonly [Point, Point, Point]
 }
 
 type Point = { readonly x: number; readonly y: number }
@@ -37,10 +38,17 @@ export function orbitOutline(orbit: Orbit): OrbitOutline {
     return `M${points.map(point => `${point.x} ${point.y}`).join('L')}Z`
   }
 
+  const launchOf = (body: number): Point => {
+    const { velocity } = orbit.initial[body] ?? { velocity: { x: 0, y: 0 } }
+
+    return { x: round(velocity.x * scale), y: round(-velocity.y * scale) }
+  }
+
   return {
     viewBox: `0 0 ${SIZE} ${SIZE}`,
     paths: [pathOf(0), pathOf(1), pathOf(2)],
     starts: [pointAt(0, 0), pointAt(0, 1), pointAt(0, 2)],
+    launches: [launchOf(0), launchOf(1), launchOf(2)],
   }
 }
 

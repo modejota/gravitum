@@ -1,0 +1,275 @@
+{
+  "breadcrumb": {
+    "label": "Breadcrumb",
+    "bookTwo": "Book II",
+    "gallery": "The six orbits",
+    "position": "{position} of {total}"
+  },
+  "plates": {
+    "one": "Plate I",
+    "two": "Plate II",
+    "three": "Plate III",
+    "four": "Plate IV"
+  },
+  "hero": {
+    "title": "Book II. The three-body problem",
+    "lead": "Three masses pull on each other under Newton’s law. If you know where they are and how they move right now, can you predict their motion forever? That is the three-body problem.",
+    "cta": "Jump to the six orbits",
+    "plateCaption": "The figure-eight, in perspective. Three equal masses follow the same curve, one after another, and never collide.",
+    "modelLabel": "Three bodies of equal mass follow a single figure-eight path.",
+    "detail": "With two bodies there is an exact solution: an ellipse. With three there is no general formula, and almost every start ends in chaos, with one body flung out. But a few very precise ones repeat forever. Here are six, calculated in your browser."
+  },
+  "problem": {
+    "title": "Why three is too many",
+    "intro": "Each body attracts the other two with the same law as in Book I<newton></newton>. The trouble is that as they move, the distances change, and with them the forces, which in turn change the motion. With two bodies that loop can be untangled by hand; with three, it can’t.<musielak></musielak>",
+    "steps": "What we can do is calculate in small steps: where each body is, what force it feels, where it will be an instant later. That is how the orbits in this gallery are drawn, with tens of thousands of steps per lap.",
+    "definitionTerm": "Periodic orbit:",
+    "definition": "motion that, after a fixed time called the period, returns exactly to its starting position and velocity, and so repeats forever.",
+    "history": "History"
+  },
+  "milestones": {
+    "newton": "Newton solves two bodies: both circle their common centre of mass along conic sections, ellipses if they are bound, forever. The Moon, pulled by the Earth and the Sun at once, is by his own account the only thing that ever gave him a headache.",
+    "euler": "Euler finds the first exact solutions: three bodies on a straight line that keep their proportions while they turn around their centre of mass.",
+    "lagrange": "Lagrange finds an exact case: three bodies at the corners of an equilateral triangle that rotates without changing shape.",
+    "poincare": "Henri Poincaré wins the prize offered by King Oscar II of Sweden and shows the problem is not integrable: there are not enough conserved quantities to reduce it to formulas. Along the way he discovers chaos: a tiny change at the start changes everything at the end.",
+    "sundman": "Karl Sundman writes the general solution as a power series. It exists, but it converges so slowly that it is useless for computing anything.",
+    "moore": "With computers, orbits can finally be searched for blindly. Cristopher Moore finds the figure-eight.",
+    "chenciner": "Chenciner and Montgomery prove that Moore’s figure-eight really exists, and is not just a numerical coincidence.",
+    "suvakov": "Šuvakov and Dmitrašinović publish thirteen periodic orbits, ten of them in classes unknown until then, such as Butterfly, Goggles, Moth and Yin-Yang.",
+    "liliao": "Li and Liao, with a very high-precision numerical method, find hundreds of new families of periodic orbits."
+  },
+  "rules": {
+    "title": "The ground rules",
+    "body": "All six orbits use three equal masses, in a plane, with the gravitational constant set to 1. That keeps the numbers simple, so what matters is the shape. At real scale, the same choreography would work for three identical stars."
+  },
+  "gallery": {
+    "title": "The six orbits",
+    "invitation": "Think you can find one yourself? Adjust two velocities until the three bodies return to where they started, as Šuvakov and Dmitrašinović did in 2013.",
+    "invitationCta": "Find your own orbit",
+    "filterLegend": "Show",
+    "filter": {
+      "all": "All",
+      "stable": "Stable",
+      "unstable": "Unstable"
+    },
+    "orderLegend": "Sort by",
+    "order": {
+      "discovery": "Year of discovery",
+      "period": "Period"
+    },
+    "count": "{count, plural, =6 {All six orbits.} other {# of the six orbits.}}",
+    "listLabel": "Orbits",
+    "meta": "{year} · {stability} · Period {period}",
+    "unitsNote": "t.u. is the problem’s time unit, with G = 1 and every mass equal to 1.",
+    "open": "View the orbit"
+  },
+  "conserved": {
+    "title": "What stays the same while everything moves",
+    "integrals": "Even without a formula, some quantities never change while the bodies move: the total energy (one), the linear momentum (three, one per direction of space), the angular momentum, the rotation of the whole system (another three), and the starting position of the centre of mass, which moves in a straight line at constant speed (three more). That makes ten in all; in the plane of this gallery they reduce to six.",
+    "bruns": "Bruns proved in 1887 that there are no more algebraic conserved quantities, and Poincaré extended the result to analytic ones. For two bodies they are enough to pin down the whole motion; for three they fall short, which is why there is no closed formula. A general solution does exist: Sundman wrote it in 1912 as a series, but it converges so slowly that it is useless for calculation.",
+    "integrator": "The orbits in this gallery are calculated with a fourth-order symplectic integrator, a method that respects the structure of Newton’s laws and doesn’t let the energy drift as the laps pile up. That is why each orbit’s page shows the total energy and how far the simulation is off after one lap: they are the proof that the calculation can be trusted."
+  },
+  "approaches": {
+    "title": "Six ways to attack the problem",
+    "intro": "With no general formula, three centuries of mathematicians and astronomers have gone at the problem from every side. Each path answers a different question.",
+    "exact": {
+      "title": "Look for exact cases",
+      "period": "1767–1772",
+      "text": "Euler found solutions with the three bodies always in a line, and Lagrange with the three at the corners of an equilateral triangle. They are the only motions in which the shape of the group doesn’t change: it only rotates and scales. They work for any masses."
+    },
+    "restricted": {
+      "title": "Simplify: the restricted problem",
+      "period": "From the 18th century",
+      "text": "If one of the bodies is tiny, like a spacecraft or an asteroid, it barely tugs on the other two. Seen from a frame that rotates with the two big ones, five equilibrium points appear: the Lagrange points. Trojan asteroids gather at Jupiter’s L4 and L5, and the James Webb Space Telescope works at the Sun–Earth L2."
+    },
+    "perturbation": {
+      "title": "Approximate: perturbation theory",
+      "period": "18th and 19th centuries",
+      "text": "Solve the two-body problem and treat the third body as a small correction. That is how astronomers calculated the motion of the Moon and the planets for centuries, and how Le Verrier located Neptune from the tugs it gave Uranus."
+    },
+    "series": {
+      "title": "A series that converges too slowly",
+      "period": "1912",
+      "text": "Sundman found an infinite series that describes the motion for all time, except in cases with triple collisions. It is a general solution, but it converges so slowly that it is useless for calculating anything in practice."
+    },
+    "stepwise": {
+      "title": "Calculate step by step",
+      "period": "Since the 1950s",
+      "text": "With computers, the motion is integrated in very short steps. Chaos sets the limit: any error grows with time, so the step has to shrink during close encounters and, to follow long orbits, you need more digits than usual. Li and Liao computed in extended precision because with ordinary arithmetic about 40% of the orbits they were looking for were lost."
+    },
+    "periodic": {
+      "title": "Search for periodic orbits",
+      "period": "1993 to today",
+      "text": "Instead of following an arbitrary start, you look for the starts that repeat. Moore fixed the shape of the path and let the computer relax it until it obeyed Newton’s laws; that is how the figure-eight appeared, whose existence Chenciner and Montgomery later proved. Šuvakov and Dmitrašinović explored thousands of initial velocities and found thirteen orbits, ten of them in new classes, and Li and Liao took the catalogue to 695 families."
+    }
+  },
+  "detail": {
+    "discoveryTitle": "How it was found",
+    "watchTitle": "What to watch for",
+    "recordTitle": "Fact file",
+    "conservedTitle": "What stays the same",
+    "discovered": "Discovered",
+    "discoveredBy": "{year}, by {foundBy}",
+    "stability": "Stability",
+    "period": "Period",
+    "energy": "Total energy",
+    "closestApproach": "Closest approach",
+    "closureError": "Closure error after one lap",
+    "units": "Problem units: l.u. for length, t.u. for time, v.u. for velocity and e.u. for energy. Masses equal 1 and G = 1, so they are not metres or seconds. The closure error compares where the simulation ends up after one period with where it started.",
+    "initialTitle": "Initial conditions",
+    "initialIntro": "The whole orbit fits in this table: where each body is and how fast it sets off. The simulation starts from these twelve numbers and applies nothing but Newton’s law. If they are exact, the bodies come back here at the end of every period; change the sixth decimal and the unstable orbits fall apart, as you will see below.",
+    "startingCaption": "The starting point. Each arrow is its body’s initial velocity: how far it would travel in one time unit if it kept going straight. Behind them, the orbit they will trace.",
+    "initialCaption": "Position and velocity of each body at the start",
+    "body": "Body",
+    "initialSource": "Initial conditions taken from the source<cite></cite>.",
+    "nudgeTitle": "What if you give it a nudge?",
+    "indexTitle": "Index of plates",
+    "previous": "Previous orbit",
+    "next": "Next orbit",
+    "loading": "Loading the orbit…"
+  },
+  "copyLink": {
+    "copy": "Copy the link",
+    "copied": "Link copied."
+  },
+  "player": {
+    "simulation": "Simulation of {name}: {summary}",
+    "plateCaption": "Three equal masses, calculated in your browser. The dashed line is the full orbit; the solid trail shows where each body has just been.",
+    "pause": "Pause",
+    "play": "Play",
+    "restart": "Back to start",
+    "trails": "Trails",
+    "timeLabel": "Time in the orbit",
+    "timeValue": "t = {time} of {period}",
+    "speedLegend": "Speed"
+  },
+  "energy": {
+    "chartLabel": "Kinetic and potential energy over one lap. They rise and fall in opposite directions, and their sum stays at {total}.",
+    "oneLap": "one lap →",
+    "kinetic": "Kinetic",
+    "potential": "Potential",
+    "total": "Total (dashed)",
+    "caption": "Energy changing hands, in step with the simulation. When two bodies draw close, potential energy plunges and kinetic energy surges by the same amount: they speed up. The two curves are calculated separately, kinetic from the velocities and potential from the distances, and their sum stays put: the largest deviation from the initial energy over the whole lap is {drift} in relative terms. <link>If potential energy feels distant, review it in chapter VI of Book I.</link>"
+  },
+  "divergence": {
+    "nudges": {
+      "billionth": "One billionth",
+      "millionth": "One millionth",
+      "thousandth": "One thousandth"
+    },
+    "intro": "We move body 1 by {size} of a unit and simulate the original orbit (filled bodies) and the nudged one (hollow) for {periods} laps.",
+    "nudgeLegend": "Size of the nudge",
+    "animation": "Animation of the original and the nudged orbit over {periods} laps. {summary}",
+    "pause": "Pause the comparison",
+    "play": "Play the comparison",
+    "restart": "Back to start",
+    "lap": "lap {lap} of {total}",
+    "chartLabel": "Separation between the original and the nudged orbit over {periods} laps, on a logarithmic scale. {summary}",
+    "laps": "laps",
+    "orbitSize": "size of the orbit",
+    "caption": "Separation between {name} and its nudged copy, in step with the animation. Each horizontal line is a hundred times the one below.",
+    "lost": "This orbit can’t take it: within {laps, plural, one {# lap} other {# laps}} the deviation is as large as the orbit itself, and the bodies go their own way.",
+    "held": "This orbit holds up: after {periods} laps, the deviation has only grown by a factor of {factor}.",
+    "calculating": "Calculating the nudged orbit…"
+  },
+  "twoBody": {
+    "title": "From two bodies to three",
+    "intro": "Two bodies are solved: they trace a perfect ellipse for ever. Here a pair of equal bodies circles one another, and a third body arrives. Choose its mass and watch {laps} laps of the pair: with no mass it is a bystander, and as it gains mass the pair stops following any formula.",
+    "massLabel": "Mass of the third body",
+    "massValue": "{mass} times each body of the pair",
+    "exact": {
+      "title": "Two bodies: an exact orbit",
+      "body": "The third body weighs nothing, so it doesn’t disturb the pair. Bodies 1 and 2 keep a constant separation and draw the same circle on every lap, just as Newton solved it."
+    },
+    "tangled": {
+      "title": "Three bodies: no formula",
+      "body": "The third body now pulls on the pair, and the pair pulls back. The separation between bodies 1 and 2 swings from {closest} to {farthest} instead of staying fixed, and no lap repeats the last one."
+    },
+    "canvasLabel": "Paths of the three bodies over several laps. Filled circles mark where they start and hollow ones where they end.",
+    "plate": "Plate II",
+    "caption": "Body 1 and body 2 (dark and red) circle each other; body 3 (blue) comes in from outside. The heavier it is, the less their paths look like a circle."
+  },
+  "predict": {
+    "label": "Prediction",
+    "heading": "Make your prediction",
+    "prompt": "If you nudge {name} by one millionth of a unit, what will have happened after 10 laps?",
+    "choices": {
+      "holds": "It will still look the same",
+      "lost": "The bodies will have taken another path"
+    },
+    "check": "Check",
+    "correct": "You got it.",
+    "incorrect": "Not quite.",
+    "explanation": {
+      "stable": "{name} is stable: a nudge of one millionth barely grows in 10 laps, so the bodies still follow the same path.",
+      "unstable": "{name} is unstable: the nudge grows lap after lap until the bodies take another path."
+    }
+  },
+  "conservedChart": {
+    "legend": "Quantity to follow",
+    "oneLap": "one lap",
+    "body": "body {number}",
+    "total": "total",
+    "chartLabel": "{quantity} of each body and of the whole system over one lap.",
+    "quantities": {
+      "momentum": {
+        "name": "Momentum",
+        "caption": "Momentum along x of each body, and of the whole system (dashed line). Each body speeds up and slows down, but the total stays flat: it changes by at most {drift}."
+      },
+      "angular": {
+        "name": "Angular momentum",
+        "caption": "Angular momentum of each body about the centre, and of the whole system (dashed line). They trade it with each other, yet the total changes by at most {drift}."
+      },
+      "centre": {
+        "name": "Centre of mass",
+        "caption": "Position along x of each body, and of their centre of mass (dashed line). The bodies roam, but the centre stays put: it moves at most {drift}."
+      }
+    }
+  },
+  "units": {
+    "time": "t.u.",
+    "energy": "e.u.",
+    "length": "l.u.",
+    "velocity": "v.u."
+  },
+  "concepts": {
+    "title": "Ideas to understand it",
+    "intro": "Four high-school physics ideas applied to this orbit. The figures come from the simulation itself and the table of initial conditions, so you can check them.",
+    "force": {
+      "title": "The forces add up",
+      "body": "Each side of the triangle measures {side} l.u., so each neighbour pulls on a body with a force 1/{side}² = {pair} (with G and the masses equal to 1). The two forces make 30° with the direction to the centre, and their resultant is 2 · {pair} · cos 30° = {pull}. A body moving on a circle of radius {radius} at speed {speed} needs exactly v²/R = {needed}. Newton’s law from book I is enough to hold the triangle together."
+    },
+    "rotation": {
+      "title": "A rigid rotation",
+      "body": "All three bodies turn together around the centre with the same angular velocity, ω = v/R = {omega} rad per t.u. A full turn takes 2π/ω = {period} t.u., exactly the period in the record. The total angular momentum, the sum of x·vy − y·vx over the three bodies, is {angular}: it is not zero because the whole system spins. In the other five orbits it is exactly 0."
+    },
+    "choreographyCircle": {
+      "title": "Three bodies, one path",
+      "body": "All three follow the same circle, and each passes through every point one third of a period, {delay} t.u., after another. An orbit like this is called a choreography. The figure-eight is another one in the gallery, but shaped like an eight."
+    },
+    "scale": {
+      "title": "If the triangle were twice as big",
+      "body": "Double every distance, keeping the masses: the period does not double, it is multiplied by 2 to the power 3/2, that is, by ≈ 2.83, going from {period} to {scaled} t.u. This is Kepler’s third law, T² proportional to R³<kepler></kepler>, which you met in <book>chapter V</book>: it holds for three bodies too. That is why what defines an orbit is its shape, not its size."
+    },
+    "choreographyEight": {
+      "title": "Three bodies, one path",
+      "body": "All three bodies follow exactly the same curve, and each passes through every point one third of a period, {delay} t.u., after another. An orbit like this is called a choreography<moore></moore>. Check it: pause the simulation, note where one body is and advance {delay} t.u.; another body will be right there."
+    },
+    "halfLap": {
+      "title": "Halfway round, in line again",
+      "body": "At t = {time} t.u., half the period, body 3 passes through the centre again and bodies 1 and 2 are lined up with it once more, one on each side and {outer} l.u. from the centre (at the start they were at 1). Move the time control to the middle of the lap and check it."
+    },
+    "start": {
+      "title": "Read it in the table",
+      "body": "Bodies 1 and 2 leave the x axis, on either side of the centre, with the same velocity ({sharedX}, {sharedY}); body 3 leaves the centre with the opposite and double velocity ({centreX}, {centreY}). This is the start of the Šuvakov and Dmitrašinović family<family></family>. Adding the three velocities gives ({momentumX}, {momentumY}): with equal masses the total linear momentum is 0 and the centre of mass stays still at the origin. And since everything starts on the x axis, the total angular momentum is {angular}: there is no net spin."
+    },
+    "bound": {
+      "title": "A bound orbit",
+      "body": "The total energy is {total} e.u.: {kinetic} of kinetic plus {potential} of potential at the start. With E < 0 the three bodies cannot drift apart for ever, like the Moon bound to the Earth; to free them you would have to add at least {needed} e.u. Ranked from most to least bound, it is number {rank} of the six. <energy>Review potential energy in chapter VI.</energy>"
+    },
+    "periodRatio": {
+      "title": "Period and shape",
+      "body": "Its period is {period} t.u. and the figure-eight’s is {reference}: {similar, select, yes {almost the same ({ratio} times), and yet the shapes differ; the period does not tell you what the orbit looks like.} other {{ratio} times longer.}} All of them start with bodies 1 and 2 at distance 2: what changes is the initial velocity and the path that results."
+    }
+  }
+}

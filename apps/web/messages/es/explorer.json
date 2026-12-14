@@ -1,0 +1,37 @@
+{
+  "title": "Busca tu propia órbita",
+  "intro": "Así se encontraron las órbitas nuevas de 2013<suvakov></suvakov>: los tres cuerpos empiezan en línea, los de los extremos con la misma velocidad y el del centro con el doble en sentido contrario. Solo quedan dos números por elegir, y una órbita es periódica cuando, tras un tiempo, el sistema vuelve exactamente a como empezó.",
+  "guide": "Elige un punto de partida, mueve las velocidades y mira cuánto falta para que la órbita se cierre. Si te cansas, «Afinar» prueba velocidades vecinas y se queda con la que mejor vuelve, el mismo método de búsqueda local con el que se han encontrado cientos de familias<liliao></liliao>.",
+  "startLegend": "Punto de partida",
+  "starts": {
+    "eight": "Cerca de la figura de ocho",
+    "butterfly": "Cerca de Butterfly I",
+    "moth": "Cerca de Moth I"
+  },
+  "horizontal": "Velocidad horizontal",
+  "vertical": "Velocidad vertical",
+  "refining": "Afinando…",
+  "refine": "Afinar automáticamente",
+  "reset": "Volver al punto de partida",
+  "calculating": "Calculando…",
+  "collision": {
+    "title": "Choque: dos cuerpos pasan casi por el mismo punto.",
+    "body": "Se acercan a {distance}, y a esa distancia la fuerza crece tan deprisa que el cálculo deja de ser fiable. Esta salida no cuenta: prueba otras velocidades."
+  },
+  "closest": "Lo más cerca que vuelve a su punto de partida es <value>{distance}</value>, en t = {time}.",
+  "verdict": {
+    "closes": "Se cierra: has encontrado una órbita periódica.",
+    "near": "Casi: vuelve cerca, pero no encaja. Ajusta un poco más.",
+    "far": "No vuelve: en {horizon} unidades de tiempo no repite su movimiento."
+  },
+  "resembles": "Se parece a <link>{name}</link>, una de las órbitas de la galería.",
+  "plate": "Lámina IV",
+  "canvasLabel": "Trayectorias de los tres cuerpos hasta su mejor regreso. Los círculos rellenos marcan dónde empiezan y los huecos, dónde acaban.",
+  "caption": "Cada cuerpo, desde su salida (círculo relleno) hasta el momento en que el sistema más se parece al del principio (círculo hueco). En una órbita periódica, los dos círculos coinciden.",
+  "map": {
+    "plate": "Lámina V",
+    "label": "Mapa de retorno sobre las velocidades de salida. Solo se puede pulsar, así que usa los dos deslizadores para elegir esas mismas velocidades con el teclado.",
+    "caption": "Mapa de retorno. Cada cuadro es una salida, con la velocidad horizontal a lo ancho y la vertical hacia arriba. Cuanto más oscuro, más cerca vuelve esa salida de su punto de partida en {horizon} unidades de tiempo; los cuadros rojizos acaban en choque. Los círculos rojos marcan las órbitas conocidas y la cruz, tu salida. Pulsa un cuadro para lanzarlo.",
+    "scanning": "Explorando salidas: fila {scanned} de {total}…"
+  }
+}

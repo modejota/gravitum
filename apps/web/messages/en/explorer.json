@@ -1,0 +1,37 @@
+{
+  "title": "Find your own orbit",
+  "intro": "This is how the new orbits of 2013 were found<suvakov></suvakov>: the three bodies start in a line, the outer two with the same velocity and the middle one with twice that velocity in the opposite direction. That leaves just two numbers to choose, and an orbit is periodic when, after some time, the system returns exactly to how it began.",
+  "guide": "Pick a starting point, move the velocities and watch how far the orbit is from closing. If you get tired, “Refine” tries neighbouring velocities and keeps the one that returns best, the same local search method that has turned up hundreds of families<liliao></liliao>.",
+  "startLegend": "Starting point",
+  "starts": {
+    "eight": "Near the figure-eight",
+    "butterfly": "Near Butterfly I",
+    "moth": "Near Moth I"
+  },
+  "horizontal": "Horizontal velocity",
+  "vertical": "Vertical velocity",
+  "refining": "Refining…",
+  "refine": "Refine automatically",
+  "reset": "Back to the starting point",
+  "calculating": "Calculating…",
+  "collision": {
+    "title": "Collision: two bodies pass almost through the same point.",
+    "body": "They come within {distance} of each other, and at that range the force grows so fast that the calculation stops being reliable. This launch doesn’t count: try other velocities."
+  },
+  "closest": "At its best, the system comes back to within <value>{distance}</value> of its starting point, at t = {time}.",
+  "verdict": {
+    "closes": "It closes: you’ve found a periodic orbit.",
+    "near": "Almost: it comes back close, but doesn’t quite fit. Fine-tune a little more.",
+    "far": "It doesn’t return: in {horizon} time units its motion never repeats."
+  },
+  "resembles": "It resembles <link>{name}</link>, one of the orbits in the gallery.",
+  "plate": "Plate IV",
+  "canvasLabel": "Paths of the three bodies up to their best return. Filled circles mark where they start and hollow ones where they end.",
+  "caption": "Each body, from its start (filled circle) to the moment the system looks most like it did at the beginning (hollow circle). In a periodic orbit, the two circles coincide.",
+  "map": {
+    "plate": "Plate V",
+    "label": "Return map over the launch velocities. It can only be clicked, so use the two sliders to choose the same velocities from the keyboard.",
+    "caption": "Return map. Each square is one launch, with the horizontal velocity across and the vertical one up. The darker it is, the closer that launch gets back to its start within {horizon} time units; reddish squares end in a collision. Red circles mark the known orbits and the cross marks your launch. Click a square to launch it.",
+    "scanning": "Scanning launches: row {scanned} of {total}…"
+  }
+}

@@ -4,20 +4,20 @@ import type { Orbit } from '@gravitum/physics/orbits'
 import { useEffect, useRef } from 'react'
 
 import type { OrbitClock } from '#/features/three-body/orbit-clock.ts'
-import { OrbitPainter, type Framing } from '#/features/three-body/orbit-painter.ts'
+import { OrbitPainter } from '#/features/three-body/orbit-painter.ts'
 
 const SECONDS_PER_LAP = 8
 
 type OrbitCanvasProps = {
   orbit: Orbit
+  positions: Float32Array
   clock: OrbitClock
-  framing: Framing
   playing: boolean
   speed: number
   trails: boolean
 }
 
-export function OrbitCanvas({ orbit, clock, framing, playing, speed, trails }: OrbitCanvasProps) {
+export function OrbitCanvas({ orbit, positions, clock, playing, speed, trails }: OrbitCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -25,7 +25,7 @@ export function OrbitCanvas({ orbit, clock, framing, playing, speed, trails }: O
 
     if (!canvas) return undefined
 
-    const painter = new OrbitPainter(canvas, orbit, framing)
+    const painter = new OrbitPainter(canvas, positions, orbit.period)
     let visible = true
     let dirty = true
     let paintedTime = Number.NaN
@@ -46,10 +46,10 @@ export function OrbitCanvas({ orbit, clock, framing, playing, speed, trails }: O
 
       previous = now
 
-      if (playing) clock.advance((elapsed * speed * orbit.period) / SECONDS_PER_LAP)
+      if (playing && visible) clock.advance((elapsed * speed * orbit.period) / SECONDS_PER_LAP)
 
-      if (visible && (playing || dirty || clock.time !== paintedTime)) {
-        painter.paint(clock.time, trails, playing ? now : 0)
+      if (visible && (dirty || clock.time !== paintedTime)) {
+        painter.paint(clock.time, trails)
         paintedTime = clock.time
         dirty = false
       }
@@ -66,7 +66,7 @@ export function OrbitCanvas({ orbit, clock, framing, playing, speed, trails }: O
       resizeObserver.disconnect()
       visibilityObserver.disconnect()
     }
-  }, [orbit, clock, framing, playing, speed, trails])
+  }, [orbit.period, positions, clock, playing, speed, trails])
 
   return <canvas ref={canvasRef} className="block size-full" />
 }

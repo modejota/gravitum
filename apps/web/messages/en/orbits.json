@@ -1,0 +1,77 @@
+{
+  "lagrange": {
+    "name": "Lagrange",
+    "summary": "The three bodies sit at the corners of an equilateral triangle that turns without changing shape.",
+    "story": "It is the oldest solution, and the only one found without a computer. At every moment, the pull of the other two on each body points to the centre of the triangle, so all three swing round as if tied to that point by identical strings.",
+    "foundBy": "Joseph-Louis Lagrange",
+    "watch": {
+      "first": "The triangle never deforms: it only turns, always equilateral.",
+      "second": "Each body traces a circle around the centre.",
+      "third": "In the energy chart, kinetic and potential energy stay put: nothing is exchanged."
+    }
+  },
+  "figure-eight": {
+    "name": "Figure-eight",
+    "summary": "The three bodies chase each other around a single figure eight, one third of a lap apart.",
+    "story": "Cristopher Moore found it by computer in 1993, and Alain Chenciner and Richard Montgomery proved in 2000 that it really exists, not just in a simulation. It is a choreography: all three follow exactly the same curve.",
+    "foundBy": "Cristopher Moore",
+    "watch": {
+      "first": "All three bodies follow the same curve, one third of a period apart.",
+      "second": "Again and again, one body passes right between the other two, all three in a line.",
+      "third": "It is stable: in the section below, a tiny nudge barely changes it."
+    }
+  },
+  "butterfly-i": {
+    "name": "Butterfly I",
+    "summary": "Two loops like wings: the middle body swings back and forth between the other two.",
+    "story": "It is one of the thirteen periodic orbits that Milovan Šuvakov and Veljko Dmitrašinović found in 2013 with a computer search. The bodies pass within a hundredth of a unit of each other, so the simulation has to advance in very fine steps.",
+    "foundBy": "Šuvakov and Dmitrašinović",
+    "watch": {
+      "first": "The middle body swings back and forth between the other two, drawing the wings.",
+      "second": "The closest encounters make the kinetic energy spike: look at the peaks in the chart.",
+      "third": "Below, you can check that it withstands a tiny nudge for ten laps. Ten laps don’t prove stability, which takes a linear analysis of the orbit, but they illustrate it."
+    }
+  },
+  "goggles": {
+    "name": "Goggles",
+    "summary": "Two lenses joined by a bridge, like a pair of swimming goggles.",
+    "story": "It starts more slowly than any of the other five. The bodies fall towards one another, cross, and slow to a stop right where they began, only to fall again.",
+    "foundBy": "Šuvakov and Dmitrašinović",
+    "watch": {
+      "first": "The bodies fall towards one another, cross and slow down, then fall again.",
+      "second": "In the energy chart, kinetic energy stays near zero for most of the lap and spikes at every close encounter.",
+      "third": "Compare its stability with the figure-eight’s in the section below."
+    }
+  },
+  "moth-i": {
+    "name": "Moth I",
+    "summary": "The tangled flight of a moth, with loops inside loops.",
+    "story": "Its period is more than double the figure-eight’s. In that time the bodies cross paths again and again before returning to where they started.",
+    "foundBy": "Šuvakov and Dmitrašinović",
+    "watch": {
+      "first": "The inner loops are close passes between two of the bodies.",
+      "second": "A full lap takes more than twice as long as the figure-eight’s.",
+      "third": "Notice how many times they swap the role of middle body."
+    }
+  },
+  "yin-yang-i": {
+    "name": "Yin-Yang I",
+    "summary": "Two halves wrapped around each other, like the yin and yang symbol.",
+    "story": "It is the longest of the six: it takes more than 17 time units to repeat, almost three times the figure-eight.",
+    "foundBy": "Šuvakov and Dmitrašinović",
+    "watch": {
+      "first": "The two halves of the shape wrap around each other.",
+      "second": "It is the longest orbit in the gallery: more than 17 time units per lap.",
+      "third": "The energy chart shows more than ten close encounters on every lap."
+    }
+  },
+  "discoveries": {
+    "lagrange": "Lagrange worked it out in 1772 with pen and paper, looking for motions in which the shape of the group never changes. It works for any masses, but with equal masses it is unstable. It only holds when one mass dominates the others, like the Sun and Jupiter with the Trojan asteroids, which share Jupiter’s orbit sixty degrees ahead of it and sixty behind.",
+    "figure-eight": "Moore didn’t search for starting conditions. He fixed the shape of the path, like a braid the three bodies weave through space and time, and let the computer relax that braid into the trajectory Newton’s laws demand. Chenciner and Montgomery later proved the orbit really exists, and that on every lap it passes through all the positions where one body sits exactly between the other two.",
+    "numericalSearch": "Šuvakov and Dmitrašinović always began the same way: the three bodies in a line, the middle one between the other two, and the whole system not rotating. They tried thousands of starting velocities on the computer, kept the ones that brought the system almost back to where it began, and refined them until the lap closed. Then they sorted the results by the shape of their paths. Li and Liao repeated the search with more digits of precision in 2017 and found hundreds more families."
+  },
+  "stability": {
+    "stable": "Stable",
+    "unstable": "Unstable"
+  }
+}

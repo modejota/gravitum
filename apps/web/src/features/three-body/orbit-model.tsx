@@ -3,10 +3,12 @@
 import { orbitBySlug, type OrbitSlug } from '@gravitum/physics/orbits'
 import { SAMPLES_PER_PERIOD, traceOrbit } from '@gravitum/physics/three-body'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { useTranslations } from 'next-intl'
+import { useMemo, useRef, useState } from 'react'
 import type { Group, Mesh } from 'three'
 
-import { ORBIT_INKS } from '#/features/three-body/orbit-names.ts'
+import { ORBIT_INKS } from '#/features/three-body/orbit-facts.ts'
+import { PauseIcon, PlayIcon } from '#/lib/player-icons.tsx'
 import { usePrefersReducedMotion } from '#/lib/use-prefers-reduced-motion.ts'
 
 type OrbitModelProps = { slug: OrbitSlug; label: string }
@@ -32,14 +34,25 @@ const CAMERA = { position: [0, -3.4, 2.3], fov: 32 } as const
 const TILT: [number, number, number] = [0.15, 0, 0]
 
 export function OrbitModel({ slug, label }: OrbitModelProps) {
-  const animated = !usePrefersReducedMotion()
+  const t = useTranslations('threeBody.player')
+  const reducedMotion = usePrefersReducedMotion()
+  const [choice, setChoice] = useState<'play' | 'pause' | null>(null)
+  const animated = choice === null ? !reducedMotion : choice === 'play'
 
   return (
-    <div className="size-full">
+    <div className="relative size-full">
       <span className="sr-only">{label}</span>
       <Canvas aria-hidden frameloop={animated ? 'always' : 'demand'} dpr={PIXEL_RATIO} camera={CAMERA}>
         <OrbitScene slug={slug} animated={animated} />
       </Canvas>
+      <button
+        type="button"
+        onClick={() => setChoice(animated ? 'pause' : 'play')}
+        className="absolute bottom-0 left-0 inline-flex min-h-10 items-center gap-2 border border-ink bg-plate px-3 text-base hover:bg-ink hover:text-paper"
+      >
+        {animated ? <PauseIcon /> : <PlayIcon />}
+        {animated ? t('pause') : t('play')}
+      </button>
     </div>
   )
 }

@@ -1,0 +1,275 @@
+{
+  "breadcrumb": {
+    "label": "Ruta",
+    "bookTwo": "Libro II",
+    "gallery": "Las seis órbitas",
+    "position": "{position} de {total}"
+  },
+  "plates": {
+    "one": "Lámina I",
+    "two": "Lámina II",
+    "three": "Lámina III",
+    "four": "Lámina IV"
+  },
+  "hero": {
+    "title": "Libro II. El problema de los tres cuerpos",
+    "lead": "Tres masas se atraen entre sí con la ley de Newton. Si sabes dónde están y cómo se mueven ahora, ¿puedes predecir su movimiento para siempre? Eso es el problema de los tres cuerpos.",
+    "cta": "Ir a las seis órbitas",
+    "plateCaption": "La figura de ocho, en perspectiva. Tres masas iguales recorren la misma curva, una tras otra, sin chocar nunca.",
+    "modelLabel": "Tres cuerpos de igual masa recorren una misma trayectoria en forma de ocho.",
+    "detail": "Con dos cuerpos hay una solución exacta: una elipse. Con tres no existe una fórmula general, y casi todos los comienzos acaban en caos, con un cuerpo despedido. Pero unos pocos, muy precisos, se repiten para siempre. Aquí tienes seis, calculados en tu navegador."
+  },
+  "problem": {
+    "title": "Por qué tres son demasiados",
+    "intro": "Cada cuerpo atrae a los otros dos con la misma ley del libro I<newton></newton>. El problema es que, al moverse, cambian las distancias, y con ellas las fuerzas, que a su vez cambian el movimiento. Con dos cuerpos ese bucle se puede deshacer a mano; con tres, no.<musielak></musielak>",
+    "steps": "Lo que sí se puede hacer es calcular a pasitos: dónde está cada cuerpo, qué fuerza siente, dónde estará un instante después. Así se dibujan las órbitas de esta galería, con decenas de miles de pasos por vuelta.",
+    "definitionTerm": "Órbita periódica:",
+    "definition": "movimiento que, tras un tiempo fijo llamado periodo, vuelve exactamente a la posición y la velocidad del principio, y por tanto se repite para siempre.",
+    "history": "Historia"
+  },
+  "milestones": {
+    "newton": "Newton resuelve dos cuerpos: los dos giran alrededor de su centro de masas común siguiendo cónicas, elipses si están ligados, para siempre. La Luna, atraída a la vez por la Tierra y el Sol, es según él lo único que le ha dado dolor de cabeza.",
+    "euler": "Euler encuentra las primeras soluciones exactas: tres cuerpos en línea recta que conservan sus proporciones mientras giran alrededor de su centro de masas.",
+    "lagrange": "Lagrange encuentra un caso exacto: tres cuerpos en los vértices de un triángulo equilátero que gira sin deformarse.",
+    "poincare": "Henri Poincaré gana el premio del rey Óscar II de Suecia y demuestra que el problema no es integrable: no hay cantidades conservadas suficientes para reducirlo a fórmulas. De paso descubre el caos: un cambio mínimo al empezar lo cambia todo al final.",
+    "sundman": "Karl Sundman escribe la solución general como una serie de potencias. Existe, pero converge tan despacio que no sirve para calcular nada.",
+    "moore": "Con ordenadores ya se pueden buscar órbitas a ciegas. Cristopher Moore encuentra la figura de ocho.",
+    "chenciner": "Chenciner y Montgomery demuestran que la figura de ocho de Moore existe de verdad y no es una casualidad numérica.",
+    "suvakov": "Šuvakov y Dmitrašinović publican trece órbitas periódicas, diez de ellas de clases desconocidas hasta entonces, como Butterfly, Goggles, Moth y Yin-Yang.",
+    "liliao": "Li y Liao, con un método numérico de altísima precisión, encuentran cientos de familias nuevas de órbitas periódicas."
+  },
+  "rules": {
+    "title": "Las reglas del juego",
+    "body": "Las seis órbitas usan tres masas iguales, en un plano, con la constante de gravitación igual a 1. Así los números son sencillos y lo que importa es la forma. A escala real, la misma coreografía valdría para tres estrellas iguales."
+  },
+  "gallery": {
+    "title": "Las seis órbitas",
+    "invitation": "¿Te atreves a encontrar una tú? Ajusta dos velocidades hasta que los tres cuerpos vuelvan a donde empezaron, como hicieron Šuvakov y Dmitrašinović en 2013.",
+    "invitationCta": "Busca tu propia órbita",
+    "filterLegend": "Mostrar",
+    "filter": {
+      "all": "Todas",
+      "stable": "Estables",
+      "unstable": "Inestables"
+    },
+    "orderLegend": "Ordenar por",
+    "order": {
+      "discovery": "Año de descubrimiento",
+      "period": "Periodo"
+    },
+    "count": "{count, plural, =6 {Las seis órbitas.} other {# de las seis órbitas.}}",
+    "listLabel": "Órbitas",
+    "meta": "{year} · {stability} · Periodo {period}",
+    "unitsNote": "u. t. es la unidad de tiempo del problema, con G = 1 y cada masa igual a 1.",
+    "open": "Ver la órbita"
+  },
+  "conserved": {
+    "title": "Lo que no cambia aunque todo se mueva",
+    "integrals": "Aunque no haya fórmula, hay cantidades que no cambian nunca mientras los cuerpos se mueven: la energía total (una), el momento lineal (tres, una por dirección del espacio), el momento angular, el giro del conjunto (otras tres), y el punto de partida del centro de masas, que avanza en línea recta a velocidad constante (tres más). Son diez en total; en el plano de esta galería se reducen a seis.",
+    "bruns": "Bruns demostró en 1887 que no hay más cantidades conservadas algebraicas, y Poincaré amplió el resultado a las analíticas. Con dos cuerpos bastan para despejar el movimiento entero; con tres se quedan cortas, y por eso no hay una fórmula cerrada. Solución general sí existe: Sundman la escribió en 1912 como una serie, pero converge tan despacio que no sirve para calcular nada.",
+    "integrator": "Las órbitas de esta galería se calculan con un integrador simpléctico de cuarto orden, un método que respeta la estructura de las leyes de Newton y no deja que la energía se desvíe con el paso de las vueltas. Por eso cada ficha muestra la energía total y cuánto falla la simulación al cerrar una vuelta: son la prueba de que el cálculo es de fiar."
+  },
+  "approaches": {
+    "title": "Seis maneras de atacar el problema",
+    "intro": "Sin una fórmula general, tres siglos de matemáticos y astrónomos han rodeado el problema por todos los flancos. Cada camino responde a una pregunta distinta.",
+    "exact": {
+      "title": "Buscar casos exactos",
+      "period": "1767–1772",
+      "text": "Euler encontró soluciones con los tres cuerpos siempre en línea, y Lagrange, con los tres en los vértices de un triángulo equilátero. Son los únicos movimientos en los que la forma del conjunto no cambia: solo gira y se estira. Valen para masas cualesquiera."
+    },
+    "restricted": {
+      "title": "Simplificar: el problema restringido",
+      "period": "Desde el siglo XVIII",
+      "text": "Si uno de los cuerpos es diminuto, como una nave o un asteroide, apenas tira de los otros dos. Visto desde un sistema que gira con los dos grandes, aparecen cinco puntos de equilibrio, los puntos de Lagrange. En L4 y L5 de Júpiter se acumulan los asteroides troyanos, y en L2 del Sol y la Tierra trabaja el telescopio espacial James Webb."
+    },
+    "perturbation": {
+      "title": "Aproximar: las perturbaciones",
+      "period": "Siglos XVIII y XIX",
+      "text": "Se resuelve el problema de dos cuerpos y se trata el tercero como una pequeña corrección. Así calcularon los astrónomos durante siglos el movimiento de la Luna y de los planetas, y así localizó Le Verrier a Neptuno a partir de los tirones que daba a Urano."
+    },
+    "series": {
+      "title": "Una serie que converge demasiado despacio",
+      "period": "1912",
+      "text": "Sundman encontró una serie infinita que describe el movimiento para todo tiempo, salvo en casos con choques triples. Es una solución general, pero converge tan despacio que no sirve para calcular nada en la práctica."
+    },
+    "stepwise": {
+      "title": "Calcular paso a paso",
+      "period": "Desde los años cincuenta",
+      "text": "Con ordenadores se integra el movimiento en pasos muy cortos. El caos pone el límite: cualquier error crece con el tiempo, así que hay que acortar el paso en los encuentros cercanos y, para seguir órbitas largas, usar más cifras de las habituales. Li y Liao calcularon con precisión extendida porque con la aritmética normal se perdían cerca del 40 % de las órbitas que buscaban."
+    },
+    "periodic": {
+      "title": "Buscar órbitas periódicas",
+      "period": "1993–hoy",
+      "text": "En lugar de seguir un comienzo cualquiera, se buscan los comienzos que se repiten. Moore fijó la forma del recorrido y dejó que el ordenador la relajara hasta cumplir las leyes de Newton; así apareció la figura de ocho, cuya existencia demostraron después Chenciner y Montgomery. Šuvakov y Dmitrašinović exploraron miles de velocidades iniciales y hallaron trece órbitas, diez de ellas de clases nuevas, y Li y Liao llevaron el catálogo a 695 familias."
+    }
+  },
+  "detail": {
+    "discoveryTitle": "Cómo se encontró",
+    "watchTitle": "Qué observar",
+    "recordTitle": "Ficha",
+    "conservedTitle": "Lo que no cambia",
+    "discovered": "Descubierta",
+    "discoveredBy": "{year}, por {foundBy}",
+    "stability": "Estabilidad",
+    "period": "Periodo",
+    "energy": "Energía total",
+    "closestApproach": "Paso más cercano",
+    "closureError": "Error al cerrar una vuelta",
+    "units": "Unidades del problema: u. l. de longitud, u. t. de tiempo, u. v. de velocidad y u. e. de energía. Las masas valen 1 y G = 1, así que no son metros ni segundos. El error al cerrar compara dónde acaba la simulación tras un periodo con dónde empezó.",
+    "initialTitle": "Condiciones iniciales",
+    "initialIntro": "Toda la órbita cabe en esta tabla: dónde está cada cuerpo y con qué velocidad sale. La simulación parte de estos doce números y solo aplica la ley de Newton. Si son exactos, los cuerpos vuelven aquí al final de cada periodo; si cambias la sexta cifra decimal, las órbitas inestables se deshacen, como verás más abajo.",
+    "startingCaption": "El punto de partida. Cada flecha es la velocidad inicial de su cuerpo: lo que recorrería en una unidad de tiempo si siguiera en línea recta. Al fondo, la órbita que acabará dibujando.",
+    "initialCaption": "Posición y velocidad de cada cuerpo al empezar",
+    "body": "Cuerpo",
+    "initialSource": "Condiciones iniciales tomadas de la fuente<cite></cite>.",
+    "nudgeTitle": "¿Y si la empujas un poco?",
+    "indexTitle": "Índice de láminas",
+    "previous": "Órbita anterior",
+    "next": "Órbita siguiente",
+    "loading": "Cargando la órbita…"
+  },
+  "copyLink": {
+    "copy": "Copiar el enlace",
+    "copied": "Enlace copiado."
+  },
+  "player": {
+    "simulation": "Simulación de {name}: {summary}",
+    "plateCaption": "Tres masas iguales, calculadas en tu navegador. La línea discontinua es la órbita completa; el trazo, por dónde acaba de pasar cada cuerpo.",
+    "pause": "Pausar",
+    "play": "Reproducir",
+    "restart": "Volver al inicio",
+    "trails": "Estelas",
+    "timeLabel": "Momento de la órbita",
+    "timeValue": "t = {time} de {period}",
+    "speedLegend": "Velocidad"
+  },
+  "energy": {
+    "chartLabel": "Energía cinética y potencial a lo largo de una vuelta. Suben y bajan en sentidos opuestos, y su suma se mantiene en {total}.",
+    "oneLap": "una vuelta →",
+    "kinetic": "Cinética",
+    "potential": "Potencial",
+    "total": "Total (discontinua)",
+    "caption": "El intercambio de energía, sincronizado con la simulación. Cuando dos cuerpos se acercan, la energía potencial se hunde y la cinética se dispara en la misma medida: se aceleran. Las dos curvas se calculan por separado, la cinética con las velocidades y la potencial con las distancias, y su suma no se mueve: la mayor desviación respecto a la energía inicial en toda la vuelta es de {drift} en términos relativos. <link>Si la energía potencial te suena lejana, repásala en el capítulo VI del libro I.</link>"
+  },
+  "divergence": {
+    "nudges": {
+      "billionth": "Una milmillonésima",
+      "millionth": "Una millonésima",
+      "thousandth": "Una milésima"
+    },
+    "intro": "Movemos el cuerpo 1 {size} de unidad y simulamos la órbita original (cuerpos rellenos) y la desviada (huecos) durante {periods} vueltas.",
+    "nudgeLegend": "Tamaño del empujón",
+    "animation": "Animación de la órbita original y la desviada durante {periods} vueltas. {summary}",
+    "pause": "Pausar la comparación",
+    "play": "Reproducir la comparación",
+    "restart": "Volver al inicio",
+    "lap": "vuelta {lap} de {total}",
+    "chartLabel": "Separación entre la órbita original y la desviada durante {periods} vueltas, en escala logarítmica. {summary}",
+    "laps": "vueltas",
+    "orbitSize": "tamaño de la órbita",
+    "caption": "Separación entre {name} y su copia desviada, sincronizada con la animación. Cada raya horizontal es cien veces la anterior.",
+    "lost": "Esta órbita no lo aguanta: en {laps, plural, one {# vuelta} other {# vueltas}} el desvío ya es como la propia órbita, y los cuerpos siguen otro camino.",
+    "held": "Esta órbita lo aguanta: tras {periods} vueltas, el desvío solo se ha multiplicado por {factor}.",
+    "calculating": "Calculando la órbita desviada…"
+  },
+  "twoBody": {
+    "title": "De dos cuerpos a tres",
+    "intro": "Dos cuerpos están resueltos: trazan una elipse perfecta para siempre. Aquí una pareja de cuerpos iguales gira uno alrededor del otro y llega un tercero. Elige su masa y mira {laps} vueltas de la pareja: sin masa es un mero espectador, y a medida que la gana la pareja deja de seguir ninguna fórmula.",
+    "massLabel": "Masa del tercer cuerpo",
+    "massValue": "{mass} veces cada cuerpo de la pareja",
+    "exact": {
+      "title": "Dos cuerpos: una órbita exacta",
+      "body": "El tercer cuerpo no pesa nada, así que no molesta a la pareja. Los cuerpos 1 y 2 mantienen la separación constante y dibujan el mismo círculo en cada vuelta, tal como lo resolvió Newton."
+    },
+    "tangled": {
+      "title": "Tres cuerpos: sin fórmula",
+      "body": "El tercer cuerpo ya tira de la pareja, y la pareja tira de él. La separación entre los cuerpos 1 y 2 oscila entre {closest} y {farthest} en vez de quedarse fija, y ninguna vuelta repite a la anterior."
+    },
+    "canvasLabel": "Trayectorias de los tres cuerpos durante varias vueltas. Los círculos rellenos marcan dónde empiezan y los huecos, dónde acaban.",
+    "plate": "Lámina II",
+    "caption": "El cuerpo 1 y el cuerpo 2 (oscuro y rojo) giran uno alrededor del otro; el cuerpo 3 (azul) llega desde fuera. Cuanto más pesa, menos se parecen sus trayectorias a un círculo."
+  },
+  "predict": {
+    "label": "Predicción",
+    "heading": "Haz tu predicción",
+    "prompt": "Si desvías {name} una millonésima de unidad, ¿qué habrá pasado tras 10 vueltas?",
+    "choices": {
+      "holds": "Seguirá viéndose igual",
+      "lost": "Los cuerpos habrán tomado otro camino"
+    },
+    "check": "Comprobar",
+    "correct": "Acertaste.",
+    "incorrect": "No exactamente.",
+    "explanation": {
+      "stable": "{name} es estable: un desvío de una millonésima apenas crece en 10 vueltas, así que los cuerpos siguen el mismo camino.",
+      "unstable": "{name} es inestable: el desvío crece vuelta tras vuelta hasta que los cuerpos toman otro camino."
+    }
+  },
+  "conservedChart": {
+    "legend": "Magnitud a seguir",
+    "oneLap": "una vuelta",
+    "body": "cuerpo {number}",
+    "total": "total",
+    "chartLabel": "{quantity} de cada cuerpo y del sistema entero durante una vuelta.",
+    "quantities": {
+      "momentum": {
+        "name": "Momento lineal",
+        "caption": "Momento lineal en x de cada cuerpo y del sistema entero (línea discontinua). Cada cuerpo acelera y frena, pero el total se queda plano: cambia como mucho {drift}."
+      },
+      "angular": {
+        "name": "Momento angular",
+        "caption": "Momento angular de cada cuerpo respecto al centro y del sistema entero (línea discontinua). Se lo intercambian entre ellos, y aun así el total cambia como mucho {drift}."
+      },
+      "centre": {
+        "name": "Centro de masas",
+        "caption": "Posición en x de cada cuerpo y de su centro de masas (línea discontinua). Los cuerpos se pasean, pero el centro se queda quieto: se mueve como mucho {drift}."
+      }
+    }
+  },
+  "units": {
+    "time": "u. t.",
+    "energy": "u. e.",
+    "length": "u. l.",
+    "velocity": "u. v."
+  },
+  "concepts": {
+    "title": "Ideas para entenderla",
+    "intro": "Cuatro ideas de física de bachillerato aplicadas a esta órbita. Las cifras salen de la propia simulación y de la tabla de condiciones iniciales, para que puedas comprobarlas.",
+    "force": {
+      "title": "Las fuerzas cierran la cuenta",
+      "body": "Cada lado del triángulo mide {side} u. l., así que cada vecino atrae a un cuerpo con una fuerza 1/{side}² = {pair} (con G y las masas iguales a 1). Las dos fuerzas forman 30° con la dirección al centro y su resultante vale 2 · {pair} · cos 30° = {pull}. Un cuerpo que describe una circunferencia de radio {radius} a velocidad {speed} necesita justo v²/R = {needed}. La ley de Newton del libro I basta para sostener el triángulo."
+    },
+    "rotation": {
+      "title": "Un giro rígido",
+      "body": "Los tres cuerpos giran a la vez alrededor del centro con la misma velocidad angular, ω = v/R = {omega} rad por u. t. Una vuelta completa dura 2π/ω = {period} u. t., justo el periodo de la ficha. El momento angular total, la suma de x·vy − y·vx de los tres, vale {angular}: no es cero porque el conjunto entero gira. En las otras cinco órbitas vale exactamente 0."
+    },
+    "choreographyCircle": {
+      "title": "Tres cuerpos, un solo camino",
+      "body": "Los tres recorren la misma circunferencia, y cada uno pasa por cada punto un tercio de periodo, {delay} u. t., después que otro. Una órbita así se llama coreografía. La figura de ocho es otra de la galería, pero con forma de ocho."
+    },
+    "scale": {
+      "title": "Si el triángulo fuera el doble de grande",
+      "body": "Duplica todas las distancias, con las mismas masas: el periodo no se duplica, se multiplica por 2 elevado a 3/2, es decir, por ≈ 2,83, y pasa de {period} a {scaled} u. t. Es la tercera ley de Kepler, T² proporcional a R³<kepler></kepler>, que viste en el <book>capítulo V</book>: también vale para tres cuerpos. Por eso lo que caracteriza a una órbita es su forma, no su tamaño."
+    },
+    "choreographyEight": {
+      "title": "Tres cuerpos, un solo camino",
+      "body": "Los tres cuerpos recorren exactamente la misma curva, y cada uno pasa por cada punto un tercio de periodo, {delay} u. t., después que otro. Una órbita así se llama coreografía<moore></moore>. Compruébalo: pausa la simulación, mira dónde está un cuerpo y avanza {delay} u. t.; otro cuerpo estará justo ahí."
+    },
+    "halfLap": {
+      "title": "A mitad de vuelta, otra vez en línea",
+      "body": "En t = {time} u. t., la mitad del periodo, el cuerpo 3 vuelve a pasar por el centro y los cuerpos 1 y 2 quedan otra vez alineados con él, cada uno a un lado y a {outer} u. l. del centro (al empezar estaban a 1). Mueve el control de tiempo hasta la mitad de la vuelta y compruébalo."
+    },
+    "start": {
+      "title": "Léelo en la tabla",
+      "body": "Los cuerpos 1 y 2 salen del eje x, a un lado y otro del centro, con la misma velocidad ({sharedX}, {sharedY}); el 3 sale del centro con la velocidad contraria y doble ({centreX}, {centreY}). Es el arranque de la familia de Šuvakov y Dmitrašinović<family></family>. Si sumas las tres velocidades obtienes ({momentumX}, {momentumY}): con masas iguales, el momento lineal total es 0 y el centro de masas se queda quieto en el origen. Y como todo parte del eje x, el momento angular total vale {angular}: no hay giro neto."
+    },
+    "bound": {
+      "title": "Una órbita ligada",
+      "body": "La energía total es {total} u. e.: {kinetic} de cinética más {potential} de potencial al empezar. Con E < 0 los tres cuerpos no pueden alejarse para siempre unos de otros, como la Luna ligada a la Tierra; para liberarlos habría que aportar al menos {needed} u. e. Ordenadas de más a menos ligada, es la número {rank} de las seis. <energy>Repasa la energía potencial en el capítulo VI.</energy>"
+    },
+    "periodRatio": {
+      "title": "Periodo y forma",
+      "body": "Su periodo es {period} u. t. y el de la figura de ocho, {reference}: {similar, select, yes {casi iguales ({ratio} veces), y sin embargo las formas son distintas; el periodo no dice cómo es la órbita.} other {{ratio} veces más largo.}} Todas arrancan con los cuerpos 1 y 2 a distancia 2: lo que cambia es la velocidad inicial y el camino que resulta."
+    }
+  }
+}
