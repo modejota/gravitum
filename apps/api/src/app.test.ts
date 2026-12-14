@@ -42,6 +42,8 @@ describe('app', () => {
   })
 })
 
+const PRODUCTION_SECRET = 'a-production-secret-that-is-long-enough'
+
 const BROWSER = { remote: '127.0.0.1', forwardedFor: '1.1.1.1' }
 
 const StatusSchema = z.object({ ai: z.enum(['live', 'off']), quota: z.unknown() })
@@ -115,9 +117,30 @@ describe('app configuration', () => {
     const developmentLines = log.mock.calls.length
 
     log.mockClear()
-    await (await appWith({ NODE_ENV: 'production' })).request('/api/health')
+    await (await appWith({ NODE_ENV: 'production', TUTOR_SEAL_SECRET: PRODUCTION_SECRET })).request('/api/health')
 
     expect(developmentLines).toBeGreaterThan(0)
     expect(log).not.toHaveBeenCalled()
+  })
+
+  it('GIVEN production without a seal secret, WHEN the app starts, THEN it refuses to start', async () => {
+    await expect(appWith({ NODE_ENV: 'production' })).rejects.toThrow(/TUTOR_SEAL_SECRET/)
+  })
+
+  it('GIVEN development without a seal secret, WHEN the app starts, THEN it warns that conversations end on restart', async () => {
+    const write = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
+
+    await appWith({ NODE_ENV: 'development' })
+
+    expect(write.mock.calls.some(([line]) => String(line).includes('seal_secret_ephemeral'))).toBe(true)
+  })
+
+  it('GIVEN retired keys in the environment, WHEN the app starts, THEN it reads them as rotation keys', async () => {
+    const retired = 'k0:' + 'r'.repeat(32)
+
+    await expect(
+      appWith({ TUTOR_SEAL_SECRET: PRODUCTION_SECRET, TUTOR_SEAL_KEY_ID: 'k1', TUTOR_SEAL_PREVIOUS_KEYS: retired }),
+    ).resolves.toBeDefined()
+    await expect(appWith({ TUTOR_SEAL_PREVIOUS_KEYS: 'no-secret' })).rejects.toThrow('Invalid environment variables')
   })
 })

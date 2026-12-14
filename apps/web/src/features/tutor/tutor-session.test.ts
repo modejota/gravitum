@@ -78,14 +78,53 @@ describe('TutorSession', () => {
     expect(quota).toEqual({ limit: 1000, used: 10, renewsAt: undefined })
   })
 
-  it('GIVEN the server says the history was tampered with, WHEN the student asks, THEN the conversation restarts with the reason', async () => {
+  it('GIVEN the server says the history was tampered with, WHEN the student asks, THEN the transcript stays, the seal goes and the saved record is kept', async () => {
+    const stored = new Map<string, ConversationRecord>()
+
+    const history: ConversationHistory = {
+      list: () => Promise.resolve([...stored.values()]),
+      save: record => Promise.resolve(void stored.set(record.id, record)),
+      remove: id => Promise.resolve(void stored.delete(id)),
+    }
+
     const tampered = new TutorRequestError({ error: 'tampered' })
-    const { session } = sessionWith([tampered])
 
-    await session.ask('Hola')
+    const { session, requests } = sessionWith(
+      [
+        [
+          { type: 'text-delta', text: 'Una.' },
+          { type: 'seal', seal: SEAL_A },
+          { type: 'done', reason: 'end_turn' },
+        ],
+        tampered,
+        [{ type: 'done', reason: 'end_turn' }],
+      ],
+      undefined,
+      history,
+    )
 
-    expect(session.snapshot().messages).toEqual([])
+    session.restore()
+    await session.ask('Primera')
+    await session.ask('Segunda')
+
+    expect(session.snapshot().messages.map(message => message.role)).toEqual(['user', 'assistant', 'user'])
+    expect(session.snapshot().seal).toBeUndefined()
     expect(session.snapshot().status).toEqual({ kind: 'failed', error: tampered.failure })
+    expect([...stored.values()].map(record => record.title).toSorted()).toEqual(['Primera', 'Segunda'])
+
+    await session.ask('¿Sigues?')
+
+    expect(requests[2]?.seal).toBeUndefined()
+    expect(requests[2]?.messages).toEqual([
+      {
+        role: 'user',
+        content: [
+          { type: 'text', text: 'Segunda' },
+          { type: 'text', text: '¿Sigues?' },
+        ],
+      },
+    ])
+    expect(session.snapshot().messages).toHaveLength(3)
   })
 
   it('GIVEN a failed turn, WHEN the student asks again, THEN the new text joins the unanswered message', async () => {

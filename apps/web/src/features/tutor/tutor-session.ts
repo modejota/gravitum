@@ -73,6 +73,7 @@ const SavedSessionSchema = z.object({
   messages: z.array(TutorMessageSchema),
   seal: SealSchema.optional(),
   origin: ConversationRecordSchema.pick({ id: true, startedOn: true, locale: true, createdAt: true }).optional(),
+  detached: z.number().int().nonnegative().default(0),
   mastery: LearnerProfileSchema.shape.mastery,
   misconceptions: LearnerProfileSchema.shape.misconceptions,
 })
@@ -108,6 +109,7 @@ export class TutorSession {
   #restored = false
   #origin: ConversationOrigin | undefined
   #savedMessages: readonly TutorMessage[] = []
+  #detached = 0
 
   constructor(ports: TutorPorts) {
     this.#ports = ports
@@ -137,9 +139,10 @@ export class TutorSession {
     const saved = SavedSessionSchema.safeParse(JSON.parse(this.#ports.storage?.getItem(STORAGE_KEY) ?? 'null'))
 
     if (saved.success) {
-      const { origin, ...snapshot } = saved.data
+      const { origin, detached, ...snapshot } = saved.data
 
       this.#origin = origin
+      this.#detached = detached
       this.#savedMessages = snapshot.messages
       this.#update(snapshot)
     }
@@ -173,6 +176,7 @@ export class TutorSession {
   reset() {
     this.stop()
     this.#origin = undefined
+    this.#detached = 0
     this.#update({ messages: [], seal: undefined, draft: '', status: { kind: 'idle' } })
   }
 
@@ -185,6 +189,7 @@ export class TutorSession {
   reopen(record: ConversationRecord) {
     this.stop()
     this.#origin = record
+    this.#detached = 0
     this.#savedMessages = record.messages
     this.#update({ messages: record.messages, seal: record.seal, draft: '', status: { kind: 'idle' } })
   }
@@ -239,7 +244,7 @@ export class TutorSession {
     const { messages, seal, mastery, misconceptions } = this.#snapshot
 
     const request: TurnRequest = {
-      messages: [...messages],
+      messages: messages.slice(this.#detached),
       seal,
       context: this.#ports.pageContext(),
       profile: { mastery, misconceptions },
@@ -279,14 +284,24 @@ export class TutorSession {
 
     const failure = error instanceof TutorRequestError ? error.failure : FAILED
 
-    if (failure.error === 'tampered') {
-      if (this.#origin) void this.#discard(this.#origin.id)
-
-      this.#origin = undefined
-      this.#update({ messages: [], seal: undefined })
-    }
+    if (failure.error === 'tampered') this.#detachFromSealedHistory()
 
     this.#update({ status: { kind: 'failed', error: failure } })
+  }
+
+  #detachFromSealedHistory() {
+    const { messages } = this.#snapshot
+    const sealedEnd = messages.findLastIndex(message => message.role === 'assistant') + 1
+
+    const unanswered = messages
+      .slice(sealedEnd)
+      .filter(message => message.role === 'user')
+      .map((message): TutorMessage => ({ role: 'user', content: message.content.filter(part => part.type === 'text') }))
+      .filter(message => message.content.length > 0)
+
+    this.#origin = undefined
+    this.#detached = sealedEnd
+    this.#update({ messages: [...messages.slice(0, sealedEnd), ...unanswered], seal: undefined })
   }
 
   #update(change: Partial<TutorSnapshot>) {
@@ -301,7 +316,7 @@ export class TutorSession {
       this.#saveConversation()
       this.#ports.storage?.setItem(
         STORAGE_KEY,
-        JSON.stringify({ messages, seal, origin: this.#origin, mastery, misconceptions }),
+        JSON.stringify({ messages, seal, origin: this.#origin, detached: this.#detached, mastery, misconceptions }),
       )
     }
 
@@ -317,11 +332,12 @@ export class TutorSession {
   }
 
   #saveConversation() {
-    const { messages, seal } = this.#snapshot
+    const { messages: shown, seal } = this.#snapshot
+    const messages = shown.slice(this.#detached)
 
-    if (messages.length === 0 || messages === this.#savedMessages) return
+    if (messages.length === 0 || shown === this.#savedMessages) return
 
-    this.#savedMessages = messages
+    this.#savedMessages = shown
     this.#origin ??= {
       id: crypto.randomUUID(),
       startedOn: this.#ports.pageContext(),

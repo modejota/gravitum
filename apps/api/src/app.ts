@@ -10,12 +10,27 @@ import { requestId } from 'hono/request-id'
 import { secureHeaders } from 'hono/secure-headers'
 import { Redis } from 'ioredis'
 
-import { createConversationSeal } from '#/tutor/conversation-seal.ts'
+import { createConversationSeal, type SealKeys } from '#/tutor/conversation-seal.ts'
 import { createLogger } from '#/tutor/logging.ts'
 import { createTutorRoutes } from '#/tutor/routes.ts'
 import { createUsageLimits, UNLIMITED_USAGE } from '#/tutor/usage-limits.ts'
 
 const API_VERSION = '0.0.0'
+
+const apiLogger = createLogger()
+
+function sealKeys(): SealKeys {
+  if (env.TUTOR_SEAL_SECRET === undefined) {
+    apiLogger.warn({ event: 'seal_secret_ephemeral' })
+
+    return { current: { id: env.TUTOR_SEAL_KEY_ID, secret: randomBytes(32).toString('base64url') }, previous: [] }
+  }
+
+  return {
+    current: { id: env.TUTOR_SEAL_KEY_ID, secret: env.TUTOR_SEAL_SECRET },
+    previous: env.TUTOR_SEAL_PREVIOUS_KEYS,
+  }
+}
 
 const model = isModelConfigured(env) ? createModelPort(createModelClient(env), env) : undefined
 
@@ -25,10 +40,10 @@ const redis = env.REDIS_URL
 
 const tutor = createTutorRoutes({
   model,
-  logger: createLogger(),
+  logger: apiLogger,
   models: env,
   usage: env.TUTOR_UNLIMITED ? UNLIMITED_USAGE : createUsageLimits(redis),
-  seal: createConversationSeal(env.TUTOR_SEAL_SECRET ?? randomBytes(32).toString('base64url')),
+  seal: createConversationSeal(sealKeys()),
   trustProxy: env.TRUST_PROXY,
 })
 

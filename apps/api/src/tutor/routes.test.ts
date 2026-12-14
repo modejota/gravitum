@@ -67,7 +67,10 @@ function routesWith(script: readonly FakeStep[] | undefined, policy: UsagePolicy
   return createTutorRoutes({
     model: script ? fakeModel(script).port : undefined,
     usage: createUsageLimits(undefined, policy),
-    seal: createConversationSeal('a-test-secret-that-is-long-enough-for-hmac'),
+    seal: createConversationSeal({
+      current: { id: 'k1', secret: 'a-test-secret-that-is-long-enough-for-hmac' },
+      previous: [],
+    }),
     trustProxy: 'loopback, uniquelocal',
     logger: createLogger(logs.destination),
     models: MODELS,
@@ -215,7 +218,10 @@ describe('POST /tutor/turn', () => {
     const routes = createTutorRoutes({
       model: port,
       usage: createUsageLimits(undefined, TUTOR_USAGE_POLICY),
-      seal: createConversationSeal('a-test-secret-that-is-long-enough-for-hmac'),
+      seal: createConversationSeal({
+        current: { id: 'k1', secret: 'a-test-secret-that-is-long-enough-for-hmac' },
+        previous: [],
+      }),
       trustProxy: 'loopback, uniquelocal',
       logger: createLogger(logs.destination),
       models: MODELS,
@@ -330,7 +336,10 @@ function routesFailingWith(model: ModelPort) {
   return createTutorRoutes({
     model,
     usage: createUsageLimits(undefined, TUTOR_USAGE_POLICY),
-    seal: createConversationSeal('a-test-secret-that-is-long-enough-for-hmac'),
+    seal: createConversationSeal({
+      current: { id: 'k1', secret: 'a-test-secret-that-is-long-enough-for-hmac' },
+      previous: [],
+    }),
     trustProxy: 'loopback, uniquelocal',
     logger: createLogger(logs.destination),
     models: MODELS,
@@ -622,7 +631,10 @@ describe('POST /tutor/classify requests', () => {
     const routes = createTutorRoutes({
       model: port,
       usage: createUsageLimits(undefined, tinyBudget),
-      seal: createConversationSeal('a-test-secret-that-is-long-enough-for-hmac'),
+      seal: createConversationSeal({
+        current: { id: 'k1', secret: 'a-test-secret-that-is-long-enough-for-hmac' },
+        previous: [],
+      }),
       trustProxy: 'loopback, uniquelocal',
       logger: createLogger(logs.destination),
       models: MODELS,
@@ -656,7 +668,10 @@ describe('limits on the turn route', () => {
     const routes = createTutorRoutes({
       model: port,
       usage: createUsageLimits(undefined, { ...TUTOR_USAGE_POLICY, requests: { points: 1, duration: 60 } }),
-      seal: createConversationSeal('a-test-secret-that-is-long-enough-for-hmac'),
+      seal: createConversationSeal({
+        current: { id: 'k1', secret: 'a-test-secret-that-is-long-enough-for-hmac' },
+        previous: [],
+      }),
       trustProxy: 'loopback, uniquelocal',
       logger: createLogger(logs.destination),
       models: MODELS,

@@ -2,18 +2,25 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 
 import type { TutorMessage } from '@gravitum/contracts/tutor'
 
+export type SealKey = { readonly id: string; readonly secret: string }
+
+export type SealKeys = { readonly current: SealKey; readonly previous: readonly SealKey[] }
+
 export type ConversationSeal = {
   sign(messages: readonly TutorMessage[]): string
   covers(messages: readonly TutorMessage[], seal: string | undefined): boolean
 }
 
-export function createConversationSeal(secret: string): ConversationSeal {
-  function sign(messages: readonly TutorMessage[]) {
-    return createHmac('sha256', secret).update(JSON.stringify(messages)).digest('base64url')
-  }
+function mac(key: SealKey, messages: readonly TutorMessage[]) {
+  return createHmac('sha256', key.secret).update(JSON.stringify(messages)).digest('base64url')
+}
+
+export function createConversationSeal({ current, previous }: SealKeys): ConversationSeal {
+  const accepted = new Map([current, ...previous].map(key => [key.id, key]))
 
   return {
-    sign,
+    sign: messages => `${current.id}.${mac(current, messages)}`,
+
     covers(messages, seal) {
       const sealed = messages.slice(0, messages.findLastIndex(message => message.role === 'assistant') + 1)
 
@@ -21,10 +28,15 @@ export function createConversationSeal(secret: string): ConversationSeal {
 
       if (seal === undefined) return false
 
-      const expected = Buffer.from(sign(sealed))
-      const received = Buffer.from(seal)
+      const [keyId, received] = seal.split('.')
+      const key = keyId === undefined ? undefined : accepted.get(keyId)
 
-      return expected.length === received.length && timingSafeEqual(expected, received)
+      if (!key || received === undefined) return false
+
+      const expected = Buffer.from(mac(key, sealed))
+      const actual = Buffer.from(received)
+
+      return expected.length === actual.length && timingSafeEqual(expected, actual)
     },
   }
 }

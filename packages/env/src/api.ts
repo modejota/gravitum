@@ -7,6 +7,23 @@ loadRootEnv()
 
 const ANTHROPIC_SCOPE_MODEL = 'claude-haiku-5-5'
 
+const SEAL_KEY_ID = z.string().regex(/^[\w-]{1,16}$/)
+
+const SEAL_SECRET = z.string().min(32)
+
+const PreviousSealKeys = z
+  .string()
+  .transform(list => list.split(',').map(entry => entry.trim()))
+  .pipe(
+    z.array(
+      z
+        .string()
+        .transform(entry => entry.split(':'))
+        .pipe(z.tuple([SEAL_KEY_ID, SEAL_SECRET]))
+        .transform(([id, secret]) => ({ id, secret })),
+    ),
+  )
+
 export const env = createEnv({
   server: {
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -17,7 +34,9 @@ export const env = createEnv({
     AI_SCOPE_MODEL: z.string().min(1).optional(),
     REDIS_URL: z.url().optional(),
     TRUST_PROXY: z.string().min(1).default('loopback, uniquelocal'),
-    TUTOR_SEAL_SECRET: z.string().min(32).optional(),
+    TUTOR_SEAL_SECRET: SEAL_SECRET.optional(),
+    TUTOR_SEAL_KEY_ID: SEAL_KEY_ID.default('k1'),
+    TUTOR_SEAL_PREVIOUS_KEYS: PreviousSealKeys.default([]),
     TUTOR_UNLIMITED: z.stringbool().default(false),
   },
   createFinalSchema: shape =>
@@ -32,4 +51,8 @@ export const env = createEnv({
 
 if (env.TUTOR_UNLIMITED && env.NODE_ENV === 'production') {
   throw new Error('TUTOR_UNLIMITED only exists for development; remove it from the production environment.')
+}
+
+if (env.NODE_ENV === 'production' && env.TUTOR_SEAL_SECRET === undefined) {
+  throw new Error('TUTOR_SEAL_SECRET is required in production so open conversations survive restarts and replicas.')
 }
