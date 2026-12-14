@@ -1,13 +1,20 @@
 import { env } from '@gravitum/env/e2e'
 import { defineConfig, devices } from '@playwright/test'
+import { defineBddConfig } from 'playwright-bdd'
+
+const testDir = defineBddConfig({
+  features: 'e2e/features/**/*.feature',
+  steps: 'e2e/steps/**/*.ts',
+})
 
 export default defineConfig({
-  testDir: './e2e',
+  testDir,
   fullyParallel: true,
+  expect: { timeout: 15_000 },
   forbidOnly: env.CI,
   retries: env.CI ? 2 : 0,
   reporter: env.CI ? 'github' : 'list',
-  use: { baseURL: 'http://localhost:3000', trace: 'on-first-retry' },
+  use: { baseURL: 'http://localhost:3000', locale: 'es-ES', trace: 'on-first-retry' },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
