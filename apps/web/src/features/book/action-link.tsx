@@ -1,6 +1,6 @@
-import Link from 'next/link'
 import type { ComponentProps } from 'react'
 
+import { Link } from '#/i18n/navigation.ts'
 import { ArrowIcon } from '#/lib/arrow-icon.tsx'
 
 type ActionLinkProps = { href: ComponentProps<typeof Link>['href']; children: string }

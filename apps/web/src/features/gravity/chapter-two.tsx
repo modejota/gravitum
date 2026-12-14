@@ -1,0 +1,62 @@
+import { EARTH, gravitationalForce, surfaceGravity } from '@gravitum/physics/gravitation'
+import { useTranslations } from 'next-intl'
+
+import { Chapter } from '#/features/book/chapter.tsx'
+import { DefinitionFormula, DefinitionPanel, DefinitionStatement } from '#/features/book/definition.tsx'
+import { FigureCaption } from '#/features/book/figure-caption.tsx'
+import { Plate } from '#/features/book/plate.tsx'
+import { Scholium } from '#/features/book/scholium.tsx'
+import { ForceLab } from '#/features/gravity/force-lab.tsx'
+import { InverseSquarePlate } from '#/features/gravity/inverse-square-plate.tsx'
+import { ConstantNote, LawFormula } from '#/features/gravity/law-formula.tsx'
+import { BOOK_TAGS } from '#/features/gravity/rich-tags.tsx'
+import { labTarget } from '#/features/labs/targets.ts'
+import { useAppLocale } from '#/i18n/app-locale.ts'
+import { formatQuantity } from '#/lib/format.ts'
+
+const STUDENT_PULL = gravitationalForce(60, 70, 1)
+
+const MILLIGRAMS_PER_NEWTON = 1e6 / surfaceGravity(EARTH)
+
+export function ChapterTwo() {
+  const t = useTranslations('gravity.chapterTwo')
+  const book = useTranslations('book')
+  const chapters = useTranslations('chapters')
+  const locale = useAppLocale()
+
+  return (
+    <Chapter id="chapter-2" numeral="II" title={chapters('chapter-2')}>
+      <DefinitionPanel>
+        <DefinitionStatement term={t('term')}>{t.rich('definition', BOOK_TAGS)}</DefinitionStatement>
+        <DefinitionFormula>
+          <LawFormula />
+        </DefinitionFormula>
+      </DefinitionPanel>
+
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-14">
+        <div className="flex max-w-[62ch] flex-col gap-5 text-lg leading-relaxed lg:sticky lg:top-8 lg:self-start">
+          <h3 className="font-heading text-2xl">{t('whySquare')}</h3>
+          <p>{t.rich('whySquareBody', BOOK_TAGS)}</p>
+          <ConstantNote />
+        </div>
+        <Plate figure={book('figure', { number: 2 })} caption={t('squareCaption')}>
+          <InverseSquarePlate />
+        </Plate>
+      </div>
+
+      <figure className="flex flex-col gap-4" data-tutor-target={labTarget('force-lab')}>
+        <h3 className="font-heading text-2xl">{t('experiment')}</h3>
+        <ForceLab />
+        <FigureCaption number={3}>{t('experimentCaption')}</FigureCaption>
+      </figure>
+
+      <Scholium title={t('scholiumTitle')}>
+        {t.rich('scholium', {
+          ...BOOK_TAGS,
+          force: formatQuantity(STUDENT_PULL, 3, locale),
+          milligrams: formatQuantity(STUDENT_PULL * MILLIGRAMS_PER_NEWTON, 3, locale),
+        })}
+      </Scholium>
+    </Chapter>
+  )
+}

@@ -1,0 +1,12 @@
+{
+  "figure": "Fig. {number}",
+  "chapter": "Chapter {numeral}.",
+  "practicePrompt": "Did it sink in?",
+  "practice": "Test yourself",
+  "practiceChapter": "Quiz me on chapter {numeral}, “{title}”.",
+  "scholiumLabel": "Scholium: {title}",
+  "scholiumHeading": "Scholium. {title}.",
+  "explainScholium": "Explain the scholium “{title}” to me in other words.",
+  "askAboutThis": "Ask about this",
+  "definition": "Definition."
+}

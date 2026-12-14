@@ -1,0 +1,66 @@
+{
+  "prediction": {
+    "label": "Predicción",
+    "heading": "Haz tu predicción",
+    "check": "Comprobar",
+    "correct": "Acertaste.",
+    "incorrect": "No era esa.",
+    "tally": "Llevas {right} de {asked, plural, one {# predicción acertada} other {# predicciones acertadas}}.",
+    "concealedCue": "Haz tu predicción para ver el resultado"
+  },
+  "scenarios": {
+    "students": {
+      "label": "Dos estudiantes",
+      "first": "Ana",
+      "second": "Luis"
+    },
+    "apple": {
+      "label": "La Tierra y una manzana",
+      "first": "la Tierra",
+      "second": "la manzana"
+    },
+    "moon": {
+      "label": "La Tierra y la Luna",
+      "first": "la Tierra",
+      "second": "la Luna"
+    }
+  },
+  "mutualPull": {
+    "promptEqual": "A y B tienen la misma masa y la fuerza entre ellos es la misma. ¿Qué flecha de aceleración será más larga?",
+    "prompt": "B tiene {ratio} veces la masa de A y la fuerza entre ellos es la misma. ¿Qué flecha de aceleración será más larga?",
+    "choices": {
+      "a": "La de A",
+      "b": "La de B",
+      "equal": "Las dos iguales"
+    },
+    "explanationEqual": "Con la misma fuerza y la misma masa, la aceleración es igual.",
+    "explanation": "Con la misma fuerza, se acelera más el que tiene menos masa: a = F / m. B se acelera {ratio} veces menos que A."
+  },
+  "forceLab": {
+    "prompt": "Masa de {first} × {firstFactor}, masa de {second} × {secondFactor} y distancia × {distanceFactor}. ¿Cuánto vale la fuerza respecto al caso inicial?",
+    "choice": "× {value}",
+    "explanation": "La fuerza crece con el producto de las masas y baja con el cuadrado de la distancia: {first} × {second} / {distance}² = {result}."
+  },
+  "cannon": {
+    "prompt": "Si disparas a {speed} km/s, ¿qué hace la bala?",
+    "choices": {
+      "lands": "Cae al suelo",
+      "orbits": "Da la vuelta a la Tierra y vuelve a pasar por la montaña",
+      "escapes": "Se aleja para siempre"
+    },
+    "explanations": {
+      "lands": "Va más despacio que los {circular} km/s de la órbita circular: el suelo no se curva lo bastante deprisa y la bala cae.",
+      "orbits": "Va al menos tan rápido como los {circular} km/s de la órbita circular, pero por debajo de {escape} km/s: la bala cae sin tocar el suelo, da la vuelta a la Tierra y vuelve a pasar por la montaña.",
+      "escapes": "Alcanza los {escape} km/s de la velocidad de escape: la gravedad ya no puede traerla de vuelta."
+    }
+  },
+  "weight": {
+    "prompt": "Si te subes a una báscula en Marte, ¿pesarás más, menos o lo mismo que en la Tierra?",
+    "choices": {
+      "more": "Más",
+      "less": "Menos",
+      "same": "Lo mismo"
+    },
+    "explanation": "En Marte la gravedad es {mars} m/s², frente a {earth} en la Tierra: te atrae con el {share} % de la fuerza. Tu masa no cambia."
+  }
+}

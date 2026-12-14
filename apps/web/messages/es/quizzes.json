@@ -1,0 +1,122 @@
+{
+  "chapter1": {
+    "apple": {
+      "prompt": "La Tierra tira de una manzana. ¿Qué hace la manzana con la Tierra?",
+      "nothing": "Nada: es demasiado pequeña",
+      "same": "Tira de ella con la misma fuerza",
+      "less": "Tira de ella con mucha menos fuerza"
+    },
+    "ratio": {
+      "prompt": "Dos cuerpos se atraen y uno tiene 4 veces más masa que el otro."
+    },
+    "earth": {
+      "prompt": "¿Por qué no vemos subir la Tierra hacia la manzana?",
+      "lessForce": "Porque la fuerza que siente la Tierra es menor",
+      "hugeMass": "Porque con la misma fuerza, su enorme masa apenas la acelera",
+      "neverMoves": "Porque la Tierra nunca se mueve"
+    }
+  },
+  "chapter2": {
+    "mass": {
+      "prompt": "Si triplicas la masa de uno de los cuerpos y mantienes la distancia, ¿por cuánto se multiplica la fuerza?"
+    },
+    "distance": {
+      "prompt": "Si duplicas la distancia entre los cuerpos y no cambias sus masas, ¿por cuánto se multiplica la fuerza?"
+    },
+    "students": {
+      "prompt": "Dos estudiantes de 60 kg y 70 kg están a 1 m de distancia. ¿Con qué fuerza se atraen, en newtons?"
+    }
+  },
+  "chapter3": {
+    "astronaut": {
+      "prompt": "Una astronauta tiene una masa de 60 kg en la Tierra. ¿Qué masa tiene en la Luna?",
+      "tenKg": "Unos 10 kg",
+      "sixtyKg": "60 kg",
+      "threeSixtyKg": "Unos 360 kg"
+    },
+    "drop": {
+      "prompt": "Dejas caer un objeto desde 2 metros de altura."
+    },
+    "vacuum": {
+      "prompt": "En el vacío, ¿qué llega antes al suelo: una bola de bolos o una pluma?",
+      "bowlingBall": "La bola de bolos",
+      "feather": "La pluma",
+      "together": "Llegan a la vez"
+    }
+  },
+  "chapter4": {
+    "slow": {
+      "prompt": "Disparas la bala de cañón desde la montaña a poca velocidad."
+    },
+    "fast": {
+      "prompt": "Disparas la bala de cañón desde la montaña a una velocidad muy alta."
+    },
+    "station": {
+      "prompt": "¿Por qué flotan los astronautas dentro de la Estación Espacial?",
+      "noGravity": "Porque allí no hay gravedad",
+      "fallTogether": "Porque ellos y la estación caen juntos alrededor de la Tierra",
+      "field": "Porque la estación tiene un campo que los sostiene"
+    }
+  },
+  "chapter5": {
+    "year": {
+      "prompt": "Si un planeta estuviera 4 veces más lejos del Sol, ¿cuántas veces más largo sería su año?",
+      "four": "4 veces",
+      "eight": "8 veces",
+      "sixteen": "16 veces"
+    },
+    "uranus": {
+      "prompt": "Urano no seguía la órbita prevista. ¿Qué concluyó Le Verrier?",
+      "wrong": "Que la ley de Newton era falsa",
+      "planet": "Que otro planeta tiraba de Urano",
+      "massless": "Que Urano no tenía masa"
+    },
+    "moon": {
+      "prompt": "La Tierra (5,97 × 10²⁴ kg) y la Luna (7,34 × 10²² kg) están a 3,84 × 10⁸ m. ¿Con qué fuerza se atraen, en newtons?"
+    }
+  },
+  "threeBody": {
+    "superposition": {
+      "prompt": "Sobre un cuerpo tiran otros dos. ¿Cuál es la fuerza total?",
+      "sum": "La suma de la atracción de cada uno",
+      "nearest": "Solo la del más cercano",
+      "heaviest": "Solo la del más pesado"
+    },
+    "energy": {
+      "prompt": "Sin rozamiento, ¿qué pasa con la energía total de los tres cuerpos?",
+      "conserved": "Se conserva",
+      "decreases": "Va disminuyendo",
+      "increases": "Va aumentando"
+    },
+    "chaos": {
+      "prompt": "Dos trayectorias que empiezan casi iguales, ¿cómo acaban en un sistema caótico?",
+      "together": "Siempre juntas",
+      "apart": "Muy separadas",
+      "cancel": "Se anulan entre sí"
+    },
+    "periodic": {
+      "prompt": "¿Qué es una órbita periódica?",
+      "repeats": "Una en la que los cuerpos vuelven al punto de partida y repiten el movimiento",
+      "never": "Una que no se repite nunca",
+      "one": "Una en la que solo se mueve un cuerpo"
+    },
+    "twoBody": {
+      "prompt": "Si solo dos cuerpos se atraen entre sí, ¿qué trayectoria sigue cada uno alrededor de su centro común?",
+      "ellipse": "Una cónica, una elipse si están ligados",
+      "chaotic": "Una trayectoria caótica que nunca se repite",
+      "straight": "Una línea recta"
+    },
+    "conservation": {
+      "prompt": "Sin fuerzas externas, ¿qué magnitud de los tres cuerpos juntos no cambia nunca?",
+      "momentum": "El momento lineal total",
+      "speed": "La velocidad de cada cuerpo",
+      "distance": "La distancia entre los cuerpos"
+    },
+    "stability": {
+      "prompt": "Se desvía muy poco una órbita inestable. ¿Qué pasa tras muchas vueltas?",
+      "unstable": "El desvío crece hasta que la trayectoria es completamente distinta",
+      "same": "El desvío se queda igual de pequeño",
+      "nothing": "La órbita se corrige sola"
+    }
+  }
+}

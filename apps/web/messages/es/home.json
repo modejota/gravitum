@@ -1,0 +1,41 @@
+{
+  "kicker": "Un libro interactivo sobre la gravitación de Newton y el problema de los tres cuerpos",
+  "proposition": {
+    "label": "Proposición.",
+    "statement": "Dos cuerpos cualesquiera se atraen con una fuerza proporcional al producto de sus masas e inversamente proporcional al cuadrado de la distancia que los separa."
+  },
+  "formula": {
+    "spoken": "F igual a G por m uno por m dos, dividido entre d al cuadrado"
+  },
+  "terms": {
+    "force": "la fuerza con que se atraen los dos cuerpos",
+    "constant": "la constante de gravitación, la misma en todo el universo",
+    "masses": "sus masas: con el doble de masa, el doble de fuerza",
+    "distance": "la distancia entre ellos: al doble de distancia, la cuarta parte de fuerza"
+  },
+  "appleCaption": "La manzana cae de A a B, sobre Newton. Marcada a intervalos iguales de tiempo, recorre 1, 4, 9, 16 y 25 veces la primera distancia: cae cada vez más deprisa, porque la Tierra no deja de tirar de ella.",
+  "applePlate": {
+    "label": "Grabado: Newton, sentado bajo un manzano, ve caer una manzana. Sus posiciones a intervalos iguales de tiempo están cada vez más separadas, porque cae cada vez más deprisa."
+  },
+  "contents": "Índice",
+  "bookOne": {
+    "title": "Libro I. La gravedad, paso a paso",
+    "summary": "Cambia masas y distancias, mide la fuerza y dispara un cañón hasta ponerlo en órbita. No hace falta saber física."
+  },
+  "gists": {
+    "chapter-1": "todo lo que tiene masa atrae a todo lo demás, a distancia y sin repeler nunca",
+    "chapter-2": "el doble de masa, el doble de fuerza; el doble de distancia, la cuarta parte",
+    "chapter-3": "tu peso cambia según dónde estés; tu masa, no",
+    "chapter-4": "un cañón con la velocidad justa nunca llega al suelo",
+    "chapter-5": "la manzana y la Luna caen por la misma ley, y esa ley fija el año de cada planeta",
+    "energy": "cuándo un cuerpo queda atrapado y cuándo escapa",
+    "history": "de Kepler y Galileo a Newton y Einstein",
+    "limits": "dónde falla la ley y por qué casi siempre basta"
+  },
+  "openBookOne": "Abrir el libro I",
+  "bookTwo": {
+    "title": "Libro II. El problema de los tres cuerpos",
+    "summary": "Con dos cuerpos, la ley de Newton tiene solución exacta: una elipse. Con tres no hay fórmula general, pero algunos comienzos precisos se repiten para siempre. El libro muestra seis, de 1772 a 2013, simulados en vivo."
+  },
+  "openBookTwo": "Abrir el libro II"
+}

@@ -1,0 +1,197 @@
+{
+  "hero": {
+    "title": "Libro I. La gravedad, paso a paso",
+    "lead": "Por qué caen las cosas, por qué la Luna no cae y cómo una sola fórmula predice el año de cada planeta. Seis capítulos con experimentos que puedes manejar, para leer en unos cuarenta minutos.",
+    "chapters": "Capítulos",
+    "plate": "Lámina I",
+    "plateCaption": "La manzana y la Luna. La misma fuerza tira de las dos hacia el centro de la Tierra: la manzana llega al suelo; la Luna también cae, pero avanza tan deprisa que nunca llega."
+  },
+  "applePlate": {
+    "label": "Grabado: una manzana cae de un árbol hacia el centro de la Tierra. Más arriba, la Luna también es atraída hacia ese mismo centro, pero avanza de lado tan deprisa que nunca llega a caer.",
+    "centre": "centro de la Tierra",
+    "apple": "manzana",
+    "moon": "Luna",
+    "falls": "cae",
+    "moves": "avanza"
+  },
+  "chapterOne": {
+    "term": "Gravitación:",
+    "definition": "atracción que se ejercen mutuamente dos cuerpos cualesquiera por el hecho de tener masa. Actúa a distancia, sin contacto, y nunca repele.",
+    "reaction": "La Tierra tira de la manzana, pero la manzana también tira de la Tierra, y con exactamente la misma fuerza. Es la tercera ley de Newton: las fuerzas aparecen siempre a pares, iguales y opuestas. <newton-principia></newton-principia>",
+    "acceleration": "Entonces, ¿por qué vemos caer la manzana y no subir la Tierra? Porque la misma fuerza produce menos aceleración cuanto mayor es la masa que empuja: <em>a = F / m</em>. La Tierra tiene unos 6 × 10²⁴ kg <nasa-planetary-fact-sheet></nasa-planetary-fact-sheet>; la manzana, unos 100 g.",
+    "instruction": "Mueve el control y compara las flechas.",
+    "caption": "Fuerzas iguales (negro), aceleraciones distintas (rojo).",
+    "scholiumTitle": "Tú también atraes a la Tierra",
+    "scholium": "Con {mass} kg, tiras de la Tierra con unos {force} N, lo mismo que ella tira de ti. Pero a la Tierra esa fuerza le da una aceleración de {acceleration} m/s²: imposible de notar."
+  },
+  "chapterTwo": {
+    "term": "Ley de la gravitación universal:",
+    "definition": "la fuerza entre dos cuerpos es proporcional al producto de sus masas e inversamente proporcional al cuadrado de la distancia entre sus centros. <newton-principia></newton-principia>",
+    "whySquare": "¿Por qué el cuadrado?",
+    "whySquareBody": "Imagina la gravedad como algo que sale del cuerpo en todas direcciones, como la luz de una bombilla. A doble distancia, la misma influencia se reparte sobre una superficie cuatro veces mayor; al triple, nueve veces mayor. La superficie de una esfera crece con el cuadrado del radio: 4πd². Es una imagen, no una demostración: la prueba es que la ley acierta, como verás con la Luna en el capítulo V. <feynman-gravitation></feynman-gravitation>",
+    "squareCaption": "Los mismos rayos cubren 1, 4 y 9 cuadros a distancias d, 2d y 3d.",
+    "experiment": "Experimento: cambia masas y distancias",
+    "experimentCaption": "La fuerza calculada con la ley, en newtons, para tres parejas reales.",
+    "scholiumTitle": "Una fuerza diminuta",
+    "scholium": "Dos estudiantes de 60 y 70 kg a un metro se atraen con {force} N, lo que pesan {milligrams} miligramos. La gravedad es la más débil de las fuerzas fundamentales; solo la notamos porque la Tierra tiene una masa enorme. Por eso G fue tan difícil de medir: con su experimento de 1798 Cavendish midió la densidad de la Tierra, de la que se deduce G <cavendish-1798></cavendish-1798>, más de un siglo después de los Principia, y aún hoy es la constante fundamental que conocemos con menos precisión."
+  },
+  "law": {
+    "reading": "F igual a G por m uno por m dos, dividido entre d al cuadrado",
+    "constant": "<em>G</em> es la constante de gravitación universal: {value} N·m²/kg² <codata-2022></codata-2022>. Es la misma aquí, en la Luna y en la galaxia más lejana."
+  },
+  "chapterThree": {
+    "term": "Peso:",
+    "definition": "fuerza con que un astro atrae a un cuerpo. Se mide en newtons y depende de dónde estés. La masa, en kilogramos, es la cantidad de materia y no cambia.",
+    "surface": "Si aplicas la ley a un cuerpo de masa <em>m</em> sobre la superficie de un planeta de masa <em>M</em> y radio <em>R</em>, la fuerza es <em>m</em> veces una cantidad que solo depende del planeta. Esa cantidad es la gravedad en su superficie, <em>g</em>:",
+    "reading": "g igual a G por M, dividido entre R al cuadrado",
+    "earth": "Para la Tierra sale {gravity} m/s² <nasa-planetary-fact-sheet></nasa-planetary-fact-sheet>: cada segundo, un cuerpo que cae va {kmh} km/h más rápido.",
+    "mass": "Fíjate en algo extraño: la masa <em>m</em> del que cae no aparece en <em>g</em>. Un cuerpo pesado sufre más fuerza, pero también cuesta más acelerarlo, y los dos efectos se anulan. Sin aire, una pluma y un martillo caen a la vez. Galileo lo dedujo <galileo-discorsi></galileo-discorsi>; el astronauta David Scott lo hizo en la Luna en 1971, ante las cámaras del Apolo 15. <nasa-hammer-feather></nasa-hammer-feather>",
+    "experiment": "Experimento: tu peso en otros mundos",
+    "experimentCaption": "Gravedad calculada con la masa y el radio de cada astro. Las bolas caen a cámara lenta, en la misma proporción que en la realidad."
+  },
+  "chapterFour": {
+    "term": "Órbita:",
+    "definition": "trayectoria de un cuerpo que cae continuamente hacia otro sin llegar a alcanzarlo, porque avanza de lado lo bastante rápido como para que el suelo se curve bajo él.",
+    "cannon": "Newton imaginó un cañón en lo alto de una montaña altísima. Cuanto más rápido dispara, más lejos cae la bala. Pero la Tierra es redonda: si la bala va lo bastante rápido, el suelo se curva antes de que llegue a tocarlo. Sigue cayendo, para siempre, alrededor del planeta. Eso es una órbita, y así se mueven la Luna y los satélites. <newton-system-of-the-world></newton-system-of-the-world>",
+    "experiment": "Experimento: el cañón de Newton",
+    "experimentCaption": "Trayectoria calculada paso a paso con la ley de la gravitación.",
+    "scholiumTitle": "Los astronautas no flotan por falta de gravedad",
+    "scholium": "A los {altitude} km de altura de la Estación Espacial Internacional, la gravedad aún vale {gravity} m/s², un {percent} % de la que sientes en el suelo. Flotan porque la estación y ellos caen juntos, como la bala del cañón: están en órbita, en caída libre permanente."
+  },
+  "chapterFive": {
+    "intro": "La gran idea de Newton fue que la gravedad no es algo terrestre: es universal. Para comprobarlo hizo un cálculo que puedes repetir: comparar la caída de una manzana con la de la Luna. <newton-principia></newton-principia>",
+    "term": "Tercera ley de Kepler:",
+    "definition": "el cuadrado del periodo de un planeta es proporcional al cubo del semieje mayor de su órbita, la mitad de su diámetro más largo. Kepler la descubrió midiendo <kepler-harmonices-mundi></kepler-harmonices-mundi>; Newton la dedujo de su ley de la gravitación. En rigor, abajo va G (M + m), pero la masa del planeta es despreciable frente a la del Sol.",
+    "reading": "T al cuadrado igual a cuatro pi al cuadrado por a al cubo, dividido entre G por M",
+    "plate": "El Sistema Solar hasta Saturno. Cada planeta da su vuelta en el tiempo que dicta la ley; las distancias están comprimidas para que quepan.",
+    "scholiumTitle": "Un planeta descubierto con lápiz y papel",
+    "scholium": "En 1846, Urano no seguía exactamente la órbita que predecía la ley. En lugar de dudar de Newton, Le Verrier supuso que otro planeta tiraba de él y calculó dónde debía estar. Esa misma noche de septiembre, Galle apuntó su telescopio y encontró Neptuno. <galle-1846></galle-1846>"
+  },
+  "energy": {
+    "kineticTerm": "Energía cinética:",
+    "kineticDefinition": "la que tiene un cuerpo por estar en movimiento. Crece con la masa y con el cuadrado de la velocidad. <feynman-energy></feynman-energy>",
+    "kineticReading": "K igual a un medio de m por v al cuadrado",
+    "farAway": "La energía de estar lejos",
+    "potential": "Subir una piedra cuesta esfuerzo, y ese esfuerzo queda guardado: si la sueltas, vuelve en forma de movimiento. Es la energía potencial. Para la gravedad de Newton, con la Tierra de masa <first>M</first> y un cuerpo de masa <second>m</second> a una distancia <em>r</em> de su centro, vale:",
+    "potentialReading": "U igual a menos G por M por m, dividido entre r",
+    "negative": "¿Por qué con signo negativo? Se elige que valga cero infinitamente lejos, donde ya no hay atracción. Desde ahí, cada paso hacia la Tierra la gravedad hace trabajo a tu favor y la energía baja de cero: es negativa. Cuanto más cerca, más negativa. Para volver a separar los cuerpos hay que devolver esa energía. A ras de suelo, cada kilogramo tiene {energy} millones de julios (MJ) por debajo de cero.",
+    "conserved": "Lo importante es que, en una órbita o en una caída, la suma de las dos no cambia. Sin rozamiento, lo que el cuerpo pierde en altura lo gana en velocidad. <feynman-energy></feynman-energy>",
+    "totalReading": "E igual a K más U, constante",
+    "constant": "constante",
+    "boundTerm": "Cuerpo ligado:",
+    "boundDefinition": "el que tiene energía total negativa. No le llega la cinética para pagar su potencial: no puede alejarse del todo y queda atrapado en una órbita cerrada o vuelve a caer. Con energía cero o positiva, el cuerpo es libre.",
+    "escapeHeading": "La velocidad de escape",
+    "escapeLimit": "El caso límite es el de energía total cero: toda la cinética se gasta justo al llegar al infinito. Por cada kilogramo, <em>½ v² = G M / r</em>, y despejando:",
+    "escapeReading": "v igual a la raíz cuadrada de dos por G por M, dividido entre r",
+    "escapeEarth": "Para la Tierra, desde su superficie, sale {escape} km/s. Fíjate en que la masa del cuerpo ha desaparecido: una pluma y un cohete necesitan la misma velocidad. Y es √2 veces la velocidad de una órbita circular a ras de suelo, {circular} km/s, el umbral que viste con el cañón de Newton.",
+    "experiment": "Experimento: ¿ligado o libre?",
+    "experimentCaption": "Energías de 1 kg lanzado hacia arriba desde la superficie terrestre. Sube la velocidad hasta que la barra total cruce el cero.",
+    "scholiumTitle": "Escapar de la Luna es mucho más fácil",
+    "scholium": "Con su masa y su radio, la Luna pide solo {moonEscape} km/s para escapar, frente a los {earthEscape} de la Tierra. Y un cohete no necesita alcanzar la velocidad de escape de golpe: mientras sus motores empujan, sigue ganando energía. Esta misma cuenta de energía cinética y potencial es la de las gráficas del <bookTwo>libro II</bookTwo>."
+  },
+  "history": {
+    "events": {
+      "kepler": "Johannes Kepler publica sus tres leyes del movimiento de los planetas: órbitas elípticas, áreas iguales en tiempos iguales y la relación entre periodo y distancia. Describe cómo se mueven, pero no por qué.",
+      "galileo": "Galileo Galilei publica sus estudios sobre la caída: sin aire, todos los cuerpos caen con la misma aceleración, sea cual sea su masa.",
+      "newton": "Isaac Newton, retirado en Woolsthorpe por la peste, se pregunta si la fuerza que hace caer una manzana podría llegar hasta la Luna. Compara las dos aceleraciones.",
+      "halley": "Edmond Halley le pregunta a Newton qué órbita seguiría un planeta atraído con una fuerza inversa al cuadrado de la distancia. Newton responde que una elipse, y que lo ha calculado.",
+      "principia": "Se publican los Philosophiæ Naturalis Principia Mathematica. La misma ley explica la caída de los cuerpos, las órbitas de los planetas, las mareas y las trayectorias de los cometas.",
+      "cavendish": "Henry Cavendish mide en su laboratorio la atracción entre bolas de plomo con una balanza de torsión. Él publica la densidad de la Tierra, «pesar la Tierra»; de su medida se obtuvo después G, que como constante con nombre no aparece hasta finales del siglo XIX.",
+      "leVerrier": "Urbain Le Verrier calcula, a partir de las irregularidades de la órbita de Urano, dónde debe estar un planeta desconocido. Johann Galle lo encuentra a menos de un grado: Neptuno.",
+      "einstein": "Albert Einstein publica la relatividad general, que explica la gravedad como curvatura del espacio-tiempo y resuelve lo que la ley de Newton no podía, como el avance de la órbita de Mercurio."
+    },
+    "scholiumTitle": "¿Y la manzana?",
+    "scholium": "La historia de la manzana no es una leyenda inventada después: el propio Newton se la contó, ya anciano, a su amigo William Stukeley en 1726. <stukeley-memoirs></stukeley-memoirs> El manzano de su casa de Woolsthorpe sigue vivo."
+  },
+  "limits": {
+    "first": "La ley de Newton no dice qué es la gravedad, solo cuánto vale. Y falla en los extremos: la órbita de Mercurio avanza 43 segundos de arco por siglo más de lo que predice, y la ley solo da la mitad de lo que se curva la luz de una estrella al pasar junto al Sol. La relatividad general de Einstein resolvió ambas cosas en 1915. <einstein-1915></einstein-1915>",
+    "second": "Aun así, para casi todo lo que ocurre en el Sistema Solar, de la caída de una manzana a la trayectoria de una sonda, la ley de Newton sigue bastando. Y basta también para el problema que abre el libro II.",
+    "aside": "Con dos cuerpos, la ley da elipses (o, si escapan, parábolas e hipérbolas). Con tres, aparece el caos.",
+    "next": "Continuar con el libro II"
+  },
+  "mutualPull": {
+    "label": "Dos cuerpos: B tiene {ratio} veces la masa de A. Las flechas de fuerza son iguales; la aceleración de B es {ratio} veces menor.",
+    "accelerationA": "aceleración de A",
+    "accelerationB": "aceleración de B",
+    "mass": "Masa de B, en veces la de A",
+    "noteEqual": "La fuerza sobre A y la fuerza sobre B miden siempre lo mismo. Lo que cambia es el efecto: con la misma masa, los dos se aceleran igual.",
+    "note": "La fuerza sobre A y la fuerza sobre B miden siempre lo mismo. Lo que cambia es el efecto: B, con {ratio} veces la masa de A, se acelera {ratio} veces menos.",
+    "ask": "¿Por qué la fuerza es la misma en A y en B, pero se aceleran distinto?"
+  },
+  "forceLab": {
+    "scenario": "Escenario",
+    "massOf": "Masa de {name},",
+    "distance": "Distancia entre sus centros",
+    "ask": "¿Por qué al duplicar la distancia la fuerza se reduce a la cuarta parte?",
+    "force": "Fuerza de atracción",
+    "relative": "Respecto al caso inicial",
+    "curve": "Curva de la fuerza frente a la distancia. Ahora la distancia es {distance} veces la inicial y la fuerza, por la distancia, {force} veces.",
+    "axis": "distancia",
+    "caption": "La fuerza frente a la distancia: al doble de distancia, la cuarta parte; al triple, la novena."
+  },
+  "weightLab": {
+    "mass": "Tu masa",
+    "table": "Gravedad, peso y tiempo de caída en cada mundo",
+    "world": "Mundo",
+    "weight": "Tu peso",
+    "feelsLike": "Se siente como",
+    "note": "Tu masa no cambia: es la cantidad de materia. Tu peso sí, porque es la fuerza con que te atrae cada mundo. En Júpiter, que no tiene superficie sólida, medimos a la altura de sus nubes.",
+    "ask": "¿Por qué mi masa no cambia en otros mundos pero mi peso sí?",
+    "drop": "Suelta una bola desde {height} m en los cuatro mundos a la vez. La caída se ve {slowdown} veces más despacio; los tiempos de abajo son los reales.",
+    "dropButton": "Soltar"
+  },
+  "cannonLab": {
+    "speed": "Velocidad de salida",
+    "circular": "<lead>{circular} km/s.</lead> Órbita circular: la bala cae exactamente lo que la superficie se curva.",
+    "elliptical": "<lead>Entre {circular} y {escape} km/s.</lead> Órbita elíptica: se aleja y vuelve a pasar por la montaña.",
+    "escape": "<lead>Desde {escape} km/s.</lead> Velocidad de escape: no vuelve nunca.",
+    "note": "La montaña mide {height} km para que se vea en el dibujo; el aire se ignora. Desde el suelo, la órbita circular pide 7,9 km/s y el escape 11,2 km/s.",
+    "ask": "¿Qué diferencia hay entre caer, orbitar y escapar en el cañón de Newton?",
+    "orbits": "A {speed} km/s la bala no llega a caer: da la vuelta a la Tierra.",
+    "escapes": "A {speed} km/s la bala supera la velocidad de escape: se aleja para siempre.",
+    "returns": "A {speed} km/s la bala sale del dibujo, sube hasta {altitude} km de altura y vuelve a pasar por la montaña.",
+    "lands": "A {speed} km/s la bala cae a {distance} km de la montaña."
+  },
+  "energyLab": {
+    "speed": "Velocidad de lanzamiento",
+    "kinetic": "Cinética",
+    "potential": "Potencial",
+    "total": "Total",
+    "free": "A {speed} km/s la energía total es cero o positiva: el cuerpo es libre y se aleja de la Tierra para siempre.",
+    "bound": "A {speed} km/s la energía total es negativa: el cuerpo está ligado a la Tierra y, tarde o temprano, vuelve.",
+    "label": "Energía por kilogramo lanzado a {speed} km/s desde la superficie: cinética {kinetic}, potencial {potential} y total {total} megajulios.",
+    "circular": "<lead>{circular} km/s.</lead> Velocidad circular: con ella, a ras de suelo, se orbita la Tierra.",
+    "escape": "<lead>{escape} km/s.</lead> Velocidad de escape: la energía total pasa de negativa a cero."
+  },
+  "moonTest": {
+    "label": "En un segundo, una manzana a {appleRadii, plural, one {# radio terrestre} other {# radios terrestres}} del centro de la Tierra cae {appleFall} metros; la Luna, a {moonRadii} radios, cae {moonFall} milímetros: {ratio} veces menos.",
+    "caption": "En un segundo. La manzana cae casi cinco metros; la Luna, apenas un milímetro y medio hacia la Tierra. A esta escala la caída de la Luna es un punto.",
+    "apple": "Manzana",
+    "appleDistance": "{radii, plural, one {a # radio} other {a # radios}}",
+    "moonDistance": "a {radii} radios",
+    "appleFall": "{fall} m",
+    "moonFall": "{fall} mm",
+    "ratio": "{ratio} veces menos",
+    "second": "Caída en 1 segundo",
+    "prediction": "<lead>Si la ley es cierta,</lead> a 60 veces la distancia la gravedad debe ser 60² = 3600 veces menor que en la superficie:",
+    "reading": "{surface} entre {distance} al cuadrado, igual a {predicted} metros por segundo al cuadrado",
+    "measured": "<lead>Lo que mide la Luna.</lead> Para recorrer su órbita en {period} días, la Luna debe caer hacia la Tierra con una aceleración de <value>{measured} m/s²</value>.",
+    "verdict": "Los dos números coinciden casi del todo. La fuerza que tira de la manzana es la misma que sujeta a la Luna: solo se debilita con el cuadrado de la distancia. La pequeña diferencia que queda tiene su explicación: la órbita no es un círculo perfecto y la Tierra y la Luna giran en torno a su centro de masas común."
+  },
+  "kepler": {
+    "caption": "Periodo de cada planeta calculado solo con la ley de la gravitación y la masa del Sol, frente al medido.",
+    "planet": "Planeta",
+    "distance": "Distancia (UA)",
+    "calculated": "Calculado (días)",
+    "measured": "Medido (días)"
+  },
+  "solar": {
+    "label": "Modelo del Sistema Solar hasta Saturno. Cada planeta gira a la velocidad que le da la ley de la gravitación: cuanto más lejos del Sol, más despacio.",
+    "pause": "Pausar el movimiento",
+    "play": "Poner en movimiento"
+  },
+  "inverseSquare": {
+    "label": "Un foco en S lanza rayos que atraviesan tres pantallas a distancias d, 2d y 3d. Los mismos rayos cubren 1, 4 y 9 cuadros: la misma influencia repartida en un área cada vez mayor.",
+    "squares": "{count, plural, one {# cuadro} other {# cuadros}}"
+  }
+}

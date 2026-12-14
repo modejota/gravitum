@@ -1,0 +1,66 @@
+{
+  "prediction": {
+    "label": "Prediction",
+    "heading": "Make your prediction",
+    "check": "Check",
+    "correct": "You got it.",
+    "incorrect": "Not quite.",
+    "tally": "You have {right} of {asked, plural, one {# prediction} other {# predictions}} right.",
+    "concealedCue": "Make your prediction to see the result"
+  },
+  "scenarios": {
+    "students": {
+      "label": "Two students",
+      "first": "Ana",
+      "second": "Luis"
+    },
+    "apple": {
+      "label": "The Earth and an apple",
+      "first": "the Earth",
+      "second": "the apple"
+    },
+    "moon": {
+      "label": "The Earth and the Moon",
+      "first": "the Earth",
+      "second": "the Moon"
+    }
+  },
+  "mutualPull": {
+    "promptEqual": "A and B have the same mass, and the force between them is the same. Which acceleration arrow will be longer?",
+    "prompt": "B has {ratio} times the mass of A, and the force between them is the same. Which acceleration arrow will be longer?",
+    "choices": {
+      "a": "A’s",
+      "b": "B’s",
+      "equal": "Both the same"
+    },
+    "explanationEqual": "With the same force and the same mass, the acceleration is the same.",
+    "explanation": "With the same force, the body with less mass accelerates more: a = F / m. B accelerates {ratio} times less than A."
+  },
+  "forceLab": {
+    "prompt": "Mass of {first} × {firstFactor}, mass of {second} × {secondFactor} and distance × {distanceFactor}. How large is the force compared with the starting case?",
+    "choice": "× {value}",
+    "explanation": "Force grows with the product of the masses and falls with the square of the distance: {first} × {second} / {distance}² = {result}."
+  },
+  "cannon": {
+    "prompt": "If you fire at {speed} km/s, what does the cannonball do?",
+    "choices": {
+      "lands": "It hits the ground",
+      "orbits": "It circles the Earth and passes the mountain again",
+      "escapes": "It leaves for good"
+    },
+    "explanations": {
+      "lands": "It’s slower than the {circular} km/s of a circular orbit: the ground doesn’t curve away fast enough, so the cannonball falls.",
+      "orbits": "It goes at least as fast as the {circular} km/s of a circular orbit, but below {escape} km/s: the cannonball falls without touching the ground, circles the Earth and comes back past the mountain.",
+      "escapes": "It reaches the escape speed of {escape} km/s: gravity can no longer bring it back."
+    }
+  },
+  "weight": {
+    "prompt": "If you stood on a scale on Mars, would you weigh more, less or the same as on Earth?",
+    "choices": {
+      "more": "More",
+      "less": "Less",
+      "same": "The same"
+    },
+    "explanation": "Gravity on Mars is {mars} m/s², compared with {earth} on Earth: it pulls on you with {share}% of the force. Your mass doesn’t change."
+  }
+}

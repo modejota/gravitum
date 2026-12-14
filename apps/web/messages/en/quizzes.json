@@ -1,0 +1,122 @@
+{
+  "chapter1": {
+    "apple": {
+      "prompt": "The Earth pulls on an apple. What does the apple do to the Earth?",
+      "nothing": "Nothing: it’s far too small",
+      "same": "It pulls on the Earth with the same force",
+      "less": "It pulls on the Earth with much less force"
+    },
+    "ratio": {
+      "prompt": "Two bodies attract each other and one has 4 times the mass of the other."
+    },
+    "earth": {
+      "prompt": "Why don’t we see the Earth rise towards the apple?",
+      "lessForce": "Because the force the Earth feels is smaller",
+      "hugeMass": "Because with the same force, its enormous mass barely accelerates it",
+      "neverMoves": "Because the Earth never moves"
+    }
+  },
+  "chapter2": {
+    "mass": {
+      "prompt": "If you triple the mass of one body and keep the distance, by how much does the force multiply?"
+    },
+    "distance": {
+      "prompt": "If you double the distance between the bodies and leave their masses alone, by how much does the force multiply?"
+    },
+    "students": {
+      "prompt": "Two students of 60 kg and 70 kg stand 1 m apart. How strongly do they attract each other, in newtons?"
+    }
+  },
+  "chapter3": {
+    "astronaut": {
+      "prompt": "An astronaut has a mass of 60 kg on Earth. What is her mass on the Moon?",
+      "tenKg": "About 10 kg",
+      "sixtyKg": "60 kg",
+      "threeSixtyKg": "About 360 kg"
+    },
+    "drop": {
+      "prompt": "You drop an object from a height of 2 metres."
+    },
+    "vacuum": {
+      "prompt": "In a vacuum, which hits the ground first: a bowling ball or a feather?",
+      "bowlingBall": "The bowling ball",
+      "feather": "The feather",
+      "together": "They land together"
+    }
+  },
+  "chapter4": {
+    "slow": {
+      "prompt": "You fire the cannonball from the mountain at a low speed."
+    },
+    "fast": {
+      "prompt": "You fire the cannonball from the mountain at a very high speed."
+    },
+    "station": {
+      "prompt": "Why do astronauts float inside the Space Station?",
+      "noGravity": "Because there is no gravity up there",
+      "fallTogether": "Because they and the station fall together around the Earth",
+      "field": "Because the station has a field that holds them up"
+    }
+  },
+  "chapter5": {
+    "year": {
+      "prompt": "If a planet were 4 times farther from the Sun, how many times longer would its year be?",
+      "four": "4 times",
+      "eight": "8 times",
+      "sixteen": "16 times"
+    },
+    "uranus": {
+      "prompt": "Uranus wasn’t following its predicted orbit. What did Le Verrier conclude?",
+      "wrong": "That Newton’s law was wrong",
+      "planet": "That another planet was pulling on Uranus",
+      "massless": "That Uranus had no mass"
+    },
+    "moon": {
+      "prompt": "The Earth (5.97 × 10²⁴ kg) and the Moon (7.34 × 10²² kg) are 3.84 × 10⁸ m apart. How strongly do they attract each other, in newtons?"
+    }
+  },
+  "threeBody": {
+    "superposition": {
+      "prompt": "Two other bodies pull on one body. What is the total force?",
+      "sum": "The sum of each one’s pull",
+      "nearest": "Only the nearest one’s",
+      "heaviest": "Only the heaviest one’s"
+    },
+    "energy": {
+      "prompt": "With no friction, what happens to the total energy of the three bodies?",
+      "conserved": "It is conserved",
+      "decreases": "It keeps decreasing",
+      "increases": "It keeps increasing"
+    },
+    "chaos": {
+      "prompt": "Two paths that start almost identical: how do they end up in a chaotic system?",
+      "together": "Always together",
+      "apart": "Far apart",
+      "cancel": "They cancel each other out"
+    },
+    "periodic": {
+      "prompt": "What is a periodic orbit?",
+      "repeats": "One where the bodies return to their starting point and repeat the motion",
+      "never": "One that never repeats",
+      "one": "One where only a single body moves"
+    },
+    "twoBody": {
+      "prompt": "With only two bodies attracting each other, what path does each one follow around their common centre?",
+      "ellipse": "A conic section, an ellipse if they are bound",
+      "chaotic": "A chaotic path that never repeats",
+      "straight": "A straight line"
+    },
+    "conservation": {
+      "prompt": "With no outside forces, which quantity of the three bodies together never changes?",
+      "momentum": "The total momentum",
+      "speed": "The speed of each body",
+      "distance": "The distance between the bodies"
+    },
+    "stability": {
+      "prompt": "An unstable orbit is nudged by a tiny amount. What happens over many laps?",
+      "unstable": "The deviation grows until the path is completely different",
+      "same": "The deviation stays just as small",
+      "nothing": "The orbit repairs itself"
+    }
+  }
+}

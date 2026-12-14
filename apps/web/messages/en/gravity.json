@@ -1,0 +1,197 @@
+{
+  "hero": {
+    "title": "Book I. Gravity, step by step",
+    "lead": "Why things fall, why the Moon doesn’t, and how a single formula predicts the year of every planet. Six chapters with experiments you can play with, about forty minutes to read.",
+    "chapters": "Chapters",
+    "plate": "Plate I",
+    "plateCaption": "The apple and the Moon. The same force pulls both towards the centre of the Earth: the apple reaches the ground; the Moon also falls, but moves sideways so fast that it never gets there."
+  },
+  "applePlate": {
+    "label": "Engraving: an apple falls from a tree towards the centre of the Earth. Higher up, the Moon is also pulled towards that same centre, but it moves sideways so fast that it never lands.",
+    "centre": "Earth’s centre",
+    "apple": "apple",
+    "moon": "Moon",
+    "falls": "falls",
+    "moves": "moves"
+  },
+  "chapterOne": {
+    "term": "Gravitation:",
+    "definition": "the attraction that any two bodies exert on each other simply because they have mass. It acts at a distance, without contact, and never repels.",
+    "reaction": "The Earth pulls on the apple, but the apple also pulls on the Earth, with exactly the same force. This is Newton’s third law: forces always come in pairs, equal and opposite. <newton-principia></newton-principia>",
+    "acceleration": "So why do we see the apple fall and not the Earth rise? Because the same force produces less acceleration the greater the mass it pushes on: <em>a = F / m</em>. The Earth has a mass of about 6 × 10²⁴ kg <nasa-planetary-fact-sheet></nasa-planetary-fact-sheet>; the apple, about 100 g.",
+    "instruction": "Move the slider and compare the arrows.",
+    "caption": "Equal forces (black), different accelerations (red).",
+    "scholiumTitle": "You pull on the Earth too",
+    "scholium": "With a mass of {mass} kg, you pull on the Earth with about {force} N, the same as it pulls on you. But that force gives the Earth an acceleration of just {acceleration} m/s²: impossible to notice."
+  },
+  "chapterTwo": {
+    "term": "Law of universal gravitation:",
+    "definition": "the force between two bodies is proportional to the product of their masses and inversely proportional to the square of the distance between their centres. <newton-principia></newton-principia>",
+    "whySquare": "Why the square?",
+    "whySquareBody": "Picture gravity as something spreading out from the body in every direction, like the light from a bulb. At twice the distance, the same influence is spread over an area four times larger; at three times, nine times larger. The surface of a sphere grows with the square of its radius: 4πd². It’s a picture, not a proof: the proof is that the law works, as you’ll see with the Moon in chapter V. <feynman-gravitation></feynman-gravitation>",
+    "squareCaption": "The same rays cover 1, 4 and 9 squares at distances d, 2d and 3d.",
+    "experiment": "Experiment: change the masses and distances",
+    "experimentCaption": "The force given by the law, in newtons, for three real pairs.",
+    "scholiumTitle": "A tiny force",
+    "scholium": "Two students of 60 kg and 70 kg standing one metre apart attract each other with {force} N, which is the weight of {milligrams} milligrams. Gravity is the weakest of the fundamental forces; we only notice it because the Earth is so massive. That is why G was so hard to measure: in his 1798 experiment Cavendish measured the density of the Earth, from which G can be deduced <cavendish-1798></cavendish-1798>, more than a century after the Principia, and it is still the fundamental constant we know least precisely."
+  },
+  "law": {
+    "reading": "F equals G times m one times m two, divided by d squared",
+    "constant": "<em>G</em> is the universal gravitational constant: {value} N·m²/kg² <codata-2022></codata-2022>. It’s the same here, on the Moon and in the farthest galaxy."
+  },
+  "chapterThree": {
+    "term": "Weight:",
+    "definition": "the force with which a celestial body pulls on an object. It’s measured in newtons and depends on where you are. Mass, in kilograms, is the amount of matter and doesn’t change.",
+    "surface": "Apply the law to a body of mass <em>m</em> on the surface of a planet of mass <em>M</em> and radius <em>R</em>, and the force is <em>m</em> times a quantity that depends only on the planet. That quantity is the gravity at its surface, <em>g</em>:",
+    "reading": "g equals G times M, divided by R squared",
+    "earth": "For the Earth it comes to {gravity} m/s² <nasa-planetary-fact-sheet></nasa-planetary-fact-sheet>: every second, a falling body goes {kmh} km/h faster.",
+    "mass": "Notice something odd: the mass <em>m</em> of the falling body doesn’t appear in <em>g</em>. A heavy body feels more force, but it is also harder to accelerate, and the two effects cancel out. Without air, a feather and a hammer fall together. Galileo worked this out <galileo-discorsi></galileo-discorsi>; astronaut David Scott did it on the Moon in 1971, in front of the Apollo 15 cameras. <nasa-hammer-feather></nasa-hammer-feather>",
+    "experiment": "Experiment: your weight on other worlds",
+    "experimentCaption": "Gravity calculated from the mass and radius of each body. The balls fall in slow motion, in the same proportions as in reality."
+  },
+  "chapterFour": {
+    "term": "Orbit:",
+    "definition": "the path of a body that keeps falling towards another without ever reaching it, because it moves sideways fast enough for the ground to curve away beneath it.",
+    "cannon": "Newton imagined a cannon on top of a very tall mountain. The faster it fires, the farther the cannonball lands. But the Earth is round: if the cannonball goes fast enough, the ground curves away before it can touch it. It keeps falling, forever, around the planet. That is an orbit, and it’s how the Moon and satellites move. <newton-system-of-the-world></newton-system-of-the-world>",
+    "experiment": "Experiment: Newton’s cannon",
+    "experimentCaption": "Trajectory calculated step by step with the law of gravitation.",
+    "scholiumTitle": "Astronauts don’t float because there is no gravity",
+    "scholium": "At the International Space Station’s altitude of {altitude} km, gravity is still {gravity} m/s², {percent}% of what you feel on the ground. They float because the station and the astronauts fall together, like the cannonball: they are in orbit, in permanent free fall."
+  },
+  "chapterFive": {
+    "intro": "Newton’s big idea was that gravity is not something earthly: it is universal. To test it he did a calculation you can repeat: comparing the fall of an apple with that of the Moon. <newton-principia></newton-principia>",
+    "term": "Kepler’s third law:",
+    "definition": "the square of a planet’s period is proportional to the cube of the semi-major axis of its orbit, half its longest diameter. Kepler found it by measurement <kepler-harmonices-mundi></kepler-harmonices-mundi>; Newton derived it from his law of gravitation. Strictly, the denominator is G (M + m), but a planet’s mass is negligible next to the Sun’s.",
+    "reading": "T squared equals four pi squared times a cubed, divided by G times M",
+    "plate": "The Solar System out to Saturn. Each planet completes its orbit in the time the law dictates; distances are compressed to fit.",
+    "scholiumTitle": "A planet discovered with pencil and paper",
+    "scholium": "In 1846, Uranus wasn’t following the orbit the law predicted. Instead of doubting Newton, Le Verrier supposed another planet was pulling on it and calculated where it had to be. That same September night, Galle pointed his telescope there and found Neptune. <galle-1846></galle-1846>"
+  },
+  "energy": {
+    "kineticTerm": "Kinetic energy:",
+    "kineticDefinition": "the energy a body has because it is moving. It grows with mass and with the square of speed. <feynman-energy></feynman-energy>",
+    "kineticReading": "K equals one half of m times v squared",
+    "farAway": "The energy of being far away",
+    "potential": "Lifting a stone takes effort, and that effort is stored: if you let go, it comes back as motion. That is potential energy. For Newtonian gravity, with the Earth of mass <first>M</first> and a body of mass <second>m</second> at a distance <em>r</em> from its centre, it is:",
+    "potentialReading": "U equals minus G times M times m, divided by r",
+    "negative": "Why the minus sign? We choose it to be zero infinitely far away, where there is no attraction left. From there, with every step towards the Earth gravity does work in your favour and the energy drops below zero: it is negative. The closer, the more negative. To pull the bodies apart again you have to pay that energy back. At ground level, each kilogram sits {energy} million joules (MJ) below zero.",
+    "conserved": "What matters is that in an orbit or a fall, the sum of the two doesn’t change. Without friction, what the body loses in height it gains in speed. <feynman-energy></feynman-energy>",
+    "totalReading": "E equals K plus U, constant",
+    "constant": "constant",
+    "boundTerm": "Bound body:",
+    "boundDefinition": "one whose total energy is negative. It doesn’t have enough kinetic energy to pay for its potential: it can’t get away completely and is trapped in a closed orbit or falls back. With zero or positive energy, the body is free.",
+    "escapeHeading": "Escape speed",
+    "escapeLimit": "The limiting case is zero total energy: all the kinetic energy is spent just as the body reaches infinity. Per kilogram, <em>½ v² = G M / r</em>, and solving for v:",
+    "escapeReading": "v equals the square root of two times G times M, divided by r",
+    "escapeEarth": "For the Earth, from its surface, that comes to {escape} km/s. Notice that the body’s mass has disappeared: a feather and a rocket need the same speed. And it is √2 times the speed of a circular orbit at ground level, {circular} km/s, the threshold you saw with Newton’s cannon.",
+    "experiment": "Experiment: bound or free?",
+    "experimentCaption": "Energies of 1 kg thrown upwards from the Earth’s surface. Raise the speed until the total bar crosses zero.",
+    "scholiumTitle": "Escaping the Moon is much easier",
+    "scholium": "With its mass and radius, the Moon needs only {moonEscape} km/s to escape, compared with the Earth’s {earthEscape}. And a rocket doesn’t need to reach escape speed all at once: while its engines push, it keeps gaining energy. This same accounting of kinetic and potential energy is behind the graphs in <bookTwo>Book II</bookTwo>."
+  },
+  "history": {
+    "events": {
+      "kepler": "Johannes Kepler publishes his three laws of planetary motion: elliptical orbits, equal areas in equal times, and the relation between period and distance. He describes how planets move, but not why.",
+      "galileo": "Galileo Galilei publishes his studies of falling bodies: without air, all bodies fall with the same acceleration, whatever their mass.",
+      "newton": "Isaac Newton, back at Woolsthorpe to escape the plague, wonders whether the force that makes an apple fall could reach as far as the Moon. He compares the two accelerations.",
+      "halley": "Edmond Halley asks Newton what orbit a planet would follow if it were pulled by a force inversely proportional to the square of the distance. Newton answers that it would be an ellipse, and that he has calculated it.",
+      "principia": "The Philosophiæ Naturalis Principia Mathematica is published. The same law explains falling bodies, planetary orbits, tides and the paths of comets.",
+      "cavendish": "Henry Cavendish measures the attraction between lead balls in his laboratory with a torsion balance. He reports the density of the Earth, “weighing the Earth”; G was worked out from his measurement later, and did not appear as a named constant until the late 19th century.",
+      "leVerrier": "Urbain Le Verrier calculates, from irregularities in Uranus’s orbit, where an unknown planet must be. Johann Galle finds it within a degree: Neptune.",
+      "einstein": "Albert Einstein publishes general relativity, which explains gravity as the curvature of spacetime and resolves what Newton’s law couldn’t, such as the advance of Mercury’s orbit."
+    },
+    "scholiumTitle": "And the apple?",
+    "scholium": "The story of the apple isn’t a legend invented later: Newton himself told it, in old age, to his friend William Stukeley in 1726. <stukeley-memoirs></stukeley-memoirs> The apple tree at his home in Woolsthorpe is still alive."
+  },
+  "limits": {
+    "first": "Newton’s law doesn’t say what gravity is, only how strong it is. And it fails at the extremes: Mercury’s orbit advances 43 arcseconds per century more than it predicts, and the law gives only half the bending of starlight passing the Sun. Einstein’s general relativity solved both in 1915. <einstein-1915></einstein-1915>",
+    "second": "Even so, for almost everything that happens in the Solar System, from a falling apple to a space probe’s trajectory, Newton’s law is still enough. And it is enough for the problem that opens Book II too.",
+    "aside": "With two bodies, the law gives ellipses (or, if they escape, parabolas and hyperbolas). With three, chaos appears.",
+    "next": "Continue to Book II"
+  },
+  "mutualPull": {
+    "label": "Two bodies: B has {ratio} times the mass of A. The force arrows are equal; B’s acceleration is {ratio} times smaller.",
+    "accelerationA": "acceleration of A",
+    "accelerationB": "acceleration of B",
+    "mass": "Mass of B, as a multiple of A’s",
+    "noteEqual": "The force on A and the force on B are always the same size. What changes is the effect: with the same mass, both accelerate equally.",
+    "note": "The force on A and the force on B are always the same size. What changes is the effect: B, with {ratio} times the mass of A, accelerates {ratio} times less.",
+    "ask": "Why is the force the same on A and B when they accelerate differently?"
+  },
+  "forceLab": {
+    "scenario": "Scenario",
+    "massOf": "Mass of {name},",
+    "distance": "Distance between their centres",
+    "ask": "Why does doubling the distance cut the force to a quarter?",
+    "force": "Force of attraction",
+    "relative": "Compared with the starting case",
+    "curve": "Curve of force against distance. The distance is now {distance} times the starting distance, so the force is {force} times the starting force.",
+    "axis": "distance",
+    "caption": "Force against distance: at twice the distance, a quarter; at three times, a ninth."
+  },
+  "weightLab": {
+    "mass": "Your mass",
+    "table": "Gravity, weight and fall time on each world",
+    "world": "World",
+    "weight": "Your weight",
+    "feelsLike": "Feels like",
+    "note": "Your mass doesn’t change: it’s the amount of matter. Your weight does, because it’s the force with which each world pulls on you. Jupiter has no solid surface, so we measure at the height of its cloud tops.",
+    "ask": "Why doesn’t my mass change on other worlds when my weight does?",
+    "drop": "Drop a ball from {height} m on all four worlds at once. The fall is shown {slowdown} times slower; the times below are the real ones.",
+    "dropButton": "Drop"
+  },
+  "cannonLab": {
+    "speed": "Launch speed",
+    "circular": "<lead>{circular} km/s.</lead> Circular orbit: the cannonball falls exactly as much as the surface curves away.",
+    "elliptical": "<lead>Between {circular} and {escape} km/s.</lead> Elliptical orbit: it moves away and comes back past the mountain.",
+    "escape": "<lead>From {escape} km/s.</lead> Escape speed: it never comes back.",
+    "note": "The mountain is {height} km tall so that it shows up in the drawing; air is ignored. From the ground, a circular orbit needs 7.9 km/s and escape 11.2 km/s.",
+    "ask": "What is the difference between falling, orbiting and escaping in Newton’s cannon?",
+    "orbits": "At {speed} km/s the cannonball never lands: it circles the Earth.",
+    "escapes": "At {speed} km/s the cannonball exceeds escape speed: it leaves for good.",
+    "returns": "At {speed} km/s the cannonball leaves the drawing, climbs to a height of {altitude} km and passes the mountain again.",
+    "lands": "At {speed} km/s the cannonball lands {distance} km from the mountain."
+  },
+  "energyLab": {
+    "speed": "Launch speed",
+    "kinetic": "Kinetic",
+    "potential": "Potential",
+    "total": "Total",
+    "free": "At {speed} km/s the total energy is zero or positive: the body is free and leaves the Earth for good.",
+    "bound": "At {speed} km/s the total energy is negative: the body is bound to the Earth and sooner or later falls back.",
+    "label": "Energy per kilogram launched at {speed} km/s from the surface: kinetic {kinetic}, potential {potential} and total {total} megajoules.",
+    "circular": "<lead>{circular} km/s.</lead> Circular speed: at this speed, just above the ground, you orbit the Earth.",
+    "escape": "<lead>{escape} km/s.</lead> Escape speed: the total energy goes from negative to zero."
+  },
+  "moonTest": {
+    "label": "In one second, an apple at {appleRadii, plural, one {# Earth radius} other {# Earth radii}} from the Earth’s centre falls {appleFall} metres; the Moon, at {moonRadii} radii, falls {moonFall} millimetres: {ratio} times less.",
+    "caption": "In one second. The apple falls almost five metres; the Moon, barely a millimetre and a half towards the Earth. At this scale the Moon’s fall is a dot.",
+    "apple": "Apple",
+    "appleDistance": "{radii, plural, one {at # radius} other {at # radii}}",
+    "moonDistance": "at {radii} radii",
+    "appleFall": "{fall} m",
+    "moonFall": "{fall} mm",
+    "ratio": "{ratio} times less",
+    "second": "Fall in 1 second",
+    "prediction": "<lead>If the law is true,</lead> at 60 times the distance gravity should be 60² = 3600 times weaker than at the surface:",
+    "reading": "{surface} divided by {distance} squared, equals {predicted} metres per second squared",
+    "measured": "<lead>What the Moon shows.</lead> To complete its orbit in {period} days, the Moon must fall towards the Earth with an acceleration of <value>{measured} m/s²</value>.",
+    "verdict": "The two numbers agree almost exactly. The force that pulls on the apple is the same one that holds the Moon: it only weakens with the square of the distance. The small difference that remains has an explanation: the orbit isn’t a perfect circle, and the Earth and Moon both revolve around their common centre of mass."
+  },
+  "kepler": {
+    "caption": "Each planet’s period calculated from the law of gravitation and the Sun’s mass alone, next to the measured one.",
+    "planet": "Planet",
+    "distance": "Distance (AU)",
+    "calculated": "Calculated (days)",
+    "measured": "Measured (days)"
+  },
+  "solar": {
+    "label": "Model of the Solar System out to Saturn. Each planet moves at the speed the law of gravitation gives it: the farther from the Sun, the slower.",
+    "pause": "Pause the motion",
+    "play": "Start the motion"
+  },
+  "inverseSquare": {
+    "label": "A source at S sends out rays that pass through three screens at distances d, 2d and 3d. The same rays cover 1, 4 and 9 squares: the same influence spread over an ever larger area.",
+    "squares": "{count, plural, one {# square} other {# squares}}"
+  }
+}

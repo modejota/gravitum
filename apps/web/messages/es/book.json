@@ -1,0 +1,12 @@
+{
+  "figure": "Fig. {number}",
+  "chapter": "Capítulo {numeral}.",
+  "practicePrompt": "¿Lo has entendido?",
+  "practice": "Ponte a prueba",
+  "practiceChapter": "Ponme a prueba con el capítulo {numeral}, «{title}».",
+  "scholiumLabel": "Escolio: {title}",
+  "scholiumHeading": "Escolio. {title}.",
+  "explainScholium": "Explícame con otras palabras el escolio «{title}».",
+  "askAboutThis": "Pregunta sobre esto",
+  "definition": "Definición."
+}

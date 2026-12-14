@@ -1,0 +1,41 @@
+{
+  "kicker": "An interactive book on Newton's gravitation and the three-body problem",
+  "proposition": {
+    "label": "Proposition.",
+    "statement": "Any two bodies attract each other with a force proportional to the product of their masses and inversely proportional to the square of the distance between them."
+  },
+  "formula": {
+    "spoken": "F equals G times m one times m two, divided by d squared"
+  },
+  "terms": {
+    "force": "the force pulling the two bodies together",
+    "constant": "the gravitational constant, the same everywhere in the universe",
+    "masses": "their masses: double the mass, double the force",
+    "distance": "the distance between them: twice as far, a quarter of the force"
+  },
+  "appleCaption": "The apple falls from A to B, onto Newton. Marked at equal intervals of time, it covers 1, 4, 9, 16 and 25 times the first distance: it falls faster and faster, because the Earth never stops pulling.",
+  "applePlate": {
+    "label": "Engraving: Newton, sitting under an apple tree, watches an apple fall. Its positions at equal intervals of time are spaced further and further apart, because it falls faster and faster."
+  },
+  "contents": "Contents",
+  "bookOne": {
+    "title": "Book I. Gravity, step by step",
+    "summary": "Change masses and distances, measure the force and fire a cannon until it goes into orbit. No physics needed."
+  },
+  "gists": {
+    "chapter-1": "everything with mass pulls on everything else, at a distance and never pushing away",
+    "chapter-2": "twice the mass, twice the force; twice the distance, a quarter of it",
+    "chapter-3": "your weight changes with where you are; your mass does not",
+    "chapter-4": "a cannon at just the right speed never reaches the ground",
+    "chapter-5": "the apple and the Moon fall by the same law, and it sets each planet's year",
+    "energy": "when a body is trapped and when it escapes",
+    "history": "from Kepler and Galileo to Newton and Einstein",
+    "limits": "where the law fails and why it nearly always suffices"
+  },
+  "openBookOne": "Open Book I",
+  "bookTwo": {
+    "title": "Book II. The three-body problem",
+    "summary": "With two bodies, Newton's law has an exact solution: an ellipse. With three there is no general formula, yet some precise starting points repeat forever. The book shows six of them, from 1772 to 2013, simulated live."
+  },
+  "openBookTwo": "Open Book II"
+}
