@@ -1,0 +1,15 @@
+{
+  "rate_limited": "Too many questions in a row. Wait a moment.",
+  "rate_limited_wait": "Too many questions in a row. Try again in {seconds, plural, one {# second} other {# seconds}}.",
+  "overloaded": "The model is overloaded. Try again in a few seconds.",
+  "unauthorized": "The tutor can’t reach the model. Check the server configuration.",
+  "bad_request": "The model didn’t accept the request.",
+  "unavailable": "Can’t connect to the tutor.",
+  "failed": "The tutor failed unexpectedly.",
+  "quota_exhausted": "You’ve used up your tutor allowance. It renews when the window ends.",
+  "global_quota_exhausted": "The tutor has reached its usage limit for today. Come back tomorrow.",
+  "not_configured": "This environment runs without AI: no model is connected, so the tutor can’t answer. If you need it, contact technical support.",
+  "tampered": "The conversation doesn’t match the one the server saved. Start a new one.",
+  "classification_failed": "The explanation couldn’t be classified.",
+  "too_large": "The conversation is too long. Start a new one."
+}

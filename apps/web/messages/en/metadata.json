@@ -1,0 +1,25 @@
+{
+  "site": {
+    "description": "Learn the law of universal gravitation and explore periodic orbits of three bodies."
+  },
+  "home": {
+    "title": "Gravitum · The law of universal gravitation",
+    "description": "Learn Newton’s law of universal gravitation and explore periodic orbits of three bodies."
+  },
+  "gravity": {
+    "title": "Gravity, step by step",
+    "description": "Newton’s law of universal gravitation explained with interactive experiments: mass, distance, weight, orbits and planets."
+  },
+  "orbits": {
+    "title": "The three-body problem",
+    "description": "Six periodic solutions to the three-body problem, computed in your browser."
+  },
+  "explorer": {
+    "title": "Find your own orbit",
+    "description": "Try starting velocities until three bodies repeat their motion, as in the 2013 search."
+  },
+  "bibliography": {
+    "title": "Bibliography",
+    "description": "The works, papers and databases behind Gravitum’s explanations."
+  }
+}

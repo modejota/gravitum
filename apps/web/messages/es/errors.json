@@ -1,0 +1,15 @@
+{
+  "rate_limited": "Demasiadas preguntas seguidas. Espera un momento.",
+  "rate_limited_wait": "Demasiadas preguntas seguidas. Vuelve a intentarlo en {seconds, plural, one {# segundo} other {# segundos}}.",
+  "overloaded": "El modelo está saturado. Inténtalo de nuevo en unos segundos.",
+  "unauthorized": "El tutor no tiene acceso al modelo. Revisa la configuración del servidor.",
+  "bad_request": "El modelo no ha aceptado la petición.",
+  "unavailable": "No se puede conectar con el tutor.",
+  "failed": "El tutor ha fallado de forma inesperada.",
+  "quota_exhausted": "Has agotado tu cupo del tutor. Se renueva al terminar la ventana.",
+  "global_quota_exhausted": "El tutor ha llegado a su límite de uso de hoy. Vuelve mañana.",
+  "not_configured": "Este entorno funciona sin IA: no hay ningún modelo conectado, así que el tutor no puede responder. Si lo necesitas, contacta con el soporte técnico.",
+  "tampered": "La conversación no coincide con la que guardó el servidor. Empieza una nueva.",
+  "classification_failed": "No se pudo clasificar la explicación.",
+  "too_large": "La conversación es demasiado larga. Empieza una nueva."
+}

@@ -1,0 +1,25 @@
+{
+  "site": {
+    "description": "Aprende la ley de gravitación universal y explora órbitas periódicas de tres cuerpos."
+  },
+  "home": {
+    "title": "Gravitum · La ley de la gravitación universal",
+    "description": "Aprende la ley de gravitación universal de Newton y explora órbitas periódicas de tres cuerpos."
+  },
+  "gravity": {
+    "title": "La gravedad, paso a paso",
+    "description": "La ley de gravitación universal de Newton explicada con experimentos interactivos: masa, distancia, peso, órbitas y planetas."
+  },
+  "orbits": {
+    "title": "El problema de los tres cuerpos",
+    "description": "Seis soluciones periódicas del problema de los tres cuerpos, calculadas en tu navegador."
+  },
+  "explorer": {
+    "title": "Busca tu propia órbita",
+    "description": "Prueba velocidades iniciales hasta que tres cuerpos repitan su movimiento, como en la búsqueda de 2013."
+  },
+  "bibliography": {
+    "title": "Bibliografía",
+    "description": "Las obras, artículos y bases de datos en las que se apoyan las explicaciones de Gravitum."
+  }
+}

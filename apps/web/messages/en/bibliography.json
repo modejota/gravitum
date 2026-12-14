@@ -1,0 +1,40 @@
+{
+  "title": "Bibliography",
+  "intro": "The works both books draw on, from Newton’s Principia to the papers that published each orbit.",
+  "topics": {
+    "gravitation": "The law of gravitation",
+    "three-body": "The three-body problem",
+    "data": "Data and constants"
+  },
+  "sources": "Sources",
+  "fullBibliography": "Full bibliography",
+  "sourceNumber": "Source {number}",
+  "quotedTitle": "“{title}”",
+  "published": {
+    "newton-principia": "London, 1687. English translation by I. B. Cohen and A. Whitman: The Principia, University of California Press, 1999",
+    "newton-system-of-the-world": "London, 1728 (written around 1685)",
+    "feynman-gravitation": "vol. I, ch. 7: “The Theory of Gravitation”. Addison-Wesley, 1963",
+    "feynman-energy": "vol. I, ch. 13: “Work and Potential Energy (A)”. Addison-Wesley, 1963",
+    "galileo-discorsi": "Leiden, 1638",
+    "kepler-astronomia-nova": "Heidelberg, 1609",
+    "kepler-harmonices-mundi": "Linz, 1619",
+    "cavendish-1798": "Philosophical Transactions of the Royal Society 88, 469–526 (1798)",
+    "stukeley-memoirs": "Manuscript, 1752. Royal Society, MS/142; digital edition by the Newton Project",
+    "galle-1846": "Monthly Notices of the Royal Astronomical Society 7, 153 (1846)",
+    "einstein-1915": "Sitzungsberichte der Königlich Preußischen Akademie der Wissenschaften, 831–839 (1915)",
+    "codata-2022": "Reviews of Modern Physics 97, 025002 (2025)",
+    "nasa-planetary-fact-sheet": "NASA Goddard Space Flight Center, NSSDC",
+    "nasa-hammer-feather": "NASA Goddard Space Flight Center, NSSDC",
+    "nasa-lagrange-points": "NASA",
+    "euler-1767": "Novi Commentarii academiae scientiarum Petropolitanae 11, 144–151 (1767)",
+    "lagrange-1772": "Prix de l'Académie royale des sciences de Paris, 1772. In Œuvres de Lagrange, vol. 6",
+    "poincare-1890": "Acta Mathematica 13, 1–270 (1890)",
+    "sundman-1912": "Acta Mathematica 36, 105–179 (1912)",
+    "yoshida-1990": "Physics Letters A 150, 262–268 (1990)",
+    "moore-1993": "Physical Review Letters 70, 3675–3679 (1993)",
+    "chenciner-montgomery-2000": "Annals of Mathematics 152, 881–901 (2000)",
+    "suvakov-dmitrasinovic-2013": "Physical Review Letters 110, 114301 (2013)",
+    "musielak-quarles-2014": "Reports on Progress in Physics 77, 065901 (2014)",
+    "li-liao-2017": "Science China Physics, Mechanics & Astronomy 60, 129511 (2017)"
+  }
+}

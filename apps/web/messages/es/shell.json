@@ -1,0 +1,26 @@
+{
+  "skipToContent": "Saltar al contenido",
+  "nav": {
+    "label": "Libros",
+    "gravity": "Libro I · La gravedad",
+    "orbits": "Libro II · Tres cuerpos",
+    "bibliography": "Bibliografía"
+  },
+  "settings": {
+    "open": "Ajustes",
+    "title": "Ajustes",
+    "language": "Idioma",
+    "languages": {
+      "en": "English",
+      "es": "Español"
+    },
+    "predictions": "Predecir antes de ver",
+    "predictionsHint": "Haz una apuesta antes de que se muestre cada resultado. Desactívalo para leer el contenido de seguido."
+  },
+  "notFound": {
+    "title": "Esta página no existe",
+    "body": "Puede que el enlace tenga una errata. Vuelve al índice.",
+    "home": "Volver al índice",
+    "orbits": "o ver las órbitas del libro II"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "skipToContent": "Skip to content",
+  "nav": {
+    "label": "Books",
+    "gravity": "Book I · Gravity",
+    "orbits": "Book II · Three bodies",
+    "bibliography": "Bibliography"
+  },
+  "settings": {
+    "open": "Settings",
+    "title": "Settings",
+    "language": "Language",
+    "languages": {
+      "en": "English",
+      "es": "Español"
+    },
+    "predictions": "Predict before seeing",
+    "predictionsHint": "Make a guess before each result is revealed. Turn it off to read the content straight through."
+  },
+  "notFound": {
+    "title": "This page doesn’t exist",
+    "body": "The link may have a typo. Head back to the contents.",
+    "home": "Back to the contents",
+    "orbits": "or see the orbits in Book II"
+  }
+}

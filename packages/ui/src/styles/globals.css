@@ -27,6 +27,8 @@
   --color-plate: var(--plate);
   --color-ink: var(--ink);
   --color-rubric: var(--rubric);
+  --color-body-first: var(--body-first);
+  --color-body-second: var(--body-second);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -43,6 +45,8 @@
   --plate: #e9e2d0;
   --ink: #1c1915;
   --rubric: #9a2f1f;
+  --body-first: #34506b;
+  --body-second: #7a4e0f;
   --background: var(--paper);
   --foreground: var(--ink);
   --card: var(--plate);
@@ -81,7 +85,31 @@
 
   .falling-apple {
     transform-box: fill-box;
-    animation: apple-fall 5.5s infinite;
+    animation: apple-fall 5.5s 2;
+  }
+
+  .dropping-ball {
+    animation-name: drop;
+    animation-duration: var(--requested-duration);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+    animation-fill-mode: forwards;
+  }
+
+  .falling-toward {
+    transform-box: fill-box;
+    animation: fall-toward 0.9s cubic-bezier(0.333, 0, 0.667, 0.333) 1.2s forwards;
+  }
+
+  @keyframes fall-toward {
+    to {
+      transform: translate(var(--fall-x), var(--fall-y));
+    }
+  }
+
+  @keyframes drop {
+    to {
+      transform: translateY(11.5rem);
+    }
   }
 
   @keyframes engrave {
@@ -140,6 +168,10 @@
     @apply outline-2 outline-offset-2 outline-current;
   }
 
+  main:focus-visible {
+    outline: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -149,5 +181,50 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+
+    .requested-motion {
+      animation-duration: var(--requested-duration, 2.6s) !important;
+    }
+  }
+}
+
+@layer components {
+  .tutor-highlight {
+    animation: tutor-highlight 2.4s var(--ease-out-expo);
+  }
+
+  @keyframes tutor-highlight {
+    0%,
+    60% {
+      outline: 3px solid var(--rubric);
+      outline-offset: 8px;
+    }
+
+    100% {
+      outline: 3px solid transparent;
+      outline-offset: 8px;
+    }
+  }
+}
+
+@layer components {
+  .tutor-quota {
+    appearance: none;
+    background: var(--plate);
+    border: 0;
+  }
+
+  .tutor-quota::-webkit-meter-bar {
+    background: var(--plate);
+    border: 0;
+    border-radius: 0;
+  }
+
+  .tutor-quota::-webkit-meter-optimum-value {
+    background: var(--ink);
+  }
+
+  .tutor-quota::-moz-meter-bar {
+    background: var(--ink);
   }
 }
