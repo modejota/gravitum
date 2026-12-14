@@ -29,5 +29,10 @@
     "retry": "Try again",
     "home": "Back to the contents"
   },
+  "easterEgg": {
+    "title": "You found the Easter egg",
+    "body": "Hey, you found the Easter egg of this app, made for the BinPar technical interview. I hope you are enjoying learning about gravity.",
+    "close": "Back to the books"
+  },
   "stageUnavailable": "The 3D scene couldn’t open on this device. The rest of the chapter is still available."
 }

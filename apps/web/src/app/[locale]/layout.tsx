@@ -6,6 +6,7 @@ import { getTranslations } from 'next-intl/server'
 import { EB_Garamond, Geist_Mono, IM_Fell_English } from 'next/font/google'
 import { notFound } from 'next/navigation'
 
+import { KonamiEgg } from '#/features/shell/konami-egg.tsx'
 import { SiteHeader } from '#/features/shell/site-header.tsx'
 import { TutorProvider } from '#/features/tutor/tutor-provider.tsx'
 import { routing } from '#/i18n/routing.ts'
@@ -50,6 +51,7 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[lo
             <TutorProvider>
               <SiteHeader />
               {children}
+              <KonamiEgg />
             </TutorProvider>
           </TooltipProvider>
         </NextIntlClientProvider>

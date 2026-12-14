@@ -28,6 +28,22 @@
     }
   }
 
+  .egg-orbit {
+    transform-origin: 0 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: egg-orbit var(--period) linear infinite;
+    }
+  }
+
+  .egg-orbit-inner {
+    --period: 3s;
+  }
+
+  .egg-orbit-outer {
+    --period: 7.05s;
+  }
+
   .tutor-highlight {
     animation: tutor-highlight 2.4s var(--ease-out-expo);
   }
@@ -92,6 +108,12 @@
     100% {
       transform: translateY(0);
       opacity: 1;
+    }
+  }
+
+  @keyframes egg-orbit {
+    to {
+      transform: rotate(360deg);
     }
   }
 

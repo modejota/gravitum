@@ -29,5 +29,10 @@
     "retry": "Reintentar",
     "home": "Volver al índice"
   },
+  "easterEgg": {
+    "title": "Has encontrado el huevo de Pascua",
+    "body": "Eh, has encontrado el huevo de Pascua de esta aplicación, hecha para la prueba técnica de BinPar. Espero que estés disfrutando de aprender sobre la gravedad.",
+    "close": "Volver a los libros"
+  },
   "stageUnavailable": "La escena 3D no se pudo abrir en este dispositivo. El resto del capítulo sigue disponible."
 }
