@@ -1,0 +1,117 @@
+{
+  "launcher": {
+    "title": "Pregunta al tutor (Alt+T)",
+    "label": "Pregunta al tutor",
+    "noAi": "sin IA"
+  },
+  "panel": {
+    "title": "Tutor IA",
+    "newConversation": "Nueva conversación",
+    "close": "Cerrar el tutor",
+    "log": "Conversación con el tutor",
+    "thinking": "El tutor está pensando…",
+    "acting": "El tutor está manejando la página…",
+    "noAi": {
+      "title": "Modo sin IA",
+      "body": "Este entorno no tiene ningún modelo de IA conectado, así que el tutor no responderá a tus preguntas. Si lo necesitas, contacta con el soporte técnico."
+    },
+    "practiceThisPage": "Ponte a prueba con esta página",
+    "welcome": "Pregúntame lo que no te haya quedado claro de esta página. Puedo mover los experimentos, llevarte a un capítulo o ponerte a prueba.",
+    "you": "Tú:",
+    "tutorSays": "Tutor:",
+    "yourQuestion": "Tu pregunta",
+    "placeholder": "Escribe tu pregunta…",
+    "stop": "Parar",
+    "send": "Enviar",
+    "history": {
+      "open": "Historial",
+      "title": "Conversaciones anteriores",
+      "empty": "Todavía no hay conversaciones guardadas.",
+      "delete": "Eliminar la conversación «{title}»"
+    }
+  },
+  "mastery": {
+    "summary": "Tu progreso: {mastered} de {total} conceptos dominados",
+    "concepts": {
+      "mutual-attraction": "Atracción mutua",
+      "mass": "Masa",
+      "inverse-square": "Inverso del cuadrado",
+      "orbit": "Órbitas",
+      "kepler": "Leyes de Kepler",
+      "energy": "Energía",
+      "two-body": "Dos cuerpos",
+      "superposition": "Superposición",
+      "conservation": "Conservación",
+      "chaos": "Caos",
+      "stability": "Estabilidad",
+      "periodic-orbit": "Órbitas periódicas"
+    }
+  },
+  "quota": {
+    "used": "Has usado el {ratio, number, percent} de tu cupo del tutor.",
+    "spent": "Has agotado tu cupo del tutor.",
+    "renews": "Se renueva a las {time}."
+  },
+  "quiz": {
+    "label": "Cuestionario",
+    "title": "Ponte a prueba",
+    "answerIs": "La respuesta es «{answer}».",
+    "nothingToPredict": "Con el laboratorio en su estado inicial no hay nada que predecir.",
+    "tryInLab": "Compruébalo en el laboratorio",
+    "openBook": "Abre el libro I para comprobarlo en su laboratorio.",
+    "timesUnit": "veces",
+    "notANumber": "Escribe un número, por ejemplo 0,25 o 6,7e-11.",
+    "newtonSays": "Según la ley de Newton: {value} {unit}.",
+    "yourAnswer": "Tu respuesta",
+    "check": "Comprobar",
+    "unreviewed": "No he podido revisar tu explicación ahora. Inténtalo más tarde.",
+    "explainInYourWords": "Explícalo con tus palabras",
+    "reviewing": "Revisando…",
+    "send": "Enviar",
+    "correct": "Correcto.",
+    "incorrect": "No exactamente."
+  },
+  "actions": {
+    "goToChapter": "Te lleva a «{title}»",
+    "highlight": "Te señala algo en la página",
+    "setLab": "Ajusta {lab}",
+    "runExperiment": "Ejecuta {lab} y mide el resultado",
+    "openOrbit": "Abre la órbita {name}"
+  },
+  "labs": {
+    "mutual-pull": "la figura 1, la atracción mutua",
+    "force-lab": "la figura 3, masas y distancias",
+    "weight-elsewhere": "la figura 4, tu peso en otros mundos",
+    "cannon-lab": "la figura 5, el cañón de Newton"
+  },
+  "suggestions": {
+    "practice": "Ponme a prueba",
+    "generalLearn": "¿Qué voy a aprender aquí?",
+    "generalFall": "¿Por qué caen las cosas?",
+    "generalThreeBody": "¿Qué es el problema de los tres cuerpos?",
+    "chapter1Earth": "¿Por qué no notamos que atraemos a la Tierra?",
+    "chapter1Bigger": "¿Atrae más el cuerpo grande que el pequeño?",
+    "chapter2Distance": "¿Qué pasa con la fuerza si duplico la distancia?",
+    "chapter2Mass": "¿Y si duplico una de las masas?",
+    "chapter3MassWeight": "¿Qué diferencia hay entre masa y peso?",
+    "chapter3Feather": "¿Por qué caen igual una pluma y una piedra?",
+    "chapter4Moon": "¿Por qué la Luna no se cae sobre la Tierra?",
+    "chapter4Cannon": "Enséñamelo con el cañón de Newton",
+    "chapter5Neptune": "¿Cómo se descubrió Neptuno con papel y lápiz?",
+    "chapter5Kepler": "¿Qué dicen las leyes de Kepler?",
+    "energyNegative": "¿Por qué la energía potencial es negativa?",
+    "energyEscape": "¿Cómo se calcula la velocidad de escape?",
+    "historyNewton": "¿Cómo llegó Newton a su ley?",
+    "historyKepler": "¿Qué papel tuvo Kepler?",
+    "limitsWhere": "¿Dónde falla la ley de Newton?",
+    "limitsEinstein": "¿Qué aporta la relatividad de Einstein?",
+    "threeBodyHard": "¿Por qué tres cuerpos son tan difíciles?",
+    "threeBodyPeriodic": "¿Qué es una órbita periódica?",
+    "threeBodyFirst": "¿Qué órbita me recomiendas mirar primero?",
+    "explorerSearch": "¿Cómo busco una órbita que se repita?",
+    "explorerError": "¿Qué significa que el error baje?",
+    "explorerRare": "¿Por qué casi ninguna prueba cierra?",
+    "orbitSpecial": "¿Qué tiene de especial la órbita {name}?",
+    "orbitNudge": "¿Por qué un empujón mínimo lo cambia todo?"
+  }
+}

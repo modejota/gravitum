@@ -1,0 +1,117 @@
+{
+  "launcher": {
+    "title": "Ask the tutor (Alt+T)",
+    "label": "Ask the tutor",
+    "noAi": "no AI"
+  },
+  "panel": {
+    "title": "AI tutor",
+    "newConversation": "New conversation",
+    "close": "Close the tutor",
+    "log": "Conversation with the tutor",
+    "thinking": "The tutor is thinking…",
+    "acting": "The tutor is working the page…",
+    "noAi": {
+      "title": "No-AI mode",
+      "body": "This environment has no AI model connected, so the tutor won’t answer your questions. If you need it, contact technical support."
+    },
+    "practiceThisPage": "Test yourself on this page",
+    "welcome": "Ask me anything on this page that isn’t clear. I can move the experiments, take you to a chapter, or quiz you.",
+    "you": "You:",
+    "tutorSays": "Tutor:",
+    "yourQuestion": "Your question",
+    "placeholder": "Type your question…",
+    "stop": "Stop",
+    "send": "Send",
+    "history": {
+      "open": "History",
+      "title": "Past conversations",
+      "empty": "No saved conversations yet.",
+      "delete": "Delete the conversation “{title}”"
+    }
+  },
+  "mastery": {
+    "summary": "Your progress: {mastered} of {total} concepts mastered",
+    "concepts": {
+      "mutual-attraction": "Mutual attraction",
+      "mass": "Mass",
+      "inverse-square": "Inverse square",
+      "orbit": "Orbits",
+      "kepler": "Kepler’s laws",
+      "energy": "Energy",
+      "two-body": "Two bodies",
+      "superposition": "Superposition",
+      "conservation": "Conservation",
+      "chaos": "Chaos",
+      "stability": "Stability",
+      "periodic-orbit": "Periodic orbits"
+    }
+  },
+  "quota": {
+    "used": "You’ve used {ratio, number, percent} of your tutor allowance.",
+    "spent": "You’ve used up your tutor allowance.",
+    "renews": "It renews at {time}."
+  },
+  "quiz": {
+    "label": "Quiz",
+    "title": "Test yourself",
+    "answerIs": "The answer is “{answer}”.",
+    "nothingToPredict": "With the lab in its starting state there’s nothing to predict.",
+    "tryInLab": "Try it in the lab",
+    "openBook": "Open Book I to try it in its lab.",
+    "timesUnit": "times",
+    "notANumber": "Enter a number, for example 0.25 or 6.7e-11.",
+    "newtonSays": "By Newton’s law: {value} {unit}.",
+    "yourAnswer": "Your answer",
+    "check": "Check",
+    "unreviewed": "I couldn’t review your explanation right now. Try again later.",
+    "explainInYourWords": "Explain it in your own words",
+    "reviewing": "Reviewing…",
+    "send": "Send",
+    "correct": "Correct.",
+    "incorrect": "Not quite."
+  },
+  "actions": {
+    "goToChapter": "Takes you to “{title}”",
+    "highlight": "Points something out on the page",
+    "setLab": "Adjusts {lab}",
+    "runExperiment": "Runs {lab} and measures the result",
+    "openOrbit": "Opens the {name} orbit"
+  },
+  "labs": {
+    "mutual-pull": "figure 1, mutual attraction",
+    "force-lab": "figure 3, masses and distances",
+    "weight-elsewhere": "figure 4, your weight on other worlds",
+    "cannon-lab": "figure 5, Newton’s cannon"
+  },
+  "suggestions": {
+    "practice": "Quiz me",
+    "generalLearn": "What am I going to learn here?",
+    "generalFall": "Why do things fall?",
+    "generalThreeBody": "What is the three-body problem?",
+    "chapter1Earth": "Why don’t we notice that we pull on the Earth?",
+    "chapter1Bigger": "Does the big body pull harder than the small one?",
+    "chapter2Distance": "What happens to the force if I double the distance?",
+    "chapter2Mass": "And if I double one of the masses?",
+    "chapter3MassWeight": "What’s the difference between mass and weight?",
+    "chapter3Feather": "Why do a feather and a stone fall the same way?",
+    "chapter4Moon": "Why doesn’t the Moon fall onto the Earth?",
+    "chapter4Cannon": "Show me with Newton’s cannon",
+    "chapter5Neptune": "How was Neptune found with pencil and paper?",
+    "chapter5Kepler": "What do Kepler’s laws say?",
+    "energyNegative": "Why is potential energy negative?",
+    "energyEscape": "How do you calculate escape velocity?",
+    "historyNewton": "How did Newton arrive at his law?",
+    "historyKepler": "What part did Kepler play?",
+    "limitsWhere": "Where does Newton’s law fail?",
+    "limitsEinstein": "What does Einstein’s relativity add?",
+    "threeBodyHard": "Why are three bodies so hard?",
+    "threeBodyPeriodic": "What is a periodic orbit?",
+    "threeBodyFirst": "Which orbit should I look at first?",
+    "explorerSearch": "How do I search for an orbit that repeats?",
+    "explorerError": "What does it mean when the error drops?",
+    "explorerRare": "Why does almost no attempt close?",
+    "orbitSpecial": "What’s special about the {name} orbit?",
+    "orbitNudge": "Why does the tiniest nudge change everything?"
+  }
+}
