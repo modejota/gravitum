@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280, height=720" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --paper: #f0ebe0;
+        --ink: #1c1a16;
+        --rubric: #9b2c1f;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        background: var(--paper);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        font-family: 'EB Garamond', serif;
+      }
+      #ground {
+        position: absolute;
+        inset: 0;
+        background: var(--paper);
+      }
+      .shot {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1280px;
+        height: 720px;
+        object-fit: cover;
+        z-index: 1;
+      }
+      #dip {
+        position: absolute;
+        inset: 0;
+        background: var(--paper);
+        opacity: 0;
+        z-index: 5;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="45" data-width="1280" data-height="720">
+      <div id="ground"></div>
+
+      <div
+        id="intro"
+        data-composition-id="intro"
+        data-composition-src="compositions/intro.html"
+        data-start="0"
+        data-duration="2.6"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1280"
+        data-height="720"
+      ></div>
+
+      <video
+        id="v-home"
+        class="clip shot"
+        src="assets/home.webm"
+        muted
+        playsinline
+        data-start="2.6"
+        data-duration="3.4"
+        data-media-start="1.4"
+        data-track-index="1"
+      ></video>
+      <video
+        id="v-lab"
+        class="clip shot"
+        src="assets/lab.webm"
+        muted
+        playsinline
+        data-start="6"
+        data-duration="4.6"
+        data-media-start="2.7"
+        data-track-index="1"
+      ></video>
+      <video
+        id="v-tutor"
+        class="clip shot"
+        src="assets/tutor.webm"
+        muted
+        playsinline
+        data-start="10.6"
+        data-duration="4.6"
+        data-media-start="3.9"
+        data-track-index="1"
+      ></video>
+      <video
+        id="v-book2"
+        class="clip shot"
+        src="assets/book2.webm"
+        muted
+        playsinline
+        data-start="15.2"
+        data-duration="4"
+        data-media-start="1.5"
+        data-track-index="1"
+      ></video>
+      <video
+        id="v-gallery"
+        class="clip shot"
+        src="assets/gallery.webm"
+        muted
+        playsinline
+        data-start="19.2"
+        data-duration="5.4"
+        data-media-start="2.4"
+        data-track-index="1"
+      ></video>
+      <video
+        id="v-goggles"
+        class="clip shot"
+        src="assets/goggles.webm"
+        muted
+        playsinline
+        data-start="24.6"
+        data-duration="3.2"
+        data-media-start="2.05"
+        data-track-index="1"
+      ></video>
+      <video
+        id="v-nudge"
+        class="clip shot"
+        src="assets/nudge.webm"
+        muted
+        playsinline
+        data-start="27.8"
+        data-duration="6.4"
+        data-media-start="2.5"
+        data-track-index="1"
+      ></video>
+      <video
+        id="v-explorer"
+        class="clip shot"
+        src="assets/explorer.webm"
+        muted
+        playsinline
+        data-start="34.2"
+        data-duration="3.8"
+        data-media-start="2.1"
+        data-track-index="1"
+      ></video>
+      <video
+        id="v-bibliography"
+        class="clip shot"
+        src="assets/bibliography.webm"
+        muted
+        playsinline
+        data-start="38"
+        data-duration="4"
+        data-media-start="1.4"
+        data-track-index="1"
+      ></video>
+
+      <div
+        id="captions"
+        data-composition-id="captions"
+        data-composition-src="compositions/captions.html"
+        data-start="2.6"
+        data-duration="39.4"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1280"
+        data-height="720"
+        style="z-index: 4"
+      ></div>
+
+      <div
+        id="outro"
+        data-composition-id="outro"
+        data-composition-src="compositions/outro.html"
+        data-start="42"
+        data-duration="3"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1280"
+        data-height="720"
+      ></div>
+
+      <div id="dip"></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true })
+      ;[2.6, 6, 10.6, 15.2, 19.2, 24.6, 27.8, 34.2, 38, 42].forEach(cut => {
+        tl.fromTo(
+          '#dip',
+          { opacity: 0 },
+          { opacity: 1, duration: 0.14, ease: 'power1.in', immediateRender: false },
+          cut - 0.14,
+        )
+        tl.fromTo(
+          '#dip',
+          { opacity: 1 },
+          { opacity: 0, duration: 0.22, ease: 'power2.out', immediateRender: false },
+          cut,
+        )
+      })
+      window.__timelines['main'] = tl
+    </script>
+  </body>
+</html>

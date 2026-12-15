@@ -12,3 +12,5 @@ next-env.d.ts
 .DS_Store
 .features-gen
 .impeccable
+docs/media/showcase/assets
+docs/media/showcase/.hyperframes

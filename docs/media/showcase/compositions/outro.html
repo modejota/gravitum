@@ -1,0 +1,66 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #f0ebe0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'EB Garamond', serif;
+      color: #1c1a16;
+    }
+    #outro-formula {
+      font-size: 64px;
+      font-style: italic;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    #outro-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 48px;
+      line-height: 1.05;
+    }
+    #outro-frac span:first-child {
+      border-bottom: 2px solid #1c1a16;
+      padding: 0 8px 4px;
+    }
+    #outro-frac span:last-child {
+      padding-top: 4px;
+    }
+    #outro-title {
+      font-size: 34px;
+      letter-spacing: 0.28em;
+      margin: 34px -0.28em 0 0;
+    }
+    #outro-credit {
+      font-size: 24px;
+      font-style: italic;
+      color: #5e574b;
+      margin-top: 14px;
+    }
+  </style>
+  <div id="root" data-composition-id="outro" data-width="1280" data-height="720">
+    <div id="outro-formula">
+      <span>F = G</span><span id="outro-frac"><span>m₁ m₂</span><span>d²</span></span>
+    </div>
+    <p id="outro-title">GRAVITUM</p>
+    <p id="outro-credit">Made for the BinPar technical interview</p>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true })
+    tl.fromTo(
+      '#outro-formula',
+      { opacity: 0, scale: 0.96 },
+      { opacity: 1, scale: 1, duration: 0.7, ease: 'power3.out' },
+      0.05,
+    )
+    tl.fromTo('#outro-title', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 0.2)
+    tl.fromTo('#outro-credit', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 0.3)
+    window.__timelines['outro'] = tl
+  </script>
+</template>

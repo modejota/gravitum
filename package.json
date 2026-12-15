@@ -19,7 +19,9 @@
     "eval:scope": "pnpm --filter @gravitum/ai eval:scope",
     "eval:classify": "pnpm --filter @gravitum/ai eval:classify",
     "test:redis": "node apps/api/scripts/test-redis.ts",
-    "test:coverage": "vitest run --coverage --project api --project ai"
+    "test:coverage": "vitest run --coverage --project api --project ai",
+    "showcase:record": "pnpm --filter @gravitum/web showcase:record",
+    "showcase:render": "pnpm dlx hyperframes@0.10.46 render docs/media/showcase --fps 25 --crf 23 --video-frame-format png -o docs/media/showcase.mp4"
   },
   "devDependencies": {
     "@commitlint/cli": "catalog:",
