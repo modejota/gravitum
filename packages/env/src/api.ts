@@ -44,6 +44,7 @@ export function parseApiEnv(runtimeEnv: Record<string, string | undefined> = pro
       AI_STALL_TIMEOUT_MS: DURATION_MS.default(20_000),
       AI_TURN_TIMEOUT_MS: DURATION_MS.default(150_000),
       REDIS_URL: z.url().optional(),
+      TEST_REDIS_URL: z.url().optional(),
       TRUST_PROXY: z.string().min(1).default('loopback, uniquelocal'),
       TUTOR_SEAL_SECRET: SEAL_SECRET.optional(),
       TUTOR_SEAL_KEY_ID: SEAL_KEY_ID.default('k1'),

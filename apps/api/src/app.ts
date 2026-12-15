@@ -8,11 +8,11 @@ import { Scalar } from '@scalar/hono-api-reference'
 import { logger } from 'hono/logger'
 import { requestId } from 'hono/request-id'
 import { secureHeaders } from 'hono/secure-headers'
-import { Redis } from 'ioredis'
 import type { Logger } from 'pino'
 
 import { createConversationSeal, type SealKeys } from '#/tutor/conversation-seal.ts'
 import { createLogger } from '#/tutor/logging.ts'
+import { createRedisClient } from '#/tutor/redis-client.ts'
 import { createTutorRoutes } from '#/tutor/routes.ts'
 import { createUsageLimits, UNLIMITED_USAGE } from '#/tutor/usage-limits.ts'
 
@@ -61,9 +61,7 @@ export function createApp(config: ApiEnv = env) {
     turnMs: config.AI_TURN_TIMEOUT_MS,
   }
 
-  const redis = config.REDIS_URL
-    ? new Redis(config.REDIS_URL, { enableOfflineQueue: false, maxRetriesPerRequest: 1 })
-    : undefined
+  const redis = config.REDIS_URL ? createRedisClient(config.REDIS_URL) : undefined
 
   const tutor = createTutorRoutes({
     model,

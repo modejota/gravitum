@@ -1,9 +1,11 @@
 import {
+  classifyCallBounds,
   classifyExplanation,
   ClassificationFailedError,
   continuesToolRound,
   modelErrorCode,
   runTutorTurn,
+  turnCallBounds,
   withDeadlines,
   type ModelDeadlines,
   type ModelPort,
@@ -21,7 +23,7 @@ import {
 
 import type { ConversationSeal } from '#/tutor/conversation-seal.ts'
 import { withModelLogging, type RequestLog, type RequestOutcome } from '#/tutor/logging.ts'
-import type { Admission, Turn, UsageLimits } from '#/tutor/usage-limits.ts'
+import { reservationFor, type Admission, type Reservation, type Turn, type UsageLimits } from '#/tutor/usage-limits.ts'
 
 export type TutorServiceDependencies = {
   readonly model: ModelPort | undefined
@@ -87,19 +89,24 @@ async function* sealedTurn(model: ModelPort, request: TurnRequest, seal: Convers
 }
 
 export function createTutorService({ model, usage, seal, deadlines }: TutorServiceDependencies) {
-  function prepareModel(base: ModelPort, visitor: string, log: RequestLog) {
+  function prepareModel(base: ModelPort, reservation: Reservation, log: RequestLog) {
     const bounded = withDeadlines(base, deadlines)
 
     return {
-      model: usage.meter(withModelLogging(bounded, log), visitor),
+      model: reservation.meter(withModelLogging(bounded, log)),
       close: () => bounded.close(),
     }
   }
 
-  async function admit(visitor: string, turn: Turn, log: RequestLog): Promise<CommonRejection | undefined> {
-    const verdict = await usage.admit(visitor, turn)
+  async function admit(
+    visitor: string,
+    turn: Turn,
+    estimatedTokens: number,
+    log: RequestLog,
+  ): Promise<CommonRejection | { readonly kind: 'admitted'; readonly reservation: Reservation }> {
+    const verdict = await usage.admit(visitor, turn, estimatedTokens)
 
-    if (verdict.kind === 'admitted') return undefined
+    if (verdict.kind === 'admitted') return verdict
 
     log.tutorRequest('limited')
 
@@ -124,16 +131,23 @@ export function createTutorService({ model, usage, seal, deadlines }: TutorServi
         return { kind: 'tampered', body: TAMPERED }
       }
 
-      const rejected = await admit(visitor, continuesToolRound(request.messages) ? 'continuation' : 'question', log)
+      const admission = await admit(
+        visitor,
+        continuesToolRound(request.messages) ? 'continuation' : 'question',
+        reservationFor(turnCallBounds(request)),
+        log,
+      )
 
-      if (rejected) return rejected
+      if (admission.kind !== 'admitted') return admission
+
+      const { reservation } = admission
 
       const activeModel = model
 
       return {
         kind: 'ready',
         async *stream(signal) {
-          const turnModel = prepareModel(activeModel, visitor, log)
+          const turnModel = prepareModel(activeModel, reservation, log)
           let outcome: RequestOutcome | undefined
 
           try {
@@ -148,6 +162,7 @@ export function createTutorService({ model, usage, seal, deadlines }: TutorServi
             }
           } finally {
             turnModel.close()
+            await reservation.settle()
             log.tutorRequest(outcome ?? 'aborted')
           }
         },
@@ -166,11 +181,12 @@ export function createTutorService({ model, usage, seal, deadlines }: TutorServi
         return { kind: 'not_configured', body: NOT_CONFIGURED }
       }
 
-      const rejected = await admit(visitor, 'question', log)
+      const admission = await admit(visitor, 'question', reservationFor(classifyCallBounds(request)), log)
 
-      if (rejected) return rejected
+      if (admission.kind !== 'admitted') return admission
 
-      const turnModel = prepareModel(model, visitor, log)
+      const { reservation } = admission
+      const turnModel = prepareModel(model, reservation, log)
 
       try {
         const classification = await classifyExplanation(turnModel.model, request, signal)
@@ -188,6 +204,7 @@ export function createTutorService({ model, usage, seal, deadlines }: TutorServi
         return { kind: 'failed', body: { error: modelErrorCode(error) } }
       } finally {
         turnModel.close()
+        await reservation.settle()
       }
     },
   }

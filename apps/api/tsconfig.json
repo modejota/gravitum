@@ -1,1 +1,1 @@
-{ "extends": "@gravitum/tsconfig/node.json", "include": ["src", "*.ts"] }
+{ "extends": "@gravitum/tsconfig/node.json", "include": ["src", "scripts", "*.ts"] }

@@ -22,6 +22,7 @@ import type { ConversationSeal } from '#/tutor/conversation-seal.ts'
 import { createRequestLog, type RequestLog } from '#/tutor/logging.ts'
 import { createTutorService, type CommonRejection } from '#/tutor/tutor-service.ts'
 import type { UsageLimits } from '#/tutor/usage-limits.ts'
+import { visitorKey } from '#/tutor/visitor-key.ts'
 
 type TutorEnv = { Bindings: HttpBindings; Variables: { visitor: string; log: RequestLog; requestId?: string } }
 
@@ -100,7 +101,7 @@ export function createTutorRoutes({ model, usage, seal, trustProxy, logger, dead
   routes.use('/tutor/*', async (c, next) => {
     const requestId = c.get('requestId') ?? randomUUID()
 
-    c.set('visitor', proxyAddr(c.env.incoming, trusted))
+    c.set('visitor', visitorKey(proxyAddr(c.env.incoming, trusted)))
     c.set('log', createRequestLog(logger, { requestId, route: c.req.path }))
     await next()
   })

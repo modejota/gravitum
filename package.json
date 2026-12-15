@@ -18,6 +18,7 @@
     "eval": "pnpm --filter @gravitum/ai eval",
     "eval:scope": "pnpm --filter @gravitum/ai eval:scope",
     "eval:classify": "pnpm --filter @gravitum/ai eval:classify",
+    "test:redis": "node apps/api/scripts/test-redis.ts",
     "test:coverage": "vitest run --coverage --project api --project ai"
   },
   "devDependencies": {

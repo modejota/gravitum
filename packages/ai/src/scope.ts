@@ -1,9 +1,9 @@
 import type Anthropic from '@anthropic-ai/sdk'
 import type { Locale } from '@gravitum/contracts/locale'
-import type { TutorMessage } from '@gravitum/contracts/tutor'
+import { isClientToolResult, type TutorMessage } from '@gravitum/contracts/tutor'
 import { z } from 'zod'
 
-import { collectReply, type ModelPort } from '#/model.ts'
+import { collectReply, type CallBound, type ModelPort } from '#/model.ts'
 import { SCOPE_SYSTEM_PROMPT } from '#/prompt.ts'
 import { SCOPE_TOOL_NAME, toolDefinition } from '#/tools.ts'
 
@@ -15,21 +15,6 @@ export const OFF_TOPIC_REPLY = {
 const SCOPE_MAX_TOKENS = 200
 
 const PREVIOUS_REPLY_EXCERPT = 600
-
-const DATA_KEY = /^[A-Za-z][A-Za-z\d]{0,39}$/
-
-const DATA_TOKEN = /^[\p{L}\p{N}_:-]{1,40}$/u
-
-const PlainDataSchema: z.ZodType = z.lazy(() =>
-  z.union([
-    z.string().regex(DATA_TOKEN),
-    z.number(),
-    z.boolean(),
-    z.null(),
-    z.array(PlainDataSchema),
-    z.record(z.string().regex(DATA_KEY), PlainDataSchema),
-  ]),
-)
 
 const ScopeVerdictSchema = z.object({ verdict: z.enum(['on_topic', 'off_topic']) })
 
@@ -52,6 +37,36 @@ function unsealedTail(messages: readonly TutorMessage[]) {
   const lastReply = messages.findLastIndex(message => message.role === 'assistant')
 
   return { previous: messages[lastReply], tail: messages.slice(lastReply + 1) }
+}
+
+const REJECTION_REPLIES: ReadonlySet<string> = new Set(Object.values(OFF_TOPIC_REPLY))
+
+function isRejectionReply(message: TutorMessage) {
+  return message.role === 'assistant' && message.content.length === 1 && REJECTION_REPLIES.has(textOf(message))
+}
+
+function endsWithToolCall(messages: readonly TutorMessage[]) {
+  return messages.at(-1)?.content.some(part => part.type === 'tool_use') ?? false
+}
+
+export function withoutRejectedTurns(messages: readonly TutorMessage[]): TutorMessage[] {
+  const kept: TutorMessage[] = []
+  let pending: TutorMessage[] = []
+
+  for (const message of messages) {
+    if (message.role === 'user') {
+      pending.push(message)
+    } else if (isRejectionReply(message)) {
+      if (endsWithToolCall(kept)) kept.pop()
+
+      pending = []
+    } else {
+      kept.push(...pending, message)
+      pending = []
+    }
+  }
+
+  return [...kept, ...pending]
 }
 
 export function continuesToolRound(messages: readonly TutorMessage[]) {
@@ -88,26 +103,19 @@ async function askVerdict(model: ModelPort, question: Anthropic.MessageParam, si
   return ScopeVerdictSchema.safeParse(use?.type === 'tool_use' ? use.input : undefined)
 }
 
-function parsesAsPlainData(content: string) {
-  try {
-    return PlainDataSchema.safeParse(JSON.parse(content)).success
-  } catch {
-    return false
-  }
-}
-
 function toolResultsAreData(previous: TutorMessage | undefined, tail: readonly TutorMessage[]) {
-  const calls = (previous?.content ?? []).flatMap(part => (part.type === 'tool_use' ? [part.id] : []))
+  const calls = (previous?.content ?? []).flatMap(part => (part.type === 'tool_use' ? [part] : []))
   const results = tail.flatMap(message => message.content.flatMap(part => (part.type === 'tool_result' ? [part] : [])))
 
   if (results.length === 0) return true
 
-  const answered = new Set(results.map(result => result.toolUseId))
-
   return (
     results.length === calls.length &&
-    calls.every(id => answered.has(id)) &&
-    results.every(result => parsesAsPlainData(result.content))
+    calls.every(call => {
+      const answers = results.filter(result => result.toolUseId === call.id)
+
+      return answers.length === 1 && answers.every(result => isClientToolResult(call, result.content))
+    })
   )
 }
 
@@ -132,4 +140,24 @@ export async function checkScope(
   const second = await askVerdict(model, question, signal)
 
   return second.success ? second.data.verdict : 'off_topic'
+}
+
+const MAX_SCOPE_CALLS = 2
+
+export function scopeCallBounds(messages: readonly TutorMessage[]): CallBound[] {
+  const { previous, tail } = unsealedTail(messages)
+  const studentText = tail.map(textOf).filter(Boolean).join('\n')
+
+  if (!studentText) return []
+
+  const inputChars =
+    SCOPE_SYSTEM_PROMPT.length +
+    JSON.stringify(SCOPE_TOOL).length +
+    JSON.stringify(scopeQuestion(studentText, previous)).length
+
+  return Array.from({ length: MAX_SCOPE_CALLS }, () => ({
+    inputChars,
+    growthTokens: 0,
+    maxOutputTokens: SCOPE_MAX_TOKENS,
+  }))
 }

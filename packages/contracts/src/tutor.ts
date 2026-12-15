@@ -220,6 +220,93 @@ export const ClientToolCallSchema = z.discriminatedUnion('name', [
   clientToolCall('present_quiz'),
 ])
 
+const NOT_ON_THIS_PAGE_RESULT = z.strictObject({ error: z.literal('not_on_this_page') })
+
+const LAB_MEASUREMENTS = {
+  'mutual-pull': z.strictObject({
+    massRatio: z.number(),
+    forceRatio: z.literal(1),
+    accelerationRatio: z.number(),
+  }),
+  'force-lab': z.strictObject({
+    firstMass: z.number(),
+    secondMass: z.number(),
+    distance: z.number(),
+    force: z.number(),
+    relativeForce: z.number(),
+  }),
+  'cannon-lab': z.discriminatedUnion('outcome', [
+    z.strictObject({
+      outcome: z.enum(['orbits', 'escapes']),
+      speedKmPerSecond: z.number(),
+      speedRatio: z.number(),
+    }),
+    z.strictObject({
+      outcome: z.literal('returns'),
+      apogeeAltitudeKm: z.number(),
+      speedKmPerSecond: z.number(),
+      speedRatio: z.number(),
+    }),
+    z.strictObject({
+      outcome: z.literal('lands'),
+      landingDistanceKm: z.number(),
+      speedKmPerSecond: z.number(),
+      speedRatio: z.number(),
+    }),
+  ]),
+  'weight-elsewhere': z.strictObject({
+    mass: z.number(),
+    worlds: z
+      .array(
+        z.strictObject({
+          id: z.enum(['earth', 'moon', 'mars', 'jupiter']),
+          gravity: z.number(),
+          weight: z.number(),
+          feelsLikeKg: z.number(),
+          fallSeconds: z.number(),
+        }),
+      )
+      .max(4),
+  }),
+  'energy-lab': z.strictObject({
+    speedKmPerSecond: z.number(),
+    kineticMJPerKg: z.number(),
+    potentialMJPerKg: z.number(),
+    totalMJPerKg: z.number(),
+    free: z.boolean(),
+  }),
+} as const
+
+function clientToolResultSchema(call: ClientToolCall) {
+  if (call.name === 'go_to_chapter') {
+    return z.union([z.strictObject({ shown: ChapterIdSchema }), NOT_ON_THIS_PAGE_RESULT])
+  }
+
+  if (call.name === 'highlight') {
+    return z.union([z.strictObject({ shown: HighlightTargetSchema }), NOT_ON_THIS_PAGE_RESULT])
+  }
+
+  if (call.name === 'open_orbit') return z.strictObject({ opened: z.enum(ORBIT_SLUGS) })
+
+  if (call.name === 'present_quiz') {
+    return z.strictObject({ shown: z.int().min(1).max(TUTOR_LIMITS.quizItems) })
+  }
+
+  if (call.name === 'set_lab') {
+    return z.union([z.strictObject(LAB_STATES[call.input.labId].shape), NOT_ON_THIS_PAGE_RESULT])
+  }
+
+  return z.union([LAB_MEASUREMENTS[call.input.labId], NOT_ON_THIS_PAGE_RESULT])
+}
+
+export function isClientToolResult(call: ClientToolCall, content: string) {
+  try {
+    return clientToolResultSchema(call).safeParse(JSON.parse(content)).success
+  } catch {
+    return false
+  }
+}
+
 const TextPartSchema = z.object({ type: z.literal('text'), text: z.string().max(TUTOR_LIMITS.text) })
 
 const ToolUsePartSchema = ClientToolCallSchema.and(z.object({ type: z.literal('tool_use') }))

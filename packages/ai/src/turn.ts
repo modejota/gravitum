@@ -9,9 +9,9 @@ import {
 import { z } from 'zod'
 
 import { modelErrorCode } from '#/errors.ts'
-import type { ModelPort, ModelReply } from '#/model.ts'
+import type { CallBound, ModelPort, ModelReply } from '#/model.ts'
 import { systemBlocks } from '#/prompt.ts'
-import { checkScope, OFF_TOPIC_REPLY } from '#/scope.ts'
+import { checkScope, OFF_TOPIC_REPLY, scopeCallBounds, withoutRejectedTurns } from '#/scope.ts'
 import { isClientTool, isServerTool, runServerTool, SERVER_TOOL_DEFINITIONS, TUTOR_TOOLS } from '#/tools.ts'
 
 const MAX_SERVER_TOOL_ITERATIONS = 4
@@ -155,26 +155,45 @@ function clientRoundsSinceStudentSpoke(messages: readonly TutorMessage[]) {
   return messages.slice(studentSpoke + 1).filter(message => message.role === 'assistant').length
 }
 
+export function turnCallBounds(request: TurnRequest): CallBound[] {
+  const messages = withoutRejectedTurns(request.messages)
+
+  const inputChars = JSON.stringify([
+    systemBlocks(request.context, request.profile, request.locale),
+    TUTOR_TOOLS,
+    toMessageParams(messages),
+  ]).length
+
+  const tutorCalls = Array.from({ length: MAX_SERVER_TOOL_ITERATIONS }, (_call, iteration) => ({
+    inputChars,
+    growthTokens: iteration * TURN_MAX_TOKENS,
+    maxOutputTokens: TURN_MAX_TOKENS,
+  }))
+
+  return [...scopeCallBounds(messages), ...tutorCalls]
+}
+
 export async function* runTutorTurn(
   model: ModelPort,
   request: TurnRequest,
   signal: AbortSignal,
 ): AsyncGenerator<TurnEvent> {
-  const mustNarrate = clientRoundsSinceStudentSpoke(request.messages) >= MAX_CLIENT_TOOL_ROUNDS
+  const messages = withoutRejectedTurns(request.messages)
+  const mustNarrate = clientRoundsSinceStudentSpoke(messages) >= MAX_CLIENT_TOOL_ROUNDS
   const system = systemBlocks(request.context, request.profile, request.locale)
 
   const state = {
     model,
     system: mustNarrate ? [...system, NARRATE_NOW] : system,
     tools: mustNarrate ? SERVER_TOOL_DEFINITIONS : TUTOR_TOOLS,
-    messages: toMessageParams(request.messages),
+    messages: toMessageParams(messages),
     signal,
   }
 
   try {
     signal.throwIfAborted()
 
-    if ((await checkScope(model, request.messages, signal)) === 'off_topic') {
+    if ((await checkScope(model, messages, signal)) === 'off_topic') {
       yield { type: 'text-delta', text: OFF_TOPIC_REPLY[request.locale] }
       yield { type: 'done', reason: 'off_topic' }
 

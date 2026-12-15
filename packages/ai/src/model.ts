@@ -20,6 +20,12 @@ export type ModelRequest = {
   readonly signal: AbortSignal
 }
 
+export type CallBound = {
+  readonly inputChars: number
+  readonly growthTokens: number
+  readonly maxOutputTokens: number
+}
+
 export type TokenUsage = { readonly inputTokens: number; readonly outputTokens: number }
 
 export type ModelReply = {
