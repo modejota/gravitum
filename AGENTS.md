@@ -1,13 +1,13 @@
 # BinPar technical test
 
-Next.js app that teaches Newton's law of universal gravitation and shows a gallery of periodic three-body orbits, backed by a Hono API. Requirements are in `Prueba técnica · BinPar.pdf`; the plan and open decisions are in `docs/plan.md`.
+Next.js app that teaches Newton's law of universal gravitation and shows a gallery of periodic three-body orbits, backed by a Hono API. Requirements are in `Prueba técnica · BinPar.pdf`; decisions are in `docs/adr/` and known limits in the README.
 
 Before implementing or refactoring, read and follow [coding-standards](.agents/skills/coding-standards/SKILL.md). It is the required design standard for all generated code. Read the nearest app/package `AGENTS.md` for local constraints; shared workflow and checks live here.
 
 ## Design and organization
 
 - Share repeated behavior at the narrowest useful scope: within the feature/package first, then a `packages/*` workspace package only when both apps need it. React helpers stay in `apps/web`; domain logic stays with its domain.
-- Write self-explanatory code with no comments. Record the reasons behind deliberate choices as described in coding-standards, as ADRs in `docs/adr/`, one file per decision named `NNNN-kebab-case-title.md`. User-facing prose should be natural, direct, and concise.
+- Write self-explanatory code with no comments. Record the reasons behind deliberate choices as described in coding-standards, as English ADRs in `docs/adr/` that follow `docs/adr/template.md`, named `NNNN-kebab-case-title.md`. When the code changes a decision, rewrite its ADR; add a new one only for a new area. User-facing prose should be natural, direct, and concise.
 
 ## Project conventions
 

@@ -362,7 +362,7 @@ Record a decision only when all three hold:
 - it is surprising without context: a reader would wonder why it was done this way
 - it is the result of a real trade-off: there were genuine alternatives and one was picked for specific reasons
 
-If any of the three is missing, write nothing. Keep each record to a few sentences covering context, decision, and reason; list rejected alternatives only when the rejection is not obvious. When the code moves on, rewrite the record instead of appending history.
+If any of the three is missing, write nothing. Records follow `docs/adr/template.md`: context and constraints, separating what the brief imposes from what we chose, then the decision, alternatives, consequences and verification. A record may cover one decision or a whole area with one short sub-decision per section; list rejected alternatives only when the rejection is not obvious. Records describe the current state: when the code moves on, rewrite the record instead of appending history or adding a record that patches another.
 
 DON'T explain a deliberate choice in a comment next to the code:
 
