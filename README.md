@@ -6,7 +6,7 @@ experience, and a gallery of periodic solutions to the three-body problem.
 
 **Live app: <https://gravitum-web.vercel.app>.** No sign-up or setup needed; the AI tutor is connected.
 
-[![A 45-second tour of the app: the law, a prediction lab, the AI tutor, the three-body orbits and their stability, the orbit explorer and the bibliography](docs/media/showcase.jpg)](docs/media/showcase.mp4)
+https://github.com/user-attachments/assets/85bd8669-9f1a-494e-a7b4-2896bc8b3ffa
 
 ## Development
 
