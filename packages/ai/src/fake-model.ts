@@ -57,14 +57,21 @@ const never = () => new Promise<never>(() => undefined)
 
 const pause = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
 
+async function* emitDeltas(deltas: readonly string[], paceMs: number | undefined): AsyncGenerator<ModelChunk> {
+  const [text, ...rest] = deltas
+
+  if (text === undefined) return
+
+  if (paceMs !== undefined) await pause(paceMs)
+
+  yield { type: 'text', text }
+  yield* emitDeltas(rest, paceMs)
+}
+
 async function* emitStep(step: FakeStep, purpose: ModelPurpose): AsyncGenerator<ModelChunk> {
   const reply: ModelReply = { ...step.reply, model: step.reply.model ?? FAKE_MODELS[purpose] }
 
-  for (const delta of step.deltas ?? []) {
-    if (step.paceMs !== undefined) await pause(step.paceMs)
-
-    yield { type: 'text', text: delta }
-  }
+  yield* emitDeltas(step.deltas ?? [], step.paceMs)
 
   if (step.hangs) await never()
 

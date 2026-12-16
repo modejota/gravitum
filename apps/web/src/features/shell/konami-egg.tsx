@@ -11,6 +11,8 @@ function isTyping(target: EventTarget | null) {
   return target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable]') !== null
 }
 
+const CLOSE_BUTTON = <Button variant="outline" size="lg" />
+
 export function KonamiEgg() {
   const t = useTranslations('shell.easterEgg')
   const [open, setOpen] = useState(false)
@@ -49,7 +51,7 @@ export function KonamiEgg() {
         </svg>
         <DialogTitle className="font-heading text-2xl tracking-[0.12em] uppercase">{t('title')}</DialogTitle>
         <DialogDescription className="text-lg">{t('body')}</DialogDescription>
-        <DialogClose render={<Button variant="outline" size="lg" />}>{t('close')}</DialogClose>
+        <DialogClose render={CLOSE_BUTTON}>{t('close')}</DialogClose>
       </DialogContent>
     </Dialog>
   )

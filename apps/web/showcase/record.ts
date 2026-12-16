@@ -71,6 +71,13 @@ function serverSentEvents(events: readonly TurnEvent[]) {
   return events.map(event => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`).join('')
 }
 
+async function inSequence<Item>([item, ...rest]: readonly Item[], task: (item: Item) => Promise<void>): Promise<void> {
+  if (item === undefined) return
+
+  await task(item)
+  await inSequence(rest, task)
+}
+
 class Camera {
   readonly page: Page
   private readonly startedAt = Date.now()
@@ -100,12 +107,13 @@ class Camera {
     const from = this.cursor
     const steps = Math.max(8, Math.round(duration / 16))
 
-    for (let step = 1; step <= steps; step++) {
-      const progress = easeInOutCubic(step / steps)
-
-      await this.page.mouse.move(from.x + (x - from.x) * progress, from.y + (y - from.y) * progress)
-      await this.wait(duration / steps)
-    }
+    await inSequence(
+      Array.from({ length: steps }, (_, index) => easeInOutCubic((index + 1) / steps)),
+      async progress => {
+        await this.page.mouse.move(from.x + (x - from.x) * progress, from.y + (y - from.y) * progress)
+        await this.wait(duration / steps)
+      },
+    )
 
     this.cursor = { x, y }
   }
@@ -314,9 +322,9 @@ const rollingAt: Record<string, number> = {}
 
 mkdirSync(ASSETS, { recursive: true })
 
-for (const name of names.filter(isShotName)) {
+await inSequence(names.filter(isShotName), async name => {
   rollingAt[name] = await record(browser, name, SHOTS[name])
-}
+})
 
 await browser.close()
 

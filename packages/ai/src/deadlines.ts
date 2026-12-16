@@ -1,4 +1,4 @@
-import type { ModelPort } from '#/model.ts'
+import type { ModelChunk, ModelPort } from '#/model.ts'
 
 export type ModelDeadlines = {
   readonly requestMs: number
@@ -36,6 +36,25 @@ function rejectsWhenAborted(signal: AbortSignal) {
   return aborted
 }
 
+function chunksWithinLimits(
+  chunks: AsyncIterator<ModelChunk>,
+  expired: Promise<never>,
+  startWait: (limit: Limit) => void,
+): AsyncIterable<ModelChunk> {
+  let limit: Limit = 'first_token'
+
+  return {
+    [Symbol.asyncIterator]: () => ({
+      next() {
+        startWait(limit)
+        limit = 'stall'
+
+        return Promise.race([chunks.next(), expired])
+      },
+    }),
+  }
+}
+
 export function withDeadlines(model: ModelPort, deadlines: ModelDeadlines): ScopedModelPort {
   const turn = new AbortController()
   let turnTimer: NodeJS.Timeout | undefined
@@ -59,27 +78,15 @@ export function withDeadlines(model: ModelPort, deadlines: ModelDeadlines): Scop
       const expired = rejectsWhenAborted(stopped)
       let watch: NodeJS.Timeout | undefined
 
-      const watchFor = (limit: Limit, ms: number) => {
+      const startWait = (limit: Limit) => {
         clearTimeout(watch)
-        watch = startTimer(call, limit, ms)
+        watch = startTimer(call, limit, limit === 'first_token' ? deadlines.firstTokenMs : deadlines.stallMs)
       }
 
-      const inner = model.stream({ ...request, signal: stopped })
-      const iterator = inner[Symbol.asyncIterator]()
-
-      let limit: Limit = 'first_token'
+      const iterator = model.stream({ ...request, signal: stopped })[Symbol.asyncIterator]()
 
       try {
-        for (;;) {
-          watchFor(limit, limit === 'first_token' ? deadlines.firstTokenMs : deadlines.stallMs)
-
-          const next = await Promise.race([iterator.next(), expired])
-
-          if (next.done) return
-
-          limit = 'stall'
-          yield next.value
-        }
+        yield* chunksWithinLimits(iterator, expired, startWait)
       } finally {
         clearTimeout(watch)
         clearTimeout(requestTimer)
