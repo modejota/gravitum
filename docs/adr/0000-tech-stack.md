@@ -125,7 +125,10 @@ An app used across languages needs i18n, and adding it early costs little while 
 every string. The app ships in English and Spanish with `next-intl`: every route carries its locale (`/en/gravity`),
 the first visit picks the browser's language, and pages stay static per language. Messages live in one JSON file per
 namespace, typed from the English files, so a missing or misspelled key does not compile. The API returns error codes
-and the web translates them, so the wording lives in one place. The README lists the steps to add a language.
+and the web translates them, so the wording lives in one place. To add a language, add it to
+`LOCALES` in `packages/contracts/src/locale.ts`, add its folder under `apps/web/messages/` and a loader per namespace
+in `CATALOG` (`apps/web/src/i18n/messages.ts`), and give the tutor prompt its language lines in
+`packages/ai/src/prompt.ts`.
 
 ### UI and styling
 

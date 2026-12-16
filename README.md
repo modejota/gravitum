@@ -20,21 +20,6 @@ The web app runs at http://localhost:3000 and the API at http://localhost:8787.
 The agent guides rely on symlinks (`CLAUDE.md` → `AGENTS.md`, `.claude/skills` → `.agents/skills`). On Windows, enable
 Developer Mode and clone with `git clone -c core.symlinks=true`.
 
-## Languages
-
-The app is available in English and Spanish and picks the browser's language, falling back to English; the gear in the
-header changes it. Strings live in `apps/web/messages/{en,es}/<namespace>.json`.
-
-- **Add a string:** add the same key to both files of its namespace and read it with `useTranslations('<namespace>')` (or
-  `getTranslations` in async server code). A missing or misspelled key is a type error, and a unit test checks that both
-  languages define the same keys.
-- **Add a namespace:** create `en/<name>.json` and `es/<name>.json` and add one entry to `CATALOG` in
-  `apps/web/src/i18n/messages.ts`.
-- **Add a language:** add it to `LOCALES` in `packages/contracts/src/locale.ts`, add its folder under `messages/` and
-  a loader per namespace in `CATALOG`, and give the tutor prompt its language lines in `packages/ai/src/prompt.ts`.
-
-See [ADR 0000](docs/adr/0000-tech-stack.md#internationalization-from-the-start).
-
 ## Production
 
 ```sh
@@ -54,24 +39,6 @@ into a single function by `pnpm --filter @gravitum/api build:vercel`.
 
 Redis runs on Upstash's free plan. [ADR 0003](docs/adr/0003-deployment.md#deploying-from-scratch) walks through the
 whole setup from scratch: Upstash, both Vercel projects and their variables, and the GitHub secrets the workflow needs.
-
-## Showcase video
-
-`docs/media/showcase.mp4` is recorded from the running app and edited with [HyperFrames](https://hyperframes.heygen.com).
-Start the production build (`pnpm build`, then `pnpm --filter @gravitum/api start` and
-`pnpm --filter @gravitum/web start`) and run:
-
-```sh
-pnpm showcase:record
-pnpm showcase:render
-```
-
-`showcase:record` runs `apps/web/showcase/record.ts`, which drives Chromium through each shot and saves the clips to
-`docs/media/showcase/assets` (gitignored). Pass shot names to record only those, such as `pnpm showcase:record lab nudge`.
-`rolling-at.json` gives the second at which each shot's action starts, and the `data-media-start` of each clip in
-`docs/media/showcase/index.html` trims from about there, so adjust them if a new recording drifts. The tutor's answer is
-scripted, so the video does not depend on a model. `showcase:render` needs FFmpeg and renders at 25 fps, the rate
-Playwright records at, so scrolling does not judder.
 
 ## Checks
 
