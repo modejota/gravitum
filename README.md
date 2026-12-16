@@ -4,6 +4,8 @@ This repository is my solution to the technical test for the Analyst / Fullstack
 application that teaches Newton's law of universal gravitation, with a language model as part of the learning
 experience, and a gallery of periodic solutions to the three-body problem.
 
+**Live app: <https://gravitum-web.vercel.app>.** No sign-up or setup needed; the AI tutor is connected.
+
 [![A 45-second tour of the app: the law, a prediction lab, the AI tutor, the three-body orbits and their stability, the orbit explorer and the bibliography](docs/media/showcase.jpg)](docs/media/showcase.mp4)
 
 ## Development
