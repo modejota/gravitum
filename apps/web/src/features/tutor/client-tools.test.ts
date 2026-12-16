@@ -13,6 +13,7 @@ afterEach(() => {
   deactivate()
   vi.useRealTimers()
   vi.unstubAllGlobals()
+  document.body.innerHTML = ''
 })
 
 describe('client tools', () => {
