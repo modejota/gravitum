@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
-import { CLIENT_TOOL_DEFINITIONS, isClientTool, isServerTool, runServerTool, SERVER_TOOL_DEFINITIONS } from '#/tools.ts'
+import {
+  CLASSIFICATION_TOOL,
+  CLIENT_TOOL_DEFINITIONS,
+  fromModelInput,
+  isClientTool,
+  isServerTool,
+  runServerTool,
+  SERVER_TOOL_DEFINITIONS,
+  toModelInput,
+} from '#/tools.ts'
 
 describe('runServerTool', () => {
   it('GIVEN valid masses and distance, WHEN the force is computed, THEN the measured newtons come back as JSON', () => {
@@ -36,10 +45,38 @@ describe('tool kinds', () => {
     expect(isClientTool('launch_rocket') || isServerTool('launch_rocket')).toBe(false)
   })
 
-  it('GIVEN the tool definitions, WHEN listed, THEN each is a named object schema for the provider', () => {
-    for (const tool of [...CLIENT_TOOL_DEFINITIONS, ...SERVER_TOOL_DEFINITIONS]) {
+  it('GIVEN the tool definitions, WHEN listed, THEN each is a named object schema with no union at the top, as Anthropic requires', () => {
+    for (const tool of [...CLIENT_TOOL_DEFINITIONS, ...SERVER_TOOL_DEFINITIONS, CLASSIFICATION_TOOL]) {
       expect(tool.name).toMatch(/^[a-z_]+$/)
       expect(tool.input_schema.type).toBe('object')
+      expect(Object.keys(tool.input_schema)).not.toEqual(
+        expect.arrayContaining([expect.stringMatching(/^(anyOf|oneOf|allOf)$/)]),
+      )
     }
+  })
+})
+
+describe('tools whose input is a union', () => {
+  const change = { labId: 'cannon-lab', params: { speed: 7 } }
+
+  it('GIVEN set_lab, whose input is one shape per lab, WHEN offered to the model, THEN the union travels inside an object', () => {
+    const setLab = CLIENT_TOOL_DEFINITIONS.find(tool => tool.name === 'set_lab')
+
+    expect(setLab?.input_schema.required).toEqual(['input'])
+  })
+
+  it('GIVEN a set_lab call from the model, WHEN it is unwrapped and wrapped again, THEN the lab change survives the round trip', () => {
+    expect(fromModelInput('set_lab', toModelInput('set_lab', change))).toEqual(change)
+  })
+
+  it('GIVEN a set_lab call that skips the wrapper, WHEN it is unwrapped, THEN nothing valid comes out', () => {
+    expect(fromModelInput('set_lab', change)).toBeUndefined()
+  })
+
+  it('GIVEN a tool with an object input, WHEN its input crosses the boundary, THEN it is left as it is', () => {
+    const input = { chapterId: 'history' }
+
+    expect(toModelInput('go_to_chapter', input)).toBe(input)
+    expect(fromModelInput('go_to_chapter', input)).toBe(input)
   })
 })

@@ -18,7 +18,7 @@ import { z } from 'zod'
 import { ChoiceGroup } from '#/features/book/choice-group.tsx'
 import { RangeControl } from '#/features/book/range-control.tsx'
 import { CopyLinkButton } from '#/features/explorer/copy-link-button.tsx'
-import { LaunchSearch, type LaunchView } from '#/features/explorer/launch-search.ts'
+import { LaunchSearch } from '#/features/explorer/launch-search.ts'
 import { ReturnMap } from '#/features/explorer/return-map.tsx'
 import { PathsPlate } from '#/features/three-body/paths-plate.tsx'
 import { Link } from '#/i18n/navigation.ts'
@@ -122,7 +122,7 @@ export function OrbitExplorer({ children }: { children: ReactNode }) {
             {t('reset')}
           </button>
         </div>
-        <Verdict view={view} />
+        <Verdict attempt={view.attempt} />
         <CopyLinkButton />
       </div>
       <div className="flex flex-col gap-10">
@@ -151,12 +151,11 @@ function isSameVelocity(a: LaunchVelocity, b: LaunchVelocity) {
   return a.x === b.x && a.y === b.y
 }
 
-function Verdict({ view }: { view: LaunchView }) {
+function Verdict({ attempt }: { attempt: Attempt | undefined }) {
   const t = useTranslations('explorer')
   const orbits = useTranslations('orbits')
   const format = useFormatter()
   const locale = useLocale()
-  const { attempt } = view
 
   if (!attempt) return <output className="text-xl leading-relaxed">{t('calculating')}</output>
 

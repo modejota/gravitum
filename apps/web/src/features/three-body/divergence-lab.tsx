@@ -14,7 +14,7 @@ import { useAnimatedCanvas } from '#/features/three-body/use-animated-canvas.ts'
 import { useDivergence } from '#/features/three-body/use-divergence.ts'
 import type { Translator } from '#/i18n/translator.ts'
 import { PauseIcon, PlayIcon, RestartIcon } from '#/lib/player-icons.tsx'
-import { usePrefersReducedMotion } from '#/lib/use-prefers-reduced-motion.ts'
+import { usePlaybackToggle } from '#/lib/use-prefers-reduced-motion.ts'
 
 const PERIODS = 10
 
@@ -63,9 +63,7 @@ export function DivergenceLab({ orbit }: { orbit: Orbit }) {
   const { divergence, settled } = useDivergence(orbit.slug, Number(nudge), PERIODS)
   const [clock] = useState(() => new OrbitClock(orbit.period * PERIODS))
   const time = useSyncExternalStore(clock.subscribe, clock.snapshot, clock.snapshot)
-  const reducedMotion = usePrefersReducedMotion()
-  const [playChoice, setPlayChoice] = useState<boolean | null>(null)
-  const playing = playChoice ?? !reducedMotion
+  const [playing, togglePlaying] = usePlaybackToggle()
 
   const sample = Math.min(
     divergence ? divergence.separation.length - 1 : 0,
@@ -106,7 +104,7 @@ export function DivergenceLab({ orbit }: { orbit: Orbit }) {
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={() => setPlayChoice(!playing)}
+              onClick={togglePlaying}
               className="inline-flex min-h-11 min-w-64 items-center justify-center gap-2.5 bg-ink px-5 text-lg text-paper hover:bg-rubric focus-visible:bg-rubric"
             >
               {playing ? <PauseIcon /> : <PlayIcon />}

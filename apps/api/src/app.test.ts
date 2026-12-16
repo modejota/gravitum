@@ -93,14 +93,22 @@ describe('app configuration', () => {
     const developmentLines = log.mock.calls.length
 
     log.mockClear()
-    await appWith({ NODE_ENV: 'production', TUTOR_SEAL_SECRET: PRODUCTION_SECRET }).request('/api/health')
+    await createApp({ ...parseApiEnv({ TUTOR_SEAL_SECRET: PRODUCTION_SECRET }), NODE_ENV: 'production' }).request(
+      '/api/health',
+    )
 
     expect(developmentLines).toBeGreaterThan(0)
     expect(log).not.toHaveBeenCalled()
   })
 
   it('GIVEN production without a seal secret, WHEN the app starts, THEN it refuses to start', () => {
-    expect(() => appWith({ NODE_ENV: 'production' })).toThrow(/TUTOR_SEAL_SECRET/)
+    expect(() => appWith({ NODE_ENV: 'production', REDIS_URL: 'rediss://cache.test:6379' })).toThrow(
+      /TUTOR_SEAL_SECRET/,
+    )
+  })
+
+  it('GIVEN production without Redis, WHEN the env is read, THEN it refuses to start', () => {
+    expect(() => parseApiEnv({ NODE_ENV: 'production', TUTOR_SEAL_SECRET: PRODUCTION_SECRET })).toThrow(/REDIS_URL/)
   })
 
   it('GIVEN development without a seal secret, WHEN the app starts, THEN it warns that conversations end on restart', () => {
@@ -109,6 +117,22 @@ describe('app configuration', () => {
     appWith({ NODE_ENV: 'development' })
 
     expect(write.mock.calls.some(([line]) => String(line).includes('seal_secret_ephemeral'))).toBe(true)
+  })
+
+  it.each(['1', 'loopbak', '10.0.0.0/33', ' , '])(
+    'GIVEN TRUST_PROXY=%j, which is not an address, a range or a named range, WHEN the app starts, THEN it refuses to start',
+    trustProxy => {
+      expect(() => appWith({ TRUST_PROXY: trustProxy })).toThrow('Invalid environment variables')
+    },
+  )
+
+  it('GIVEN trusted proxies as named ranges, addresses and CIDR ranges, WHEN the env is read, THEN each one is kept', () => {
+    expect(parseApiEnv({ TRUST_PROXY: 'loopback, 10.0.0.1, 172.16.0.0/12, fd00::/8' }).TRUST_PROXY).toEqual([
+      'loopback',
+      '10.0.0.1',
+      '172.16.0.0/12',
+      'fd00::/8',
+    ])
   })
 
   it('GIVEN retired keys in the environment, WHEN the app starts, THEN it reads them as rotation keys', () => {

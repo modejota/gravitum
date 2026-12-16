@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto'
 
-import type { ModelDeadlines, ModelPort } from '@gravitum/ai'
 import {
   ClassificationSchema,
   ClassifyRequestSchema,
@@ -18,21 +17,15 @@ import { streamSSE } from 'hono/streaming'
 import type { Logger } from 'pino'
 import proxyAddr from 'proxy-addr'
 
-import type { ConversationSeal } from '#/tutor/conversation-seal.ts'
 import { createRequestLog, type RequestLog } from '#/tutor/logging.ts'
-import { createTutorService, type CommonRejection } from '#/tutor/tutor-service.ts'
-import type { UsageLimits } from '#/tutor/usage-limits.ts'
+import { createTutorService, type CommonRejection, type TutorServiceDependencies } from '#/tutor/tutor-service.ts'
 import { visitorKey } from '#/tutor/visitor-key.ts'
 
 type TutorEnv = { Bindings: HttpBindings; Variables: { visitor: string; log: RequestLog; requestId?: string } }
 
-export type TutorDependencies = {
-  readonly model: ModelPort | undefined
-  readonly usage: UsageLimits
-  readonly seal: ConversationSeal
-  readonly trustProxy: string
+type TutorDependencies = TutorServiceDependencies & {
+  readonly trustProxy: readonly string[]
   readonly logger: Logger
-  readonly deadlines: ModelDeadlines
 }
 
 const errorResponse = (description: string) => ({
@@ -93,10 +86,10 @@ function respondCommonRejection(c: Context<TutorEnv>, rejected: CommonRejection)
   return c.json(rejected.body, 429)
 }
 
-export function createTutorRoutes({ model, usage, seal, trustProxy, logger, deadlines }: TutorDependencies) {
+export function createTutorRoutes({ trustProxy, logger, ...serviceDependencies }: TutorDependencies) {
   const routes = new OpenAPIHono<TutorEnv>()
-  const service = createTutorService({ model, usage, seal, deadlines })
-  const trusted = proxyAddr.compile(trustProxy.split(',').map(entry => entry.trim()))
+  const service = createTutorService(serviceDependencies)
+  const trusted = proxyAddr.compile([...trustProxy])
 
   routes.use('/tutor/*', async (c, next) => {
     const requestId = c.get('requestId') ?? randomUUID()

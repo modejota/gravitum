@@ -86,7 +86,7 @@ describe('runTutorTurn', () => {
 
     const { port, requests } = fakeModel([
       ON_TOPIC,
-      toolStep(toolUse('c1', 'set_lab', input)),
+      toolStep(toolUse('c1', 'set_lab', { input })),
       textStep('no debería llegar'),
     ])
 
@@ -96,8 +96,36 @@ describe('runTutorTurn', () => {
     expect(requests).toHaveLength(2)
   })
 
+  it('GIVEN a past set_lab call in the history, WHEN the turn continues, THEN the model sees it in the wrapped shape it was offered', async () => {
+    const input = { labId: 'cannon-lab', params: { speed: 8 } } as const
+    const { port, requests } = fakeModel([ON_TOPIC, textStep('Listo.')])
+
+    await collect(
+      runTutorTurn(
+        port,
+        {
+          ...request,
+          messages: [
+            ...request.messages,
+            { role: 'assistant', content: [{ type: 'tool_use', id: 'c1', name: 'set_lab', input }] },
+            {
+              role: 'user',
+              content: [{ type: 'tool_result', toolUseId: 'c1', content: '{"speed":8}', isError: false }],
+            },
+          ],
+        },
+        signal,
+      ),
+    )
+
+    const turn = requests.find(sent => sent.purpose === 'turn')
+
+    expect(turn?.messages.map(message => message.role)).toEqual(['user', 'assistant', 'user'])
+    expect(turn?.messages[1]?.content).toEqual([{ type: 'tool_use', id: 'c1', name: 'set_lab', input: { input } }])
+  })
+
   it('GIVEN a client tool call with invalid input, WHEN the turn runs, THEN an is_error result goes back to the model', async () => {
-    const invalid = toolUse('c1', 'set_lab', { labId: 'cannon-lab', params: { speed: 99 } })
+    const invalid = toolUse('c1', 'set_lab', { input: { labId: 'cannon-lab', params: { speed: 99 } } })
     const { port, requests } = fakeModel([ON_TOPIC, toolStep(invalid), textStep('Corrijo.')])
 
     const events = await collect(runTutorTurn(port, request, signal))

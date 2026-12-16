@@ -1,7 +1,7 @@
 import { LAB_RANGES } from '@gravitum/contracts/tutor'
-import { EARTH, fallTime, JUPITER, MARS, MOON, surfaceGravity, type BodyId } from '@gravitum/physics/gravitation'
+import { EARTH, fallTime, JUPITER, MARS, MOON, surfaceGravity } from '@gravitum/physics/gravitation'
 
-import { clampTo, type Lab, type Patch, type Range } from '#/features/labs/lab.ts'
+import { clampTo, type ContractLabStateFor, type Lab, type Range, type SetLabAction } from '#/features/labs/lab.ts'
 import type { Prediction } from '#/features/labs/prediction.ts'
 import { formatQuantity } from '#/lib/format.ts'
 
@@ -17,32 +17,12 @@ export const WORLDS = [EARTH, MOON, MARS, JUPITER].map(body => {
 
 export const MASS_RANGE = { ...LAB_RANGES.weightMass, step: 1 } as const satisfies Range
 
-export type WeightElsewhereState = { readonly mass: number; readonly drops: number }
+type WeightElsewhereState = ContractLabStateFor<'weight-elsewhere'>
 
-export type WeightElsewhereAction =
-  | { readonly type: 'set'; readonly params: Patch<Pick<WeightElsewhereState, 'mass'>> }
-  | { readonly type: 'drop' }
+type WeightElsewhereAction = SetLabAction<'weight-elsewhere'> | { readonly type: 'drop' }
 
-export type WeightElsewhereMeasurement = {
-  readonly mass: number
-  readonly worlds: readonly {
-    readonly id: BodyId
-    readonly gravity: number
-    readonly weight: number
-    readonly feelsLikeKg: number
-    readonly fallSeconds: number
-  }[]
-}
-
-export const weightElsewhere = {
-  concept: 'mass',
-  initial: { mass: 60, drops: 0 },
-  reduce: (state, action) => {
-    if (action.type === 'drop') return { ...state, drops: state.drops + 1 }
-
-    return { ...state, mass: clampTo(MASS_RANGE, action.params.mass ?? state.mass) }
-  },
-  measure: ({ mass }) => ({
+function measureWeight({ mass }: WeightElsewhereState) {
+  return {
     mass,
     worlds: WORLDS.map(world => ({
       id: world.id,
@@ -51,10 +31,25 @@ export const weightElsewhere = {
       feelsLikeKg: (mass * world.gravity) / EARTH_GRAVITY,
       fallSeconds: world.fallSeconds,
     })),
-  }),
+  }
+}
+
+export const weightElsewhere = {
+  concept: 'mass',
+  initial: { mass: 60, drops: 0 },
+  reduce: (state: WeightElsewhereState, action: WeightElsewhereAction) => {
+    if (action.type === 'drop') return { ...state, drops: state.drops + 1 }
+
+    return { ...state, mass: clampTo(MASS_RANGE, action.params.mass ?? state.mass) }
+  },
+  measure: measureWeight,
   predict: predictWeightOnMars,
   experiment: { type: 'drop' },
-} satisfies Lab<{ state: WeightElsewhereState; action: WeightElsewhereAction; measurement: WeightElsewhereMeasurement }>
+} satisfies Lab<{
+  state: WeightElsewhereState
+  action: WeightElsewhereAction
+  measurement: ReturnType<typeof measureWeight>
+}>
 
 export function predictWeightOnMars(): Prediction {
   const marsGravity = surfaceGravity(MARS)

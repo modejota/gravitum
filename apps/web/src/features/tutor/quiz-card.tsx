@@ -1,6 +1,6 @@
 'use client'
 
-import { LocaleSchema, type Locale } from '@gravitum/contracts/locale'
+import type { Locale } from '@gravitum/contracts/locale'
 import {
   MisconceptionSchema,
   TUTOR_LIMITS,
@@ -142,7 +142,7 @@ function Choices({ choices, onChoose }: { choices: readonly string[]; onChoose: 
 
 function NumericAnswer({ item, onSettle }: { item: NumericItem; onSettle: (verdict: Verdict) => void }) {
   const t = useTranslations('tutor.quiz')
-  const locale = LocaleSchema.parse(useLocale())
+  const locale = useLocale()
   const [text, setText] = useState('')
   const [problem, setProblem] = useState('')
   const unit = item.type === 'ratio' ? t('timesUnit') : 'N'
@@ -211,7 +211,7 @@ async function reviewExplanation(
 
 function ExplainAnswer({ item, onSettle }: { item: ExplainItem; onSettle: (verdict: Verdict) => void }) {
   const t = useTranslations('tutor.quiz')
-  const locale = LocaleSchema.parse(useLocale())
+  const locale = useLocale()
   const [explanation, setExplanation] = useState('')
   const [pending, setPending] = useState(false)
 

@@ -74,19 +74,16 @@ function mark(context: CanvasRenderingContext2D, velocity: LaunchVelocity, size:
   context.stroke()
 }
 
+function cellIndex(offset: number, size: number) {
+  return Math.min(RETURN_MAP.cells - 1, Math.max(0, Math.floor((offset / size) * RETURN_MAP.cells)))
+}
+
 export function velocityAt(canvas: HTMLCanvasElement, clientX: number, clientY: number): LaunchVelocity {
   const rect = canvas.getBoundingClientRect()
   const size = Math.min(rect.width, rect.height)
 
-  const column = Math.min(
-    RETURN_MAP.cells - 1,
-    Math.max(0, Math.floor(((clientX - rect.left) / size) * RETURN_MAP.cells)),
-  )
-
-  const row = Math.min(
-    RETURN_MAP.cells - 1,
-    Math.max(0, Math.floor(((rect.bottom - clientY) / size) * RETURN_MAP.cells)),
-  )
-
-  return { x: cellCentre(column), y: cellCentre(row) }
+  return {
+    x: cellCentre(cellIndex(clientX - rect.left, size)),
+    y: cellCentre(cellIndex(rect.bottom - clientY, size)),
+  }
 }

@@ -1,13 +1,11 @@
 import Anthropic from '@anthropic-ai/sdk'
 
-export type AiConfig = {
+type AiConfig = {
   readonly baseUrl?: string | undefined
   readonly apiKey?: string | undefined
   readonly model: string
   readonly scopeModel: string
 }
-
-type ProviderProfile = 'anthropic' | 'local'
 
 export type ModelPurpose = 'scope' | 'turn' | 'classify'
 
@@ -26,7 +24,7 @@ export type CallBound = {
   readonly maxOutputTokens: number
 }
 
-export type TokenUsage = { readonly inputTokens: number; readonly outputTokens: number }
+type TokenUsage = { readonly inputTokens: number; readonly outputTokens: number }
 
 export type ModelReply = {
   readonly model: string
@@ -47,20 +45,14 @@ export type ModelPort = {
 
 const LOCAL_API_KEY = 'local'
 
-function providerProfile(config: Pick<AiConfig, 'baseUrl'>): ProviderProfile {
-  return config.baseUrl === undefined ? 'anthropic' : 'local'
-}
-
 export function isModelConfigured(config: Pick<AiConfig, 'baseUrl' | 'apiKey'>) {
   return config.baseUrl !== undefined || config.apiKey !== undefined
 }
 
 export function createModelClient(config: Pick<AiConfig, 'baseUrl' | 'apiKey'>) {
-  const local = providerProfile(config) === 'local'
-
   return new Anthropic({
     baseURL: config.baseUrl ?? null,
-    apiKey: config.apiKey ?? (local ? LOCAL_API_KEY : null),
+    apiKey: config.apiKey ?? (config.baseUrl !== undefined ? LOCAL_API_KEY : null),
   })
 }
 
@@ -84,17 +76,13 @@ function anthropicParams(model: string, request: ModelRequest) {
     ...localParams(model, request),
     output_config: { effort: 'low' },
     cache_control: { type: 'ephemeral' },
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-  } satisfies Anthropic.Beta.Messages.MessageCreateParamsNonStreaming
+  } satisfies Anthropic.MessageCreateParamsNonStreaming
 }
-
-type RawStreamEvent = Anthropic.RawMessageStreamEvent | Anthropic.Beta.BetaRawMessageStreamEvent
 
 type RawMessage = {
   readonly model?: string | undefined
   readonly stop_reason: string | null
-  readonly content: ReadonlyArray<Anthropic.ContentBlock | Anthropic.Beta.BetaContentBlock>
+  readonly content: ReadonlyArray<Anthropic.ContentBlock>
   readonly usage: {
     readonly input_tokens: number
     readonly output_tokens: number
@@ -103,7 +91,7 @@ type RawMessage = {
   }
 }
 
-type ProviderStream = AsyncIterable<RawStreamEvent> & { finalMessage(): Promise<RawMessage> }
+type ProviderStream = AsyncIterable<Anthropic.RawMessageStreamEvent> & { finalMessage(): Promise<RawMessage> }
 
 function toReply(message: RawMessage, fallbackModel: string): ModelReply {
   const content = message.content.flatMap((block): ModelReply['content'] => {
@@ -129,10 +117,6 @@ function toReply(message: RawMessage, fallbackModel: string): ModelReply {
   }
 }
 
-function modelFor(config: Pick<AiConfig, 'model' | 'scopeModel'>, purpose: ModelPurpose) {
-  return purpose === 'scope' ? config.scopeModel : config.model
-}
-
 async function* streamChunks(stream: ProviderStream, fallbackModel: string): AsyncGenerator<ModelChunk> {
   for await (const event of stream) {
     if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
@@ -141,6 +125,12 @@ async function* streamChunks(stream: ProviderStream, fallbackModel: string): Asy
   }
 
   yield { type: 'reply', reply: toReply(await stream.finalMessage(), fallbackModel) }
+}
+
+export function findToolUse(reply: ModelReply, name: string): Anthropic.ToolUseBlockParam | undefined {
+  return reply.content.find(
+    (block): block is Anthropic.ToolUseBlockParam => block.type === 'tool_use' && block.name === name,
+  )
 }
 
 export async function collectReply(stream: ModelStream): Promise<ModelReply> {
@@ -159,21 +149,12 @@ export function createModelPort(
   client: Anthropic,
   config: Pick<AiConfig, 'baseUrl' | 'model' | 'scopeModel'>,
 ): ModelPort {
-  if (providerProfile(config) === 'local') {
-    return {
-      stream(request) {
-        const selected = modelFor(config, request.purpose)
-        const stream = client.messages.stream(localParams(selected, request), { signal: request.signal })
-
-        return streamChunks(stream, selected)
-      },
-    }
-  }
+  const paramsFor = config.baseUrl !== undefined ? localParams : anthropicParams
 
   return {
     stream(request) {
-      const selected = modelFor(config, request.purpose)
-      const stream = client.beta.messages.stream(anthropicParams(selected, request), { signal: request.signal })
+      const selected = request.purpose === 'scope' ? config.scopeModel : config.model
+      const stream = client.messages.stream(paramsFor(selected, request), { signal: request.signal })
 
       return streamChunks(stream, selected)
     },

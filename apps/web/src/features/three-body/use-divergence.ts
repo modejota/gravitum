@@ -1,14 +1,14 @@
 import type { Divergence, OrbitSlug } from '@gravitum/physics/orbits'
 import { useEffect, useState } from 'react'
 
-import type { DivergenceReply, DivergenceRequest } from '#/features/three-body/divergence.worker.ts'
+import type { DivergenceRequest } from '#/features/three-body/divergence.worker.ts'
 import { browserWorker, type WorkerFactory } from '#/lib/worker-runner.ts'
 
 type Keyed =
   | { readonly key: string; readonly kind: 'ready'; readonly value: Divergence }
   | { readonly key: string; readonly kind: 'failed' }
 
-const defaultDivergenceWorker = browserWorker<DivergenceRequest, DivergenceReply>(
+const defaultDivergenceWorker = browserWorker<DivergenceRequest, Divergence>(
   () => new Worker(new URL('./divergence.worker.ts', import.meta.url), { type: 'module' }),
 )
 
@@ -16,7 +16,7 @@ export function useDivergence(
   slug: OrbitSlug,
   nudge: number,
   periods: number,
-  spawn: WorkerFactory<DivergenceRequest, DivergenceReply> = defaultDivergenceWorker,
+  spawn: WorkerFactory<DivergenceRequest, Divergence> = defaultDivergenceWorker,
 ) {
   const [state, setState] = useState<Keyed>()
   const key = `${slug}:${nudge}:${periods}`

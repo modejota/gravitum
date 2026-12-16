@@ -52,7 +52,8 @@ that.
 ### 2. The model operates the app through typed tools
 
 The model gets the same actions as the UI, described as Zod schemas, and nothing else: no web search, no code
-execution.
+execution. Anthropic rejects a tool whose input schema is a union at the top level, so a tool with one shape per lab,
+such as `set_lab`, carries its union inside an `input` field. The wrapper stops at the model boundary.
 
 | Tool                     | Runs on | Effect                                                             |
 | ------------------------ | ------- | ------------------------------------------------------------------ |

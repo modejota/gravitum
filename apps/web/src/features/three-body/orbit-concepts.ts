@@ -1,7 +1,7 @@
 import { ORBITS, orbitBySlug, type Orbit, type OrbitSlug } from '@gravitum/physics/orbits'
-import { energy, traceOrbit, type Vector } from '@gravitum/physics/three-body'
+import { bodyX, bodyY, energy, sampleCount, traceOrbit, type Vector } from '@gravitum/physics/three-body'
 
-export const CONCEPT_IDS = [
+const CONCEPT_IDS = [
   'force',
   'rotation',
   'choreographyCircle',
@@ -79,11 +79,11 @@ export function startFigures(orbit: Orbit) {
 
 export function halfLapFigures(orbit: Orbit) {
   const { positions } = traceOrbit(orbit.initial, orbit.period)
-  const half = (positions.length / 6 - 1) / 2
+  const half = (sampleCount(positions) - 1) / 2
 
   const at = (body: number): Vector => ({
-    x: positions[half * 6 + body * 2] ?? 0,
-    y: positions[half * 6 + body * 2 + 1] ?? 0,
+    x: bodyX(positions, half, body),
+    y: bodyY(positions, half, body),
   })
 
   const [first, second, third] = [at(0), at(1), at(2)] as const

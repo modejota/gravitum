@@ -1,6 +1,8 @@
-export type Topic = 'gravitation' | 'three-body' | 'data'
+export const TOPICS = ['gravitation', 'three-body', 'data'] as const
 
-export type Source = {
+type Topic = (typeof TOPICS)[number]
+
+type Source = {
   readonly authors: readonly string[]
   readonly title: string
   readonly language?: 'la' | 'it' | 'de' | 'fr'
@@ -183,8 +185,6 @@ export const SOURCES = {
 export type SourceId = keyof typeof SOURCES
 
 export const SOURCE_IDS = Object.keys(SOURCES).filter((id): id is SourceId => id in SOURCES)
-
-export const TOPICS = ['gravitation', 'three-body', 'data'] as const satisfies readonly Topic[]
 
 export function defineSources<const Ids extends readonly SourceId[]>(ids: Ids) {
   return ids

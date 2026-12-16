@@ -85,9 +85,9 @@ const STREAM = [
   ['message_stop', { type: 'message_stop' }],
 ] as const
 
-const SentBodySchema = z.object({ model: z.string() })
+const SentBodySchema = z.object({ model: z.string(), cache_control: z.object({ type: z.string() }).optional() })
 
-type Sent = { readonly beta: string | null; readonly body: z.infer<typeof SentBodySchema> }
+type Sent = { readonly body: z.infer<typeof SentBodySchema> }
 
 function providerReplying(events: ReadonlyArray<readonly [string, unknown]> = STREAM) {
   const sent: Sent[] = []
@@ -98,10 +98,7 @@ function providerReplying(events: ReadonlyArray<readonly [string, unknown]> = ST
     apiKey: 'test',
     baseURL: 'http://provider.test',
     fetch: async (_url, init) => {
-      sent.push({
-        beta: new Headers(init?.headers).get('anthropic-beta'),
-        body: SentBodySchema.parse(await new Response(init?.body).json()),
-      })
+      sent.push({ body: SentBodySchema.parse(await new Response(init?.body).json()) })
 
       return new Response(body, { headers: { 'content-type': 'text/event-stream' } })
     },
@@ -114,11 +111,11 @@ describe('createModelPort', () => {
   const models = { model: 'tutor-model', scopeModel: 'scope-model' }
 
   it.each([
-    ['local', 'http://provider.test', null],
-    ['anthropic', undefined, 'server-side-fallback-2026-07-01'],
+    ['local', 'http://provider.test', undefined],
+    ['anthropic', undefined, { type: 'ephemeral' }],
   ] as const)(
     'GIVEN the %s profile, WHEN a reply streams, THEN it yields the text, the tool call without the thinking, the served model and the whole token bill',
-    async (_profile, baseUrl, beta) => {
+    async (_profile, baseUrl, cacheControl) => {
       const { client, sent } = providerReplying()
       const port = createModelPort(client, { ...models, baseUrl })
 
@@ -138,7 +135,7 @@ describe('createModelPort', () => {
         { type: 'tool_use', id: 't1', name: 'set_lab', input: { speed: 7 } },
       ])
       expect(reply?.usage).toEqual({ inputTokens: 18, outputTokens: 7 })
-      expect(sent[0]?.beta).toBe(beta)
+      expect(sent[0]?.body.cache_control).toEqual(cacheControl)
       expect(sent[0]?.body.model).toBe('scope-model')
     },
   )

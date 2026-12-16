@@ -1,6 +1,6 @@
 'use client'
 
-import { TUTOR_LIMITS, type TutorMessage } from '@gravitum/contracts/tutor'
+import { TUTOR_LIMITS, type TutorError, type TutorMessage } from '@gravitum/contracts/tutor'
 import { Button } from '@gravitum/ui/components/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@gravitum/ui/components/tooltip'
 import { useFormatter, useTranslations } from 'next-intl'
@@ -8,7 +8,6 @@ import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardE
 import Markdown from 'react-markdown'
 
 import { ConversationHistoryList } from '#/features/tutor/conversation-history-list.tsx'
-import { FailureMessage } from '#/features/tutor/failure-message.tsx'
 import { MasteryStrip } from '#/features/tutor/mastery-strip.tsx'
 import { offlineQuizItems, offlineQuizKeyFor } from '#/features/tutor/offline-quizzes.ts'
 import { currentPageContext } from '#/features/tutor/page-context.ts'
@@ -95,7 +94,7 @@ export function TutorPanel() {
               setBrowsingHistory(false)
               session.reset()
             }}
-            disabled={snapshot.messages.length === 0}
+            disabled={messages.length === 0}
             className={`${TOOLBAR_BUTTON_CLASS} w-full`}
           >
             {t('newConversation')}
@@ -118,14 +117,12 @@ export function TutorPanel() {
             aria-busy={busy}
             className="flex flex-1 flex-col gap-5 overflow-y-auto px-4 py-5 sm:px-5"
           >
-            {snapshot.messages.length === 0 && snapshot.ai !== 'off' && (
-              <Welcome onAsk={text => void session.ask(text)} />
-            )}
-            {snapshot.messages.map(message => (
+            {messages.length === 0 && snapshot.ai !== 'off' && <Welcome onAsk={text => void session.ask(text)} />}
+            {messages.map(message => (
               <Message key={keyOf(message)} message={message} />
             ))}
             {snapshot.ai === 'off' && <OfflinePractice />}
-            {snapshot.draft && <AssistantText text={snapshot.draft} />}
+            {draft && <AssistantText text={draft} />}
             {snapshot.status.kind === 'failed' && (
               <p role="alert" className="border-l-2 border-rubric pl-3 text-base text-rubric">
                 <FailureMessage failure={snapshot.status.error} />
@@ -157,17 +154,21 @@ function CloseButton({ label, ...props }: ComponentProps<typeof Button> & { labe
       aria-keyshortcuts="Escape"
       className={TOOLBAR_BUTTON_CLASS}
     >
-      <CloseIcon className="size-4" />
+      <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-4">
+        <path d="M3 3l10 10M13 3L3 13" />
+      </svg>
     </Button>
   )
 }
 
-function CloseIcon({ className }: { className?: string }) {
-  return (
-    <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className={className}>
-      <path d="M3 3l10 10M13 3L3 13" />
-    </svg>
-  )
+function FailureMessage({ failure }: { failure: TutorError }) {
+  const t = useTranslations('errors')
+
+  if (failure.error === 'rate_limited' && failure.retryAfter) {
+    return t('rate_limited_wait', { seconds: failure.retryAfter })
+  }
+
+  return t(failure.error)
 }
 
 function NoAiNotice() {

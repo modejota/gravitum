@@ -2,38 +2,12 @@
 
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 
-const ANCHOR_SELECTOR = 'main :is(h1, h2, h3, h4, p, li, figure, canvas)'
+import { holdPageInPlace } from '#/features/tutor/page-hold.ts'
 
-const SETTLE_MS = 400
+const ANCHOR_SELECTOR = 'main :is(h1, h2, h3, h4, p, li, figure, canvas)'
 
 function firstVisibleBlock() {
   return Array.from(document.querySelectorAll(ANCHOR_SELECTOR)).find(block => block.getBoundingClientRect().bottom > 0)
-}
-
-function holdInPlace(block: Element) {
-  const top = block.getBoundingClientRect().top
-  const root = document.documentElement
-  const end = performance.now() + SETTLE_MS
-
-  let expected = window.scrollY
-
-  root.style.overflowAnchor = 'none'
-
-  const correct = () => {
-    const someoneElseScrolled = Math.abs(window.scrollY - expected) > 1
-
-    if (someoneElseScrolled || performance.now() >= end) {
-      root.style.removeProperty('overflow-anchor')
-
-      return
-    }
-
-    window.scrollBy(0, block.getBoundingClientRect().top - top)
-    expected = window.scrollY
-    requestAnimationFrame(correct)
-  }
-
-  requestAnimationFrame(correct)
 }
 
 export function DockedPage({ open, children }: { open: boolean; children: ReactNode }) {
@@ -48,7 +22,7 @@ export function DockedPage({ open, children }: { open: boolean; children: ReactN
 
     const block = firstVisibleBlock()
 
-    if (block) holdInPlace(block)
+    if (block) holdPageInPlace(block)
   }, [open])
 
   return (

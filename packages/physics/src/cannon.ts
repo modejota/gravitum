@@ -23,9 +23,10 @@ export function circularSpeed(radius: number) {
 }
 
 export function fireCannon(speedRatio: number): CannonShot {
-  const position = { x: 0, y: MOUNTAIN_TOP }
+  const start: Vector = { x: 0, y: MOUNTAIN_TOP }
+  const position = { ...start }
   const velocity = { x: speedRatio * circularSpeed(MOUNTAIN_TOP), y: 0 }
-  const path: Vector[] = [{ ...position }]
+  const path: Vector[] = [start]
   let swept = 0
 
   for (let step = 1; step <= MAX_STEPS; step++) {
@@ -37,20 +38,22 @@ export function fireCannon(speedRatio: number): CannonShot {
     kick(position, velocity, STEP / 2)
     swept += wrap(Math.atan2(position.x, position.y) - angleBefore)
 
-    if (Math.hypot(position.x, position.y) <= PLANET_RADIUS) {
-      path.push(onSurface(position))
+    const radius = Math.hypot(position.x, position.y)
+
+    if (radius <= PLANET_RADIUS) {
+      path.push(onSurface(position, radius))
 
       return { speedRatio, path, outcome: 'lands' }
     }
 
-    if (Math.hypot(position.x, position.y) >= HORIZON) {
+    if (radius >= HORIZON) {
       path.push({ ...position })
 
       return { speedRatio, path, outcome: isBound(speedRatio) ? 'returns' : 'escapes' }
     }
 
     if (swept >= 2 * Math.PI) {
-      path.push(path[0] ?? position)
+      path.push(start)
 
       return { speedRatio, path, outcome: 'orbits' }
     }
@@ -77,7 +80,7 @@ function isBound(speedRatio: number) {
   return speedRatio < Math.SQRT2
 }
 
-function kick(position: { x: number; y: number }, velocity: { x: number; y: number }, duration: number) {
+function kick(position: Vector, velocity: { x: number; y: number }, duration: number) {
   const distance = Math.hypot(position.x, position.y)
   const strength = duration / distance ** 3
 
@@ -89,8 +92,6 @@ function wrap(angle: number) {
   return Math.atan2(Math.sin(angle), Math.cos(angle))
 }
 
-function onSurface(position: Vector): Vector {
-  const distance = Math.hypot(position.x, position.y)
-
+function onSurface(position: Vector, distance: number): Vector {
   return { x: (position.x / distance) * PLANET_RADIUS, y: (position.y / distance) * PLANET_RADIUS }
 }

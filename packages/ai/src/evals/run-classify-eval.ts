@@ -1,23 +1,10 @@
-import { styleText } from 'node:util'
-
 import { env } from '@gravitum/env/api'
 
 import { classifyExplanation } from '#/classify.ts'
 import { CLASSIFY_CASES } from '#/evals/classify-cases.ts'
-import { createConfiguredModel } from '#/model.ts'
+import { createEvalContext, formatEvalStatus } from '#/evals/eval-setup.ts'
 
-const model = createConfiguredModel({
-  baseUrl: env.AI_BASE_URL,
-  apiKey: env.AI_API_KEY,
-  model: env.AI_MODEL,
-  scopeModel: env.AI_SCOPE_MODEL,
-})
-
-if (!model) throw new Error('Configure AI_BASE_URL or AI_API_KEY in .env to run the evals')
-
-const EVAL_TIMEOUT_MS = 120_000
-
-const signal = AbortSignal.timeout(EVAL_TIMEOUT_MS)
+const { model, signal } = createEvalContext()
 
 const results = await Promise.all(
   CLASSIFY_CASES.map(async ({ expected, ...request }) => {
@@ -44,9 +31,7 @@ for (const result of results) {
     ? ''
     : ` (expected ${result.expected}, got ${result.label}${result.error ? `: ${result.error}` : ''})`
 
-  process.stdout.write(
-    `${styleText(result.passed ? 'green' : 'red', result.passed ? 'PASS' : 'FAIL')}  ${result.explanation}${detail}\n`,
-  )
+  process.stdout.write(`${formatEvalStatus(result.passed)}  ${result.explanation}${detail}\n`)
 }
 
 const failures = results.filter(result => !result.passed)

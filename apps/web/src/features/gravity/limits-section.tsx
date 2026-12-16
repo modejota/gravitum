@@ -1,9 +1,8 @@
 import { chapterTarget } from '@gravitum/contracts/tutor'
 import { useTranslations } from 'next-intl'
 
+import { ActionLink } from '#/features/book/action-link.tsx'
 import { BOOK_TAGS } from '#/features/gravity/rich-tags.tsx'
-import { Link } from '#/i18n/navigation.ts'
-import { ArrowIcon } from '#/lib/arrow-icon.tsx'
 
 export function LimitsSection() {
   const t = useTranslations('gravity.limits')
@@ -28,13 +27,9 @@ export function LimitsSection() {
           <p className="max-w-[44ch] font-heading text-2xl leading-snug text-balance italic md:text-3xl">
             {t('aside')}
           </p>
-          <Link
-            href="/orbits"
-            className="group inline-flex min-h-12 shrink-0 items-center gap-3 self-start bg-ink px-6 text-lg text-paper hover:bg-rubric focus-visible:bg-rubric lg:self-auto"
-          >
+          <ActionLink href="/orbits" className="shrink-0 lg:self-auto">
             {t('next')}
-            <ArrowIcon className="size-5 transition-transform duration-300 ease-out-expo group-hover:translate-x-1" />
-          </Link>
+          </ActionLink>
         </div>
       </div>
     </section>

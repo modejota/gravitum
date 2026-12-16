@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl'
 
 import { Cite, References } from '#/features/bibliography/citations.tsx'
+import { citeTag } from '#/features/bibliography/cite-tag.tsx'
 import { defineSources } from '#/features/bibliography/sources.ts'
 import { ActionLink } from '#/features/book/action-link.tsx'
 import { Definition } from '#/features/book/definition.tsx'
@@ -62,9 +63,9 @@ const APPROACHES = [
   },
 ] as const satisfies readonly (Citation & { key: string })[]
 
-const newtonCite = () => <Cite sources={BOOK_SOURCES} id="newton-principia" />
+const newtonCite = citeTag(BOOK_SOURCES, 'newton-principia')
 
-const musielakCite = () => <Cite sources={BOOK_SOURCES} id="musielak-quarles-2014" />
+const musielakCite = citeTag(BOOK_SOURCES, 'musielak-quarles-2014')
 
 export function ThreeBodyBook() {
   const t = useTranslations('threeBody')

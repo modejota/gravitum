@@ -96,12 +96,12 @@ function outlinePath(distance: number) {
 
 function gridPath(distance: number) {
   const lines = Array.from({ length: distance - 1 }, (_, index) => {
-    const offset = -distance + (2 * (index + 1) * distance) / distance
-    const alongY = [project(distance, offset, -distance), project(distance, offset, distance)]
-    const alongZ = [project(distance, -distance, offset), project(distance, distance, offset)]
+    const offset = -distance + 2 * (index + 1)
+    const alongY = [project(distance, offset, -distance), project(distance, offset, distance)] as const
+    const alongZ = [project(distance, -distance, offset), project(distance, distance, offset)] as const
 
     return [alongY, alongZ]
-      .map(([from, to]) => `M${from?.x.toFixed(1)} ${from?.y.toFixed(1)}L${to?.x.toFixed(1)} ${to?.y.toFixed(1)}`)
+      .map(([from, to]) => `M${from.x.toFixed(1)} ${from.y.toFixed(1)}L${to.x.toFixed(1)} ${to.y.toFixed(1)}`)
       .join('')
   })
 

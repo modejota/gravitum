@@ -103,27 +103,24 @@ const PATH_POINTS = 1500
 
 export function traceOrbit(initial: ThreeBodyState, period: number, periods = 1): OrbitTrace {
   const samples = SAMPLES_PER_PERIOD * periods
-  const positions = new Float32Array((samples + 1) * 6)
+  const positions = new Float32Array((samples + 1) * POSITION_STRIDE)
   const kinetic = new Float64Array(samples + 1)
   const potential = new Float64Array(samples + 1)
-  const momentumX = new Float64Array((samples + 1) * 3)
-  const angularMomentum = new Float64Array((samples + 1) * 3)
+  const momentumX = new Float64Array((samples + 1) * BODY_COUNT)
+  const angularMomentum = new Float64Array((samples + 1) * BODY_COUNT)
 
   const { final, closestApproach } = evolve(
     initial,
     { duration: period * periods, samples, maxStep: MAX_STEP },
     (sample, bodies, pairs) => {
-      positions.set(
-        bodies.flatMap(body => [body.x, body.y]),
-        sample * 6,
-      )
+      writePositions(positions, sample, bodies)
 
       kinetic[sample] = bodies.reduce((sum, body) => sum + (body.mass * (body.vx ** 2 + body.vy ** 2)) / 2, 0)
       potential[sample] = pairs.reduce((sum, [a, b]) => sum - (a.mass * b.mass) / Math.hypot(b.x - a.x, b.y - a.y), 0)
 
       for (const [index, body] of bodies.entries()) {
-        momentumX[sample * 3 + index] = body.mass * body.vx
-        angularMomentum[sample * 3 + index] = body.mass * (body.x * body.vy - body.y * body.vx)
+        momentumX[sample * BODY_COUNT + index] = body.mass * body.vx
+        angularMomentum[sample * BODY_COUNT + index] = body.mass * (body.x * body.vy - body.y * body.vx)
       }
     },
   )
@@ -132,26 +129,20 @@ export function traceOrbit(initial: ThreeBodyState, period: number, periods = 1)
 }
 
 export function traceSketch(initial: ThreeBodyState, duration: number, samples: number) {
-  const positions = new Float32Array((samples + 1) * 6)
+  const positions = new Float32Array((samples + 1) * POSITION_STRIDE)
 
   evolve(initial, { duration, samples, maxStep: SKETCH_STEP }, (sample, bodies) => {
-    positions.set(
-      bodies.flatMap(body => [body.x, body.y]),
-      sample * 6,
-    )
+    writePositions(positions, sample, bodies)
   })
 
   return positions
 }
 
 export function closestReturn(initial: ThreeBodyState, horizon: number): Return {
-  const positions = new Float32Array((Math.ceil(horizon * SEARCH_SAMPLES_PER_UNIT) + 1) * 6)
+  const positions = new Float32Array((searchSamples(horizon) + 1) * POSITION_STRIDE)
 
   const search = searchDips(initial, horizon, SEARCH_STEP, (sample, bodies) => {
-    positions.set(
-      bodies.flatMap(body => [body.x, body.y]),
-      sample * 6,
-    )
+    writePositions(positions, sample, bodies)
   })
 
   return { ...search.dip, closestApproach: search.closestApproach, path: pathUntil(positions, search.last) }
@@ -163,19 +154,35 @@ export function scoutReturn(initial: ThreeBodyState, horizon: number): Pick<Retu
   return { distance: dip.distance, closestApproach }
 }
 
+function searchSamples(horizon: number) {
+  return Math.ceil(horizon * SEARCH_SAMPLES_PER_UNIT)
+}
+
+function writePositions(positions: Float32Array, sample: number, bodies: Bodies) {
+  const base = sample * POSITION_STRIDE
+
+  positions[base] = bodies[0].x
+  positions[base + 1] = bodies[0].y
+  positions[base + 2] = bodies[1].x
+  positions[base + 3] = bodies[1].y
+  positions[base + 4] = bodies[2].x
+  positions[base + 5] = bodies[2].y
+}
+
 function searchDips(
   initial: ThreeBodyState,
   horizon: number,
   maxStep: number,
   record: (sample: number, bodies: Bodies) => void,
 ) {
-  const start = [toMoving(initial[0]), toMoving(initial[1]), toMoving(initial[2])]
-  const samples = Math.ceil(horizon * SEARCH_SAMPLES_PER_UNIT)
+  const start = toBodies(initial)
+  const samples = searchSamples(horizon)
   const interval = horizon / samples
   const squared = new Float64Array(samples + 1)
 
   const { closestApproach } = evolve(initial, { duration: horizon, samples, maxStep }, (sample, bodies) => {
-    squared[sample] = bodies.reduce((sum, body, index) => sum + squaredGap(body, start[index]), 0)
+    squared[sample] =
+      squaredGap(bodies[0], start[0]) + squaredGap(bodies[1], start[1]) + squaredGap(bodies[2], start[2])
     record(sample, bodies)
   })
 
@@ -225,16 +232,16 @@ function refineDip(squared: Float64Array, best: number, interval: number): Dip {
 function pathUntil(positions: Float32Array, last: number) {
   const stride = Math.max(1, Math.ceil(last / PATH_POINTS))
   const kept = [...Array.from({ length: Math.floor(last / stride) + 1 }, (_, index) => index * stride), last]
-  const path = new Float32Array(kept.length * 6)
+  const path = new Float32Array(kept.length * POSITION_STRIDE)
 
-  for (const [index, sample] of kept.entries()) path.set(positions.subarray(sample * 6, sample * 6 + 6), index * 6)
+  for (const [index, sample] of kept.entries()) {
+    path.set(positions.subarray(sample * POSITION_STRIDE, (sample + 1) * POSITION_STRIDE), index * POSITION_STRIDE)
+  }
 
   return path
 }
 
-function squaredGap(body: MovingBody, origin: MovingBody | undefined) {
-  if (!origin) return 0
-
+function squaredGap(body: MovingBody, origin: MovingBody) {
   return (body.x - origin.x) ** 2 + (body.y - origin.y) ** 2 + (body.vx - origin.vx) ** 2 + (body.vy - origin.vy) ** 2
 }
 
@@ -243,7 +250,7 @@ function evolve(
   { duration, samples, maxStep }: Evolution,
   visit: (sample: number, bodies: Bodies, pairs: Pairs) => void,
 ) {
-  const bodies: Bodies = [toMoving(initial[0]), toMoving(initial[1]), toMoving(initial[2])]
+  const bodies = toBodies(initial)
 
   const pairs: Pairs = [
     [bodies[0], bodies[1]],
@@ -309,7 +316,7 @@ export function phaseSpaceDistance(from: ThreeBodyState, to: ThreeBodyState) {
   return Math.hypot(...difference(from[0], to[0]), ...difference(from[1], to[1]), ...difference(from[2], to[2]))
 }
 
-function accelerate(bodies: readonly MovingBody[], pairs: readonly (readonly [MovingBody, MovingBody])[]) {
+function accelerate(bodies: Bodies, pairs: Pairs) {
   let closestSquared = Infinity
 
   for (const body of bodies) {
@@ -346,9 +353,13 @@ function difference(a: Body, b: Body) {
   ]
 }
 
+function toBodies(state: ThreeBodyState): Bodies {
+  return [toMoving(state[0]), toMoving(state[1]), toMoving(state[2])]
+}
+
 function toMoving(body: Body): MovingBody {
   return {
-    mass: body.mass ?? 1,
+    mass: massOf(body),
     x: body.position.x,
     y: body.position.y,
     vx: body.velocity.x,

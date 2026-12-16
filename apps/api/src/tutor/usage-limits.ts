@@ -2,13 +2,9 @@ import type { CallBound, ModelPort, ModelRequest } from '@gravitum/ai'
 import type { TutorQuota } from '@gravitum/contracts/tutor'
 import type { Redis } from 'ioredis'
 
-import { createUsageRepository, type RateWindow, type TokenBuckets } from '#/tutor/usage-repository.ts'
+import { createUsageRepository, type TokenBuckets, type UsageWindows } from '#/tutor/usage-repository.ts'
 
-export type UsagePolicy = {
-  readonly requests: RateWindow
-  readonly visitorTokens: RateWindow
-  readonly visitorDailyTokens: RateWindow
-  readonly globalTokens: RateWindow
+export type UsagePolicy = UsageWindows & {
   readonly continuationGrace: number
 }
 
@@ -46,12 +42,8 @@ export const UNLIMITED_USAGE: UsageLimits = {
 
 const CHARS_PER_TOKEN = 3
 
-export function tokensOfChars(chars: number) {
+function tokensOfChars(chars: number) {
   return Math.ceil(chars / CHARS_PER_TOKEN)
-}
-
-export function estimateTokens(text: string) {
-  return tokensOfChars(text.length)
 }
 
 export function reservationFor(bounds: readonly CallBound[]) {
@@ -63,7 +55,7 @@ export function reservationFor(bounds: readonly CallBound[]) {
 }
 
 function estimateInputTokens({ system, messages, tools }: ModelRequest) {
-  return estimateTokens(JSON.stringify([system, messages, tools]))
+  return tokensOfChars(JSON.stringify([system, messages, tools]).length)
 }
 
 function secondsUntil(msBeforeNext: number) {
@@ -80,7 +72,7 @@ export function createUsageLimits(redis: Redis | undefined, policy = TUTOR_USAGE
       const covered = Math.min(unspent, tokens)
 
       unspent -= covered
-      await repository.recordTokens(visitor, tokens - covered)
+      await repository.reserveTokens(visitor, tokens - covered)
     }
 
     return {

@@ -68,7 +68,9 @@ type Catalog = typeof CATALOG
 export type AppMessages = { [Name in keyof Catalog]: Awaited<ReturnType<Catalog[Name]['en']>>['default'] }
 
 export async function loadMessages(locale: Locale) {
-  const namespaces = await Promise.all(Object.values(CATALOG).map(async loaders => (await loaders[locale]()).default))
+  const entries = await Promise.all(
+    Object.entries(CATALOG).map(async ([name, loaders]) => [name, (await loaders[locale]()).default] as const),
+  )
 
-  return Object.fromEntries(Object.keys(CATALOG).map((name, index) => [name, namespaces[index]]))
+  return Object.fromEntries(entries)
 }

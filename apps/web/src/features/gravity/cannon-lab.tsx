@@ -1,17 +1,16 @@
 'use client'
 
 import type { Locale } from '@gravitum/contracts/locale'
-import { MOUNTAIN_TOP, PLANET_RADIUS } from '@gravitum/physics/cannon'
-import { useTranslations } from 'next-intl'
+import { MOUNTAIN_TOP, PLANET_RADIUS, type CannonShot } from '@gravitum/physics/cannon'
+import { useLocale, useTranslations } from 'next-intl'
 
 import { LEAD_TAG } from '#/features/book/lead-tag.tsx'
 import { RangeControl } from '#/features/book/range-control.tsx'
 import { analyzeCannon, CIRCULAR_KMS, ESCAPE_KMS, MOUNTAIN_KM, SPEED_RANGE } from '#/features/labs/cannon-lab.ts'
-import type { CannonLabMeasurement } from '#/features/labs/cannon-lab.ts'
 import { useLab } from '#/features/labs/labs-context.ts'
 import { Concealed, PredictionPrompt } from '#/features/labs/prediction-panel.tsx'
+import type { LabMeasurement } from '#/features/labs/registry.ts'
 import { AskTutorButton } from '#/features/tutor/ask-tutor-button.tsx'
-import { useAppLocale } from '#/i18n/app-locale.ts'
 import type { Translator } from '#/i18n/translator.ts'
 import { formatQuantity } from '#/lib/format.ts'
 
@@ -19,12 +18,10 @@ const LEAVING_REACH = 3
 
 const RETURN_DELAY = { animationDelay: '1.2s' }
 
-type Point = { readonly x: number; readonly y: number }
-
 export function CannonLab() {
   const t = useTranslations('gravity.cannonLab')
   const book = useTranslations('book')
-  const locale = useAppLocale()
+  const locale = useLocale()
   const { state, dispatch } = useLab('cannon-lab')
   const { speed } = state
   const { shot, measurement } = analyzeCannon(state)
@@ -109,11 +106,11 @@ export function CannonLab() {
   )
 }
 
-function traceOf(points: readonly Point[]) {
+function traceOf(points: CannonShot['path']) {
   return `M${points.map(point => `${point.x.toFixed(4)} ${(-point.y).toFixed(4)}`).join('L')}`
 }
 
-function describe(measurement: CannonLabMeasurement, t: Translator<'gravity.cannonLab'>, locale: Locale) {
+function describe(measurement: LabMeasurement<'cannon-lab'>, t: Translator<'gravity.cannonLab'>, locale: Locale) {
   const speed = formatQuantity(measurement.speedKmPerSecond, 3, locale)
 
   if (measurement.outcome === 'returns') {

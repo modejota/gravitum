@@ -1,18 +1,19 @@
 import { labTarget } from '@gravitum/contracts/tutor'
-import { EARTH, gravitationalForce, surfaceGravity } from '@gravitum/physics/gravitation'
-import { useTranslations } from 'next-intl'
+import { EARTH, G, gravitationalForce, surfaceGravity } from '@gravitum/physics/gravitation'
+import { useLocale, useTranslations } from 'next-intl'
 
 import { Chapter } from '#/features/book/chapter.tsx'
 import { DefinitionFormula, DefinitionPanel, DefinitionStatement } from '#/features/book/definition.tsx'
 import { FigureCaption } from '#/features/book/figure-caption.tsx'
+import { Formula } from '#/features/book/formula.tsx'
+import { Fraction } from '#/features/book/fraction.tsx'
 import { Plate } from '#/features/book/plate.tsx'
 import { Scholium } from '#/features/book/scholium.tsx'
+import { Term } from '#/features/book/term.tsx'
 import { ForceLab } from '#/features/gravity/force-lab.tsx'
 import { InverseSquarePlate } from '#/features/gravity/inverse-square-plate.tsx'
-import { ConstantNote, LawFormula } from '#/features/gravity/law-formula.tsx'
 import { BOOK_TAGS } from '#/features/gravity/rich-tags.tsx'
 import { SCENARIOS } from '#/features/labs/force-lab.ts'
-import { useAppLocale } from '#/i18n/app-locale.ts'
 import { formatQuantity } from '#/lib/format.ts'
 
 const STUDENT_PULL = gravitationalForce(
@@ -25,16 +26,27 @@ const MILLIGRAMS_PER_NEWTON = 1e6 / surfaceGravity(EARTH)
 
 export function ChapterTwo() {
   const t = useTranslations('gravity.chapterTwo')
+  const law = useTranslations('gravity.law')
   const book = useTranslations('book')
   const chapters = useTranslations('chapters')
-  const locale = useAppLocale()
+  const locale = useLocale()
 
   return (
     <Chapter id="chapter-2" numeral="II" title={chapters('chapter-2')}>
       <DefinitionPanel>
         <DefinitionStatement term={t('term')}>{t.rich('definition', BOOK_TAGS)}</DefinitionStatement>
         <DefinitionFormula>
-          <LawFormula />
+          <Formula reading={law('reading')}>
+            F = G{' '}
+            <Fraction
+              numerator={
+                <>
+                  <Term tone="first">m₁</Term> <Term tone="second">m₂</Term>
+                </>
+              }
+              denominator="d²"
+            />
+          </Formula>
         </DefinitionFormula>
       </DefinitionPanel>
 
@@ -42,7 +54,7 @@ export function ChapterTwo() {
         <div className="flex max-w-[62ch] flex-col gap-5 text-lg leading-relaxed lg:sticky lg:top-8 lg:self-start">
           <h3 className="font-heading text-2xl">{t('whySquare')}</h3>
           <p>{t.rich('whySquareBody', BOOK_TAGS)}</p>
-          <ConstantNote />
+          <p>{law.rich('constant', { ...BOOK_TAGS, value: formatQuantity(G, 4, locale) })}</p>
         </div>
         <Plate figure={book('figure', { number: 2 })} caption={t('squareCaption')}>
           <InverseSquarePlate />

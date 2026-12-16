@@ -1,6 +1,6 @@
 import { labTarget } from '@gravitum/contracts/tutor'
 import { EARTH, surfaceGravity } from '@gravitum/physics/gravitation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 
 import { Chapter } from '#/features/book/chapter.tsx'
 import { Definition } from '#/features/book/definition.tsx'
@@ -10,7 +10,6 @@ import { Fraction } from '#/features/book/fraction.tsx'
 import { Term } from '#/features/book/term.tsx'
 import { BOOK_TAGS } from '#/features/gravity/rich-tags.tsx'
 import { WeightElsewhere } from '#/features/gravity/weight-elsewhere.tsx'
-import { useAppLocale } from '#/i18n/app-locale.ts'
 import { formatQuantity } from '#/lib/format.ts'
 
 const PLANET_MASS = <Term tone="first">M</Term>
@@ -20,7 +19,7 @@ const KMH_PER_METRE_PER_SECOND = 3.6
 export function ChapterThree() {
   const t = useTranslations('gravity.chapterThree')
   const chapters = useTranslations('chapters')
-  const locale = useAppLocale()
+  const locale = useLocale()
   const gravity = surfaceGravity(EARTH)
 
   return (

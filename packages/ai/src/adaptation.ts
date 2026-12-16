@@ -1,6 +1,6 @@
 import { CONCEPT_IDS, MASTERED_AT, type ConceptId, type LearnerProfile } from '@gravitum/contracts/tutor'
 
-export const REVIEW_BELOW = 0.4
+const REVIEW_BELOW = 0.4
 
 export type NextStep = {
   readonly action: 'review' | 'advance' | 'deepen'

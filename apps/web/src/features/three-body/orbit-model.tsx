@@ -4,17 +4,15 @@ import { orbitBySlug, type OrbitSlug } from '@gravitum/physics/orbits'
 import { SAMPLES_PER_PERIOD, traceOrbit } from '@gravitum/physics/three-body'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { useTranslations } from 'next-intl'
-import { useMemo, useRef, useState } from 'react'
-import type { Group, Mesh } from 'three'
+import { useMemo, useRef } from 'react'
+import type { BufferGeometry, Group, Mesh } from 'three'
 
 import { ORBIT_INKS } from '#/features/three-body/orbit-facts.ts'
 import { PauseIcon, PlayIcon } from '#/lib/player-icons.tsx'
 import { useElementActive } from '#/lib/use-element-active.ts'
-import { usePrefersReducedMotion } from '#/lib/use-prefers-reduced-motion.ts'
+import { usePlaybackToggle } from '#/lib/use-prefers-reduced-motion.ts'
 
 type OrbitModelProps = { slug: OrbitSlug; label: string }
-
-type Geometry = { setDrawRange: (start: number, count: number) => void }
 
 type PositionArgs = [Float32Array, number]
 
@@ -36,11 +34,9 @@ const TILT: [number, number, number] = [0.15, 0, 0]
 
 export function OrbitModel({ slug, label }: OrbitModelProps) {
   const t = useTranslations('threeBody.player')
-  const reducedMotion = usePrefersReducedMotion()
   const containerRef = useRef<HTMLDivElement>(null)
   const active = useElementActive(containerRef)
-  const [choice, setChoice] = useState<'play' | 'pause' | null>(null)
-  const animated = choice === null ? !reducedMotion : choice === 'play'
+  const [animated, toggleAnimated] = usePlaybackToggle()
 
   return (
     <div ref={containerRef} className="relative size-full">
@@ -50,7 +46,7 @@ export function OrbitModel({ slug, label }: OrbitModelProps) {
       </Canvas>
       <button
         type="button"
-        onClick={() => setChoice(animated ? 'pause' : 'play')}
+        onClick={toggleAnimated}
         className="absolute bottom-0 left-0 inline-flex min-h-10 items-center gap-2 border border-ink bg-plate px-3 text-base hover:bg-ink hover:text-paper"
       >
         {animated ? <PauseIcon /> : <PlayIcon />}
@@ -64,7 +60,7 @@ function OrbitScene({ slug, animated }: { slug: OrbitSlug; animated: boolean }) 
   const bodies = useMemo(() => bodyTracks(slug), [slug])
   const groupRef = useRef<Group>(null)
   const bodyRefs = useRef<(Mesh | null)[]>([])
-  const trailRefs = useRef<(Geometry | null)[]>([])
+  const trailRefs = useRef<(BufferGeometry | null)[]>([])
   const elapsed = useRef(0)
 
   useFrame((_, delta) => {

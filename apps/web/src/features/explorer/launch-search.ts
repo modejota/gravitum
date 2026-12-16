@@ -3,9 +3,9 @@ import type { Attempt, LaunchVelocity } from '@gravitum/physics/explorer'
 import type { LaunchReply, LaunchRequest } from '#/features/explorer/launch.worker.ts'
 import { browserWorker, type WorkerChannel, type WorkerFactory } from '#/lib/worker-runner.ts'
 
-export type LaunchPhase = 'measuring' | 'refining' | 'ready' | 'failed'
+type LaunchPhase = 'measuring' | 'refining' | 'ready' | 'failed'
 
-export type LaunchView = {
+type LaunchView = {
   readonly velocity: LaunchVelocity
   readonly attempt: Attempt | undefined
   readonly phase: LaunchPhase

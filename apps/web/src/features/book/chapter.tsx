@@ -2,7 +2,7 @@ import { chapterTarget, type ChapterId } from '@gravitum/contracts/tutor'
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
-import { PracticeButton } from '#/features/tutor/practice-button.tsx'
+import { PracticeButton } from '#/features/tutor/ask-tutor-button.tsx'
 
 type ChapterProps = {
   id: Exclude<ChapterId, 'history' | 'limits'>

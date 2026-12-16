@@ -1,6 +1,6 @@
 import { labTarget } from '@gravitum/contracts/tutor'
 import { escapeSpeed, MOON } from '@gravitum/physics/gravitation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
 import { Chapter } from '#/features/book/chapter.tsx'
@@ -13,7 +13,6 @@ import { Term } from '#/features/book/term.tsx'
 import { EnergyLab } from '#/features/gravity/energy-lab.tsx'
 import { BOOK_TAGS } from '#/features/gravity/rich-tags.tsx'
 import { EARTH_CIRCULAR_KMS, EARTH_ESCAPE_KMS, EARTH_SURFACE_POTENTIAL_MJ } from '#/features/labs/energy-lab.ts'
-import { useAppLocale } from '#/i18n/app-locale.ts'
 import { Link } from '#/i18n/navigation.ts'
 import { formatQuantity } from '#/lib/format.ts'
 
@@ -32,7 +31,7 @@ const MOON_ESCAPE_KMS = escapeSpeed(MOON.mass, MOON.radius) / 1000
 export function EnergyChapter() {
   const t = useTranslations('gravity.energy')
   const chapters = useTranslations('chapters')
-  const locale = useAppLocale()
+  const locale = useLocale()
 
   return (
     <Chapter id="energy" numeral="VI" title={chapters('energy')}>

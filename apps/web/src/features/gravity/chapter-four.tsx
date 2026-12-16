@@ -1,6 +1,6 @@
 import { labTarget } from '@gravitum/contracts/tutor'
 import { EARTH, surfaceGravity } from '@gravitum/physics/gravitation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 
 import { Chapter } from '#/features/book/chapter.tsx'
 import { Definition } from '#/features/book/definition.tsx'
@@ -8,7 +8,6 @@ import { FigureCaption } from '#/features/book/figure-caption.tsx'
 import { Scholium } from '#/features/book/scholium.tsx'
 import { CannonLab } from '#/features/gravity/cannon-lab.tsx'
 import { BOOK_TAGS } from '#/features/gravity/rich-tags.tsx'
-import { useAppLocale } from '#/i18n/app-locale.ts'
 import { formatQuantity } from '#/lib/format.ts'
 
 const ISS_ALTITUDE = 4.08e5
@@ -18,7 +17,7 @@ const ISS_GRAVITY = surfaceGravity({ ...EARTH, radius: EARTH.radius + ISS_ALTITU
 export function ChapterFour() {
   const t = useTranslations('gravity.chapterFour')
   const chapters = useTranslations('chapters')
-  const locale = useAppLocale()
+  const locale = useLocale()
 
   return (
     <Chapter id="chapter-4" numeral="IV" title={chapters('chapter-4')}>

@@ -6,7 +6,7 @@ export default defineConfig({
     passWithNoTests: true,
     coverage: {
       provider: 'v8',
-      exclude: ['**/*.test.ts', '**/evals/**', '**/server.ts'],
+      exclude: ['**/*.test.ts', '**/evals/**', '**/server.ts', '**/vercel.ts'],
     },
   },
 })

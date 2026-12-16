@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "node --watch src/server.ts",
     "start": "node src/server.ts",
+    "build:vercel": "node scripts/build-vercel.ts",
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
@@ -30,6 +31,7 @@
     "@gravitum/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "@types/proxy-addr": "catalog:",
+    "rolldown": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

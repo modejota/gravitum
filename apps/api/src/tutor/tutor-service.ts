@@ -14,7 +14,6 @@ import {
   assistantMessage,
   type Classification,
   type ClassifyRequest,
-  type ClientToolCall,
   type TurnEvent,
   type TurnRequest,
   type TutorError,
@@ -36,13 +35,12 @@ export type CommonRejection =
   | { readonly kind: 'not_configured'; readonly body: TutorError }
   | { readonly kind: 'limited'; readonly body: TutorError; readonly retryAfterSeconds: number }
 
-export type TurnRejection = CommonRejection | { readonly kind: 'tampered'; readonly body: TutorError }
-
-export type TurnStart =
-  | TurnRejection
+type TurnStart =
+  | CommonRejection
+  | { readonly kind: 'tampered'; readonly body: TutorError }
   | { readonly kind: 'ready'; readonly stream: (signal: AbortSignal) => AsyncGenerator<TurnEvent> }
 
-export type ClassificationResult =
+type ClassificationResult =
   | CommonRejection
   | { readonly kind: 'ok'; readonly classification: Classification }
   | { readonly kind: 'failed'; readonly body: TutorError }
@@ -78,8 +76,7 @@ async function* sealedTurn(model: ModelPort, request: TurnRequest, seal: Convers
     if (event.type === 'text-delta') text += event.text
 
     if (event.type === 'done' || event.type === 'tool-calls') {
-      const calls: readonly ClientToolCall[] = event.type === 'tool-calls' ? event.calls : []
-      const reply = assistantMessage(text, calls)
+      const reply = assistantMessage(text, event.type === 'tool-calls' ? event.calls : [])
 
       if (reply) yield { type: 'seal', seal: seal.sign([...request.messages, reply]) } satisfies TurnEvent
     }

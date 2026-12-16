@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react'
 import type { OrbitClock } from '#/features/three-body/orbit-clock.ts'
 import { useElementActive } from '#/lib/use-element-active.ts'
 
-export type CanvasAnimation = {
+type CanvasAnimation = {
   readonly resize: () => void
   readonly paint: (time: number) => void
   readonly stepPerSecond: number

@@ -32,11 +32,11 @@ export const CONCEPT_IDS = [
   'periodic-orbit',
 ] as const
 
-export const ConceptIdSchema = z.enum(CONCEPT_IDS)
+const ConceptIdSchema = z.enum(CONCEPT_IDS)
 
 export const MASTERED_AT = 0.7
 
-export const CHAPTER_IDS = [
+const CHAPTER_IDS = [
   'chapter-1',
   'chapter-2',
   'chapter-3',
@@ -49,9 +49,9 @@ export const CHAPTER_IDS = [
 
 export const ChapterIdSchema = z.enum(CHAPTER_IDS)
 
-export const LAB_IDS = ['mutual-pull', 'force-lab', 'cannon-lab', 'weight-elsewhere', 'energy-lab'] as const
+const LAB_IDS = ['mutual-pull', 'force-lab', 'cannon-lab', 'weight-elsewhere', 'energy-lab'] as const
 
-export const LabIdSchema = z.enum(LAB_IDS)
+const LabIdSchema = z.enum(LAB_IDS)
 
 export const FORCE_LAB_SCENARIOS = ['students', 'apple', 'moon'] as const
 
@@ -87,7 +87,7 @@ const LAB_STATES = {
   }),
 } as const
 
-export const LabStateSchema = z.discriminatedUnion('labId', [
+const LabStateSchema = z.discriminatedUnion('labId', [
   LAB_STATES['mutual-pull'].extend({ labId: z.literal('mutual-pull') }),
   LAB_STATES['force-lab'].extend({ labId: z.literal('force-lab') }),
   LAB_STATES['cannon-lab'].extend({ labId: z.literal('cannon-lab') }),
@@ -95,7 +95,7 @@ export const LabStateSchema = z.discriminatedUnion('labId', [
   LAB_STATES['energy-lab'].extend({ labId: z.literal('energy-lab') }),
 ])
 
-export const SetLabInputSchema = z.discriminatedUnion('labId', [
+const SetLabInputSchema = z.discriminatedUnion('labId', [
   z.object({ labId: z.literal('mutual-pull'), params: LAB_STATES['mutual-pull'].partial() }),
   z.object({ labId: z.literal('force-lab'), params: LAB_STATES['force-lab'].partial() }),
   z.object({ labId: z.literal('cannon-lab'), params: LAB_STATES['cannon-lab'].partial() }),
@@ -106,7 +106,7 @@ export const SetLabInputSchema = z.discriminatedUnion('labId', [
   z.object({ labId: z.literal('energy-lab'), params: LAB_STATES['energy-lab'].partial() }),
 ])
 
-export const HighlightTargetSchema = z.union([
+const HighlightTargetSchema = z.union([
   z.templateLiteral(['lab:', LabIdSchema]),
   z.templateLiteral(['chapter:', ChapterIdSchema]),
 ])
@@ -121,7 +121,7 @@ export function chapterTarget(chapterId: ChapterId): HighlightTarget {
   return `chapter:${chapterId}`
 }
 
-export const MISCONCEPTIONS = [
+const MISCONCEPTIONS = [
   'heavier-falls-faster',
   'one-way-attraction',
   'no-gravity-in-space',
@@ -132,6 +132,8 @@ export const MISCONCEPTIONS = [
 ] as const
 
 export const MisconceptionSchema = z.enum(MISCONCEPTIONS)
+
+const OrbitSlugSchema = z.enum(ORBIT_SLUGS)
 
 export const LearnerProfileSchema = z.object({
   mastery: z.partialRecord(ConceptIdSchema, z.number().min(0).max(1)),
@@ -146,7 +148,7 @@ export const PageContextSchema = z.discriminatedUnion('page', [
     labs: z.array(LabStateSchema).max(LAB_IDS.length),
   }),
   z.object({ page: z.literal('three-body') }),
-  z.object({ page: z.literal('orbit'), slug: z.enum(ORBIT_SLUGS) }),
+  z.object({ page: z.literal('orbit'), slug: OrbitSlugSchema }),
   z.object({ page: z.literal('bibliography') }),
 ])
 
@@ -154,37 +156,37 @@ export const ClassificationLabelSchema = z.enum([...MISCONCEPTIONS, 'correct', '
 
 const QUIZ_CHOICES = z.array(z.string().min(1).max(TUTOR_LIMITS.choice)).min(2).max(5)
 
-const QuizPromptSchema = z.string().min(1).max(TUTOR_LIMITS.prompt)
+const PromptTextSchema = z.string().min(1).max(TUTOR_LIMITS.prompt)
 
 const PositiveFactorSchema = z.number().positive().max(1000)
 
 export const QuizItemSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('ratio'),
-    prompt: QuizPromptSchema,
+    prompt: PromptTextSchema,
     massFactor: PositiveFactorSchema,
     distanceFactor: PositiveFactorSchema,
   }),
   z.object({
     type: z.literal('numeric'),
-    prompt: QuizPromptSchema,
+    prompt: PromptTextSchema,
     firstMass: z.number().positive(),
     secondMass: z.number().positive(),
     distance: z.number().positive(),
   }),
   z.object({
     type: z.literal('predict'),
-    prompt: QuizPromptSchema,
+    prompt: PromptTextSchema,
     lab: SetLabInputSchema,
   }),
   z.object({
     type: z.literal('concept_choice'),
-    prompt: QuizPromptSchema,
+    prompt: PromptTextSchema,
     concept: ConceptIdSchema,
     choices: QUIZ_CHOICES,
     correctIndex: z.number().int().min(0).max(4),
   }),
-  z.object({ type: z.literal('explain'), prompt: QuizPromptSchema, concept: ConceptIdSchema }),
+  z.object({ type: z.literal('explain'), prompt: PromptTextSchema, concept: ConceptIdSchema }),
 ])
 
 export const CLIENT_TOOL_INPUTS = {
@@ -192,7 +194,7 @@ export const CLIENT_TOOL_INPUTS = {
   set_lab: SetLabInputSchema,
   run_experiment: z.object({ labId: LabIdSchema }),
   highlight: z.object({ target: HighlightTargetSchema }),
-  open_orbit: z.object({ slug: z.enum(ORBIT_SLUGS) }),
+  open_orbit: z.object({ slug: OrbitSlugSchema }),
   present_quiz: z.object({ items: z.array(QuizItemSchema).min(1).max(TUTOR_LIMITS.quizItems) }),
 } as const
 
@@ -222,6 +224,11 @@ export const ClientToolCallSchema = z.discriminatedUnion('name', [
 
 const NOT_ON_THIS_PAGE_RESULT = z.strictObject({ error: z.literal('not_on_this_page') })
 
+const CANNON_SPEED_FIELDS = {
+  speedKmPerSecond: z.number(),
+  speedRatio: z.number(),
+} as const
+
 const LAB_MEASUREMENTS = {
   'mutual-pull': z.strictObject({
     massRatio: z.number(),
@@ -238,20 +245,17 @@ const LAB_MEASUREMENTS = {
   'cannon-lab': z.discriminatedUnion('outcome', [
     z.strictObject({
       outcome: z.enum(['orbits', 'escapes']),
-      speedKmPerSecond: z.number(),
-      speedRatio: z.number(),
+      ...CANNON_SPEED_FIELDS,
     }),
     z.strictObject({
       outcome: z.literal('returns'),
       apogeeAltitudeKm: z.number(),
-      speedKmPerSecond: z.number(),
-      speedRatio: z.number(),
+      ...CANNON_SPEED_FIELDS,
     }),
     z.strictObject({
       outcome: z.literal('lands'),
       landingDistanceKm: z.number(),
-      speedKmPerSecond: z.number(),
-      speedRatio: z.number(),
+      ...CANNON_SPEED_FIELDS,
     }),
   ]),
   'weight-elsewhere': z.strictObject({
@@ -278,25 +282,22 @@ const LAB_MEASUREMENTS = {
 } as const
 
 function clientToolResultSchema(call: ClientToolCall) {
-  if (call.name === 'go_to_chapter') {
-    return z.union([z.strictObject({ shown: ChapterIdSchema }), NOT_ON_THIS_PAGE_RESULT])
+  switch (call.name) {
+    case 'go_to_chapter':
+      return z.union([z.strictObject({ shown: ChapterIdSchema }), NOT_ON_THIS_PAGE_RESULT])
+    case 'highlight':
+      return z.union([z.strictObject({ shown: HighlightTargetSchema }), NOT_ON_THIS_PAGE_RESULT])
+    case 'open_orbit':
+      return z.strictObject({ opened: OrbitSlugSchema })
+    case 'present_quiz':
+      return z.strictObject({ shown: z.int().min(1).max(TUTOR_LIMITS.quizItems) })
+    case 'set_lab':
+      return z.union([z.strictObject(LAB_STATES[call.input.labId].shape), NOT_ON_THIS_PAGE_RESULT])
+    case 'run_experiment':
+      return z.union([LAB_MEASUREMENTS[call.input.labId], NOT_ON_THIS_PAGE_RESULT])
+    default:
+      return call satisfies never
   }
-
-  if (call.name === 'highlight') {
-    return z.union([z.strictObject({ shown: HighlightTargetSchema }), NOT_ON_THIS_PAGE_RESULT])
-  }
-
-  if (call.name === 'open_orbit') return z.strictObject({ opened: z.enum(ORBIT_SLUGS) })
-
-  if (call.name === 'present_quiz') {
-    return z.strictObject({ shown: z.int().min(1).max(TUTOR_LIMITS.quizItems) })
-  }
-
-  if (call.name === 'set_lab') {
-    return z.union([z.strictObject(LAB_STATES[call.input.labId].shape), NOT_ON_THIS_PAGE_RESULT])
-  }
-
-  return z.union([LAB_MEASUREMENTS[call.input.labId], NOT_ON_THIS_PAGE_RESULT])
 }
 
 export function isClientToolResult(call: ClientToolCall, content: string) {
@@ -350,7 +351,7 @@ export const TurnRequestSchema = z.object({
 
 export const ClassifyRequestSchema = z.object({
   concept: ConceptIdSchema,
-  question: z.string().min(1).max(TUTOR_LIMITS.prompt),
+  question: PromptTextSchema,
   explanation: z.string().min(1).max(TUTOR_LIMITS.explanation),
   locale: LocaleSchema,
 })
@@ -360,14 +361,7 @@ export const ClassificationSchema = z.object({
   feedback: z.string().min(1).max(TUTOR_LIMITS.feedback),
 })
 
-export const TURN_ERROR_CODES = [
-  'rate_limited',
-  'overloaded',
-  'unauthorized',
-  'bad_request',
-  'unavailable',
-  'failed',
-] as const
+const TURN_ERROR_CODES = ['rate_limited', 'overloaded', 'unauthorized', 'bad_request', 'unavailable', 'failed'] as const
 
 export const TurnEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('text-delta'), text: z.string() }),
@@ -380,7 +374,7 @@ export const TurnEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('error'), code: z.enum(TURN_ERROR_CODES) }),
 ])
 
-export const TUTOR_ERROR_CODES = [
+const TUTOR_ERROR_CODES = [
   ...TURN_ERROR_CODES,
   'quota_exhausted',
   'global_quota_exhausted',
@@ -395,7 +389,7 @@ export const TutorErrorSchema = z.object({
   retryAfter: z.int().positive().optional().describe('Seconds until the visitor may try again'),
 })
 
-export const TutorQuotaSchema = z.object({
+const TutorQuotaSchema = z.object({
   limit: z.int().positive().describe('Tokens each visitor may spend per window'),
   used: z.int().nonnegative().describe('Tokens spent in the current window'),
   resetsAt: z.iso.datetime().nullable().describe('When the current window ends; null before the first message'),

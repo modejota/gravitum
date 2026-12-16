@@ -1,24 +1,11 @@
-import { styleText } from 'node:util'
-
 import type { TutorMessage } from '@gravitum/contracts/tutor'
 import { env } from '@gravitum/env/api'
 
+import { createEvalContext, formatEvalStatus } from '#/evals/eval-setup.ts'
 import { SCOPE_CASES, type ScopeCase } from '#/evals/scope-cases.ts'
-import { createConfiguredModel } from '#/model.ts'
 import { checkScope } from '#/scope.ts'
 
-const EVAL_TIMEOUT_MS = 120_000
-
-const model = createConfiguredModel({
-  baseUrl: env.AI_BASE_URL,
-  apiKey: env.AI_API_KEY,
-  model: env.AI_MODEL,
-  scopeModel: env.AI_SCOPE_MODEL,
-})
-
-if (!model) throw new Error('Configure AI_BASE_URL or AI_API_KEY in .env to run the evals')
-
-const signal = AbortSignal.timeout(EVAL_TIMEOUT_MS)
+const { model, signal } = createEvalContext()
 
 function conversationOf({ message, previous }: ScopeCase): TutorMessage[] {
   const student: TutorMessage = { role: 'user', content: [{ type: 'text', text: message }] }
@@ -43,9 +30,7 @@ const results = SCOPE_CASES.map((scopeCase, position) => {
 })
 
 for (const result of results) {
-  process.stdout.write(
-    `${styleText(result.passed ? 'green' : 'red', result.passed ? 'PASS' : 'FAIL')}  ${result.message}\n`,
-  )
+  process.stdout.write(`${formatEvalStatus(result.passed)}  ${result.message}\n`)
 }
 
 const failures = results.filter(result => !result.passed)

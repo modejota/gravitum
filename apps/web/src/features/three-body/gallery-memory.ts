@@ -5,7 +5,7 @@ import type { GalleryView } from '#/features/three-body/gallery-view.ts'
 
 export type ReturnPoint = { readonly slug: OrbitSlug; readonly scrollY: number }
 
-export type GalleryMemory = {
+type GalleryMemory = {
   readonly view: GalleryView
   readonly returnPoint: ReturnPoint | null
   readonly changeView: (view: GalleryView) => void

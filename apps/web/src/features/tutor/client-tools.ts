@@ -10,6 +10,7 @@ import {
 import type { OrbitSlug } from '@gravitum/physics/orbits'
 
 import { applyLabParams, isLabsPageActive, labsPageReady, readLabState, runLabExperiment } from '#/features/labs/api.ts'
+import { releasePageHold } from '#/features/tutor/page-hold.ts'
 import type { ToolResultPart } from '#/features/tutor/tutor-session.ts'
 
 type Outcome = { readonly result: unknown; readonly isError: boolean }
@@ -54,6 +55,7 @@ function reveal(target: HighlightTarget) {
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+  releasePageHold()
   scrollTo(element, reducedMotion ? 'auto' : 'smooth', AIM_RETRIES)
   element.classList.remove(HIGHLIGHT)
   requestAnimationFrame(() => element.classList.add(HIGHLIGHT))

@@ -16,17 +16,17 @@ export function modelErrorCode(error: unknown): TurnErrorCode {
 
   if (error instanceof OverloadedError) return 'overloaded'
 
-  if (error instanceof AuthenticationError) return 'unauthorized'
-
-  if (error instanceof PermissionDeniedError) return 'unauthorized'
+  if (error instanceof AuthenticationError || error instanceof PermissionDeniedError) return 'unauthorized'
 
   if (error instanceof BadRequestError) return 'bad_request'
 
-  if (error instanceof ModelTimeoutError) return 'unavailable'
-
-  if (error instanceof APIConnectionError) return 'unavailable'
-
-  if (error instanceof InternalServerError) return 'unavailable'
+  if (
+    error instanceof ModelTimeoutError ||
+    error instanceof APIConnectionError ||
+    error instanceof InternalServerError
+  ) {
+    return 'unavailable'
+  }
 
   return 'failed'
 }

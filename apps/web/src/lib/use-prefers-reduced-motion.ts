@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 
 const QUERY = '(prefers-reduced-motion: reduce)'
 
@@ -8,6 +8,14 @@ export function usePrefersReducedMotion() {
     () => window.matchMedia(QUERY).matches,
     () => false,
   )
+}
+
+export function usePlaybackToggle() {
+  const reducedMotion = usePrefersReducedMotion()
+  const [choice, setChoice] = useState<boolean | null>(null)
+  const playing = choice ?? !reducedMotion
+
+  return [playing, () => setChoice(!playing)] as const
 }
 
 function subscribe(onChange: () => void) {

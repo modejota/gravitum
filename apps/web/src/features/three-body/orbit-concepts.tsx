@@ -2,7 +2,7 @@ import type { Orbit } from '@gravitum/physics/orbits'
 import { useFormatter, useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
-import { Cite } from '#/features/bibliography/citations.tsx'
+import { citeTag } from '#/features/bibliography/cite-tag.tsx'
 import type { SourceId } from '#/features/bibliography/sources.ts'
 import {
   energyFigures,
@@ -36,9 +36,9 @@ export function OrbitConcepts({ orbit, sources }: { orbit: Orbit; sources: reado
                 ...CONCEPT_VALUES[id](orbit, decimals),
                 book: chapterLink('chapter-5'),
                 energy: chapterLink('energy'),
-                moore: citeOf(sources, 'moore-1993', 'chenciner-montgomery-2000'),
-                family: citeOf(sources, 'suvakov-dmitrasinovic-2013'),
-                kepler: citeOf(sources, 'kepler-harmonices-mundi'),
+                moore: citeTag(sources, 'moore-1993', 'chenciner-montgomery-2000'),
+                family: citeTag(sources, 'suvakov-dmitrasinovic-2013'),
+                kepler: citeTag(sources, 'kepler-harmonices-mundi'),
               })}
             </p>
           </li>
@@ -124,11 +124,5 @@ function chapterLink(chapter: string) {
         {children}
       </Link>
     )
-  }
-}
-
-function citeOf(sources: readonly SourceId[], ...ids: readonly SourceId[]) {
-  return function SourceCitation() {
-    return <Cite sources={sources} ids={ids} />
   }
 }

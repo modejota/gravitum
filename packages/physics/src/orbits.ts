@@ -33,15 +33,13 @@ export type Divergence = {
   readonly separation: Float32Array
 }
 
-type OrbitMeasurements = {
-  readonly energy: number
-  readonly closestApproach: number
-  readonly closureError: number
-}
-
 const LAGRANGE_SPEED = 3 ** -0.25
 
 const HALF_SQRT_3 = Math.sqrt(3) / 2
+
+function collinearEntry(vx: number, vy: number) {
+  return { initial: collinearStart(vx, vy), collinearVelocity: { x: vx, y: vy } } as const
+}
 
 const ORBITS_BY_SLUG: Record<OrbitSlug, Orbit> = {
   lagrange: {
@@ -64,40 +62,35 @@ const ORBITS_BY_SLUG: Record<OrbitSlug, Orbit> = {
   'figure-eight': {
     slug: 'figure-eight',
     period: 6.324449,
-    initial: collinearStart(0.347111, 0.532728),
-    collinearVelocity: { x: 0.347111, y: 0.532728 },
+    ...collinearEntry(0.347111, 0.532728),
     discoveredIn: 1993,
     stability: 'stable',
   },
   'butterfly-i': {
     slug: 'butterfly-i',
     period: 6.234671,
-    initial: collinearStart(0.306893, 0.125507),
-    collinearVelocity: { x: 0.306893, y: 0.125507 },
+    ...collinearEntry(0.306893, 0.125507),
     discoveredIn: 2013,
     stability: 'stable',
   },
   goggles: {
     slug: 'goggles',
     period: 10.466818,
-    initial: collinearStart(0.0833, 0.127889),
-    collinearVelocity: { x: 0.0833, y: 0.127889 },
+    ...collinearEntry(0.0833, 0.127889),
     discoveredIn: 2013,
     stability: 'unstable',
   },
   'moth-i': {
     slug: 'moth-i',
     period: 14.893911,
-    initial: collinearStart(0.464445, 0.39606),
-    collinearVelocity: { x: 0.464445, y: 0.39606 },
+    ...collinearEntry(0.464445, 0.39606),
     discoveredIn: 2013,
     stability: 'stable',
   },
   'yin-yang-i': {
     slug: 'yin-yang-i',
     period: 17.32837,
-    initial: collinearStart(0.513938, 0.304736),
-    collinearVelocity: { x: 0.513938, y: 0.304736 },
+    ...collinearEntry(0.513938, 0.304736),
     discoveredIn: 2013,
     stability: 'stable',
   },
@@ -109,7 +102,7 @@ export function orbitBySlug(slug: OrbitSlug) {
   return ORBITS_BY_SLUG[slug]
 }
 
-export function measureOrbit(orbit: Orbit): OrbitMeasurements {
+export function measureOrbit(orbit: Orbit) {
   const trace = traceOrbit(orbit.initial, orbit.period)
 
   return {

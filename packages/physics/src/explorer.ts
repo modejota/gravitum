@@ -35,11 +35,9 @@ export function tryLaunch(velocity: LaunchVelocity): Attempt {
 export function scoutRow(row: number): Float32Array {
   const y = cellCentre(row)
 
-  return Float32Array.from({ length: RETURN_MAP.cells }, (_, column) => {
-    const result = scoutReturn(collinearStart(cellCentre(column), y), SEARCH_HORIZON)
-
-    return isCollision(result) ? Infinity : result.distance
-  })
+  return Float32Array.from({ length: RETURN_MAP.cells }, (_, column) =>
+    score(scoutReturn(collinearStart(cellCentre(column), y), SEARCH_HORIZON)),
+  )
 }
 
 export function cellCentre(index: number) {
@@ -50,7 +48,7 @@ export function isCollision(attempt: Pick<Return, 'closestApproach'>) {
   return attempt.closestApproach < NEAR_COLLISION
 }
 
-function score(attempt: Attempt) {
+function score(attempt: Pick<Return, 'distance' | 'closestApproach'>) {
   return isCollision(attempt) ? Infinity : attempt.distance
 }
 

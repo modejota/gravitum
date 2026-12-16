@@ -1,14 +1,19 @@
 import type { Orbit } from '@gravitum/physics/orbits'
-import { bodyX, bodyY, positionsBounds, SAMPLES_PER_PERIOD, traceOrbit } from '@gravitum/physics/three-body'
+import {
+  bodyX,
+  bodyY,
+  positionsBounds,
+  SAMPLES_PER_PERIOD,
+  traceOrbit,
+  type Vector,
+} from '@gravitum/physics/three-body'
 
 export type OrbitOutline = {
   readonly viewBox: string
   readonly paths: readonly [string, string, string]
-  readonly starts: readonly [Point, Point, Point]
-  readonly launches: readonly [Point, Point, Point]
+  readonly starts: readonly [Vector, Vector, Vector]
+  readonly launches: readonly [Vector, Vector, Vector]
 }
-
-type Point = { readonly x: number; readonly y: number }
 
 export const OUTLINE_SIZE = 100
 
@@ -24,7 +29,7 @@ export function orbitOutline(orbit: Orbit): OrbitOutline {
   const offsetX = (OUTLINE_SIZE - (maxX - minX) * scale) / 2
   const offsetY = (OUTLINE_SIZE - (maxY - minY) * scale) / 2
 
-  const pointAt = (sample: number, body: number): Point => ({
+  const pointAt = (sample: number, body: number): Vector => ({
     x: round(offsetX + (bodyX(positions, sample, body) - minX) * scale),
     y: round(OUTLINE_SIZE - offsetY - (bodyY(positions, sample, body) - minY) * scale),
   })
@@ -35,7 +40,7 @@ export function orbitOutline(orbit: Orbit): OrbitOutline {
     return `M${points.map(point => `${point.x} ${point.y}`).join('L')}Z`
   }
 
-  const launchOf = (body: number): Point => {
+  const launchOf = (body: number): Vector => {
     const { velocity } = orbit.initial[body] ?? { velocity: { x: 0, y: 0 } }
 
     return { x: round(velocity.x * scale), y: round(-velocity.y * scale) }

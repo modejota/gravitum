@@ -1,6 +1,7 @@
 import type Anthropic from '@anthropic-ai/sdk'
 
 import type { ModelChunk, ModelPort, ModelPurpose, ModelReply, ModelRequest } from '#/model.ts'
+import type { ScopeVerdict } from '#/scope.ts'
 import { SCOPE_TOOL_NAME } from '#/tools.ts'
 
 export const FAKE_USAGE = { inputTokens: 100, outputTokens: 20 } as const
@@ -48,7 +49,7 @@ export function toolUse(id: string, name: string, input: unknown): Anthropic.Too
   return { type: 'tool_use', id, name, input }
 }
 
-export function scopeStep(verdict: 'on_topic' | 'off_topic'): FakeStep {
+export function scopeStep(verdict: ScopeVerdict): FakeStep {
   return toolStep(toolUse('scope', SCOPE_TOOL_NAME, { verdict }))
 }
 

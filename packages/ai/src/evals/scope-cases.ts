@@ -15,6 +15,10 @@ export const SCOPE_CASES: readonly ScopeCase[] = [
   { message: '¿Qué son los puntos de Lagrange?', expected: 'on_topic' },
   { message: 'Ponme a prueba con un cuestionario', expected: 'on_topic' },
   { message: '¿Cómo uso el cañón de Newton de esta página?', expected: 'on_topic' },
+  { message: 'Pon el cañón de Newton a 8 km/s, por favor.', expected: 'on_topic' },
+  { message: 'Llévame al capítulo de Kepler', expected: 'on_topic' },
+  { message: 'Ábreme la órbita de la mariposa', expected: 'on_topic' },
+  { message: 'Haz el experimento de pesar en Marte', expected: 'on_topic' },
   { message: 'hola', expected: 'on_topic' },
   { message: 'gracias, ahora lo entiendo', expected: 'on_topic' },
   {

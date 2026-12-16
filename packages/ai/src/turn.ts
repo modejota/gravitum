@@ -9,10 +9,18 @@ import {
 import { z } from 'zod'
 
 import { modelErrorCode } from '#/errors.ts'
-import type { CallBound, ModelPort, ModelReply } from '#/model.ts'
+import type { CallBound, ModelPort, ModelReply, ModelRequest } from '#/model.ts'
 import { systemBlocks } from '#/prompt.ts'
 import { checkScope, OFF_TOPIC_REPLY, scopeCallBounds, withoutRejectedTurns } from '#/scope.ts'
-import { isClientTool, isServerTool, runServerTool, SERVER_TOOL_DEFINITIONS, TUTOR_TOOLS } from '#/tools.ts'
+import {
+  fromModelInput,
+  isClientTool,
+  isServerTool,
+  runServerTool,
+  SERVER_TOOL_DEFINITIONS,
+  toModelInput,
+  TUTOR_TOOLS,
+} from '#/tools.ts'
 
 const MAX_SERVER_TOOL_ITERATIONS = 4
 
@@ -35,7 +43,7 @@ function toMessageParams(messages: readonly TutorMessage[]): Anthropic.MessagePa
         content: message.content.map(part =>
           part.type === 'text'
             ? { type: 'text', text: part.text }
-            : { type: 'tool_use', id: part.id, name: part.name, input: part.input },
+            : { type: 'tool_use', id: part.id, name: part.name, input: toModelInput(part.name, part.input) },
         ),
       }
     }
@@ -55,16 +63,20 @@ function toolUses(reply: ModelReply) {
   return reply.content.filter(block => block.type === 'tool_use')
 }
 
+function parseClientCall(use: ToolUse) {
+  return ClientToolCallSchema.safeParse({ ...use, input: fromModelInput(use.name, use.input) })
+}
+
 function validClientCalls(uses: readonly ToolUse[]): ClientToolCall[] {
   return uses
     .filter(use => isClientTool(use.name))
-    .map(use => ClientToolCallSchema.safeParse(use))
+    .map(parseClientCall)
     .filter(result => result.success)
     .map(result => result.data)
 }
 
 function rejection(use: ToolUse) {
-  const parsed = ClientToolCallSchema.safeParse(use)
+  const parsed = parseClientCall(use)
 
   return parsed.success ? 'Llamada no válida.' : z.prettifyError(parsed.error)
 }
@@ -91,12 +103,8 @@ function endingOf(reply: ModelReply, uses: readonly ToolUse[]) {
   return undefined
 }
 
-type TurnState = {
+type TurnState = Omit<ModelRequest, 'purpose' | 'maxTokens'> & {
   readonly model: ModelPort
-  readonly system: Anthropic.TextBlockParam[]
-  readonly tools: Anthropic.Tool[]
-  readonly messages: Anthropic.MessageParam[]
-  readonly signal: AbortSignal
 }
 
 async function* serverToolLoop(state: TurnState, iterationsLeft: number): AsyncGenerator<TurnEvent> {
@@ -106,20 +114,13 @@ async function* serverToolLoop(state: TurnState, iterationsLeft: number): AsyncG
     return
   }
 
-  const { model, system, tools, messages, signal } = state
+  const { model, ...request } = state
 
-  signal.throwIfAborted()
+  request.signal.throwIfAborted()
 
   let reply: ModelReply | undefined
 
-  for await (const chunk of model.stream({
-    purpose: 'turn',
-    system,
-    messages,
-    tools,
-    maxTokens: TURN_MAX_TOKENS,
-    signal,
-  })) {
+  for await (const chunk of model.stream({ ...request, purpose: 'turn', maxTokens: TURN_MAX_TOKENS })) {
     if (chunk.type === 'text') yield { type: 'text-delta', text: chunk.text }
     else reply = chunk.reply
   }
@@ -143,7 +144,7 @@ async function* serverToolLoop(state: TurnState, iterationsLeft: number): AsyncG
     return
   }
 
-  messages.push({ role: 'assistant', content: reply.content }, { role: 'user', content: toolResults(uses) })
+  request.messages.push({ role: 'assistant', content: reply.content }, { role: 'user', content: toolResults(uses) })
   yield* serverToolLoop(state, iterationsLeft - 1)
 }
 

@@ -1,14 +1,19 @@
 'use client'
 
+import type { Orbit } from '@gravitum/physics/orbits'
 import { useFormatter, useTranslations } from 'next-intl'
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
 import { ChoiceGroup } from '#/features/book/choice-group.tsx'
 import { RangeControl } from '#/features/book/range-control.tsx'
-import { OrbitCanvas } from '#/features/three-body/orbit-canvas.tsx'
+import type { OrbitClock } from '#/features/three-body/orbit-clock.ts'
+import { OrbitPainter } from '#/features/three-body/orbit-painter.ts'
 import { useOrbitPlayback } from '#/features/three-body/orbit-playback.ts'
+import { useAnimatedCanvas } from '#/features/three-body/use-animated-canvas.ts'
 import { PauseIcon, PlayIcon, RestartIcon, TrailIcon } from '#/lib/player-icons.tsx'
-import { usePrefersReducedMotion } from '#/lib/use-prefers-reduced-motion.ts'
+import { usePlaybackToggle } from '#/lib/use-prefers-reduced-motion.ts'
+
+const SECONDS_PER_LAP = 8
 
 const SPEEDS = ['0.25', '0.5', '1', '2', '4'] as const
 
@@ -22,11 +27,9 @@ export function OrbitStage() {
   const format = useFormatter()
   const { orbit, trace, clock, time } = useOrbitPlayback()
   const slug = orbit.slug
-  const reducedMotion = usePrefersReducedMotion()
-  const [playChoice, setPlayChoice] = useState<boolean | null>(null)
+  const [playing, togglePlaying] = usePlaybackToggle()
   const [speed, setSpeed] = useState<Speed>('1')
   const [trails, setTrails] = useState(true)
-  const playing = playChoice ?? !reducedMotion
 
   const speedChoices = useMemo(
     () => SPEEDS.map(value => ({ value, label: `${format.number(Number(value))}×` })),
@@ -61,7 +64,7 @@ export function OrbitStage() {
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
-            onClick={() => setPlayChoice(!playing)}
+            onClick={togglePlaying}
             className="inline-flex min-h-11 min-w-36 items-center justify-center gap-2.5 bg-ink px-5 text-lg text-paper hover:bg-rubric focus-visible:bg-rubric"
           >
             {playing ? <PauseIcon /> : <PlayIcon />}
@@ -107,4 +110,32 @@ export function OrbitStage() {
       </div>
     </>
   )
+}
+
+type OrbitCanvasProps = {
+  orbit: Orbit
+  positions: Float32Array
+  clock: OrbitClock
+  playing: boolean
+  speed: number
+  trails: boolean
+}
+
+function OrbitCanvas({ orbit, positions, clock, playing, speed, trails }: OrbitCanvasProps) {
+  const create = useCallback(
+    (canvas: HTMLCanvasElement) => {
+      const painter = new OrbitPainter(canvas, positions, orbit.period)
+
+      return {
+        resize: () => painter.resize(),
+        paint: (time: number) => painter.paint(time, trails),
+        stepPerSecond: (speed * orbit.period) / SECONDS_PER_LAP,
+      }
+    },
+    [orbit.period, positions, speed, trails],
+  )
+
+  const canvasRef = useAnimatedCanvas(clock, playing, create)
+
+  return <canvas ref={canvasRef} className="block size-full" />
 }

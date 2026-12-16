@@ -19,18 +19,18 @@ import {
 import { z } from 'zod'
 
 import {
-  ConversationRecordSchema,
+  ConversationOriginSchema,
   titleOf,
   type ConversationHistory,
   type ConversationOrigin,
   type ConversationRecord,
 } from '#/features/tutor/conversation-history.ts'
 import { TutorRequestError } from '#/features/tutor/turn-stream.ts'
-import { readJsonStorage, writeStorage } from '#/lib/safe-storage.ts'
+import { readJsonStorage, writeStorage, type KeyValueStorage } from '#/lib/safe-storage.ts'
 
 export type ToolResultPart = Extract<TutorMessage, { role: 'user' }>['content'][number]
 
-export type TutorStatus =
+type TutorStatus =
   | { readonly kind: 'idle' }
   | { readonly kind: 'thinking' }
   | { readonly kind: 'acting' }
@@ -60,11 +60,11 @@ export type TutorPorts = {
   readonly pageContext: () => PageContext
   readonly locale: () => Locale
   readonly fetchStatus: () => Promise<ServerStatus>
-  readonly storage: Pick<Storage, 'getItem' | 'setItem'> | undefined
+  readonly storage: KeyValueStorage | undefined
   readonly history: ConversationHistory | undefined
 }
 
-export const MAX_TOOL_ROUNDS = 5
+const MAX_TOOL_ROUNDS = 5
 
 const STORAGE_KEY = 'gravitum:tutor'
 
@@ -73,7 +73,7 @@ const MASTERY_STEP = { correct: 0.25, wrong: -0.15 } as const
 const SavedSessionSchema = z.object({
   messages: z.array(TutorMessageSchema),
   seal: SealSchema.optional(),
-  origin: ConversationRecordSchema.pick({ id: true, startedOn: true, locale: true, createdAt: true }).optional(),
+  origin: ConversationOriginSchema.optional(),
   detached: z.number().int().nonnegative().default(0),
   mastery: LearnerProfileSchema.shape.mastery,
   misconceptions: LearnerProfileSchema.shape.misconceptions,
@@ -196,7 +196,7 @@ export class TutorSession {
   }
 
   async forget(id: string) {
-    await this.#discard(id)
+    await this.#ports.history?.remove(id).catch(() => undefined)
 
     if (this.#origin?.id === id) this.reset()
 
@@ -322,14 +322,6 @@ export class TutorSession {
         STORAGE_KEY,
         JSON.stringify({ messages, seal, origin: this.#origin, detached: this.#detached, mastery, misconceptions }),
       )
-    }
-  }
-
-  async #discard(id: string) {
-    try {
-      await this.#ports.history?.remove(id)
-    } catch {
-      return
     }
   }
 

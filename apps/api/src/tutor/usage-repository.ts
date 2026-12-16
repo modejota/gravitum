@@ -7,7 +7,7 @@ import {
   type RateLimiterAbstract,
 } from 'rate-limiter-flexible'
 
-export type RateWindow = Required<Pick<IRateLimiterOptions, 'points' | 'duration'>>
+type RateWindow = Required<Pick<IRateLimiterOptions, 'points' | 'duration'>>
 
 export type UsageWindows = {
   readonly requests: RateWindow
@@ -29,17 +29,16 @@ export type TokenBuckets = {
   readonly global: BucketReading
 }
 
-export type VisitorReadings = {
+type VisitorReadings = {
   readonly visitor: BucketReading | null
   readonly visitorDaily: BucketReading | null
 }
 
-export type UsageRepository = {
+type UsageRepository = {
   consumeRequest(
     visitor: string,
   ): Promise<{ readonly allowed: true } | { readonly allowed: false; readonly msBeforeNext: number }>
   readVisitorTokens(visitor: string): Promise<VisitorReadings>
-  recordTokens(visitor: string, tokens: number): Promise<void>
   reserveTokens(visitor: string, tokens: number): Promise<TokenBuckets>
   refundTokens(visitor: string, tokens: number, reserved: TokenBuckets): Promise<void>
   claimGrace(visitor: string): Promise<boolean>
@@ -159,14 +158,6 @@ export function createUsageRepository(redis: Redis | undefined, windows: UsageWi
       ])
 
       return { visitor: visitorReading, visitorDaily: dailyReading }
-    },
-
-    async recordTokens(visitor, tokens) {
-      await Promise.all([
-        penalize(visitorTokens, visitor, tokens),
-        penalize(visitorDailyTokens, visitor, tokens),
-        penalize(globalTokens, GLOBAL_KEY, tokens),
-      ])
     },
 
     async reserveTokens(visitor, tokens) {

@@ -10,7 +10,7 @@ import {
 } from '@gravitum/physics/cannon'
 import { circularSpeed as orbitalCircularSpeed, EARTH } from '@gravitum/physics/gravitation'
 
-import { clampTo, type Lab, type Patch, type Range } from '#/features/labs/lab.ts'
+import { clampTo, type ContractLabStateFor, type Lab, type Range, type SetLabAction } from '#/features/labs/lab.ts'
 import type { Prediction } from '#/features/labs/prediction.ts'
 import { formatQuantity } from '#/lib/format.ts'
 
@@ -26,9 +26,9 @@ export const MOUNTAIN_KM = (MOUNTAIN_TOP - PLANET_RADIUS) * KILOMETRES_PER_RADIU
 
 export const SPEED_RANGE = { ...LAB_RANGES.cannonSpeed, step: 0.1 } as const satisfies Range
 
-export type CannonLabState = { readonly speed: number }
+type CannonLabState = ContractLabStateFor<'cannon-lab'>
 
-export type CannonLabAction = { readonly type: 'set'; readonly params: Patch<CannonLabState> }
+type CannonLabAction = SetLabAction<'cannon-lab'>
 
 type CannonOutcome =
   | { readonly outcome: 'orbits' }
@@ -36,15 +36,10 @@ type CannonOutcome =
   | { readonly outcome: 'returns'; readonly apogeeAltitudeKm: number }
   | { readonly outcome: 'lands'; readonly landingDistanceKm: number }
 
-export type CannonLabMeasurement = CannonOutcome & {
-  readonly speedKmPerSecond: number
-  readonly speedRatio: number
-}
-
 export function analyzeCannon({ speed }: CannonLabState) {
   const shot = fireCannon(speed / CIRCULAR_KMS)
 
-  const measurement: CannonLabMeasurement = {
+  const measurement = {
     speedKmPerSecond: speed,
     speedRatio: shot.speedRatio,
     ...outcomeOf(shot),
@@ -56,10 +51,16 @@ export function analyzeCannon({ speed }: CannonLabState) {
 export const cannonLab = {
   concept: 'orbit',
   initial: { speed: 6 },
-  reduce: (state, { params }) => ({ speed: clampTo(SPEED_RANGE, params.speed ?? state.speed) }),
-  measure: state => analyzeCannon(state).measurement,
+  reduce: (state: CannonLabState, { params }: CannonLabAction) => ({
+    speed: clampTo(SPEED_RANGE, params.speed ?? state.speed),
+  }),
+  measure: (state: CannonLabState) => analyzeCannon(state).measurement,
   predict: predictCannon,
-} satisfies Lab<{ state: CannonLabState; action: CannonLabAction; measurement: CannonLabMeasurement }>
+} satisfies Lab<{
+  state: CannonLabState
+  action: CannonLabAction
+  measurement: ReturnType<typeof analyzeCannon>['measurement']
+}>
 
 const OUTCOMES = ['lands', 'orbits', 'escapes'] as const satisfies readonly CannonOutcome['outcome'][]
 

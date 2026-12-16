@@ -7,7 +7,7 @@ import { APP_ROUTES } from '#/i18n/routes.ts'
 
 const ORBIT_PREFIX = `${APP_ROUTES.orbits}/`
 
-const OrbitPathSchema = z.templateLiteral([ORBIT_PREFIX, z.enum(ORBIT_SLUGS)])
+const OrbitSlugSchema = z.enum(ORBIT_SLUGS)
 
 const READING_LINE = 0.4
 
@@ -32,9 +32,11 @@ export function currentPageContext(pathname: string): PageContext {
 
   if (pathname === APP_ROUTES.bibliography) return { page: 'bibliography' }
 
-  const orbit = OrbitPathSchema.safeParse(pathname)
+  if (pathname.startsWith(ORBIT_PREFIX)) {
+    const slug = OrbitSlugSchema.safeParse(pathname.slice(ORBIT_PREFIX.length))
 
-  if (orbit.success) return { page: 'orbit', slug: z.enum(ORBIT_SLUGS).parse(orbit.data.slice(ORBIT_PREFIX.length)) }
+    if (slug.success) return { page: 'orbit', slug: slug.data }
+  }
 
   return { page: 'home' }
 }

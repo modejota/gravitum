@@ -1,14 +1,13 @@
 import { ASTRONOMICAL_UNIT, orbitalPeriodDays, PLANETS, SUN } from '@gravitum/physics/gravitation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 
 import { PlanetSwatch } from '#/features/gravity/planet-swatch.tsx'
-import { useAppLocale } from '#/i18n/app-locale.ts'
 import { formatQuantity } from '#/lib/format.ts'
 
 export function KeplerTable() {
   const t = useTranslations('gravity.kepler')
   const bodies = useTranslations('bodies')
-  const locale = useAppLocale()
+  const locale = useLocale()
 
   return (
     <table className="w-full text-left text-lg">

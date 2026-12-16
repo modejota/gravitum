@@ -1,11 +1,10 @@
 import { EARTH, MOON, moonTest, surfaceGravity } from '@gravitum/physics/gravitation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
 import { FigureCaption } from '#/features/book/figure-caption.tsx'
 import { Fraction } from '#/features/book/fraction.tsx'
 import { LEAD_TAG } from '#/features/book/lead-tag.tsx'
-import { useAppLocale } from '#/i18n/app-locale.ts'
 import { formatQuantity } from '#/lib/format.ts'
 
 const MEASURED_TAG = {
@@ -27,7 +26,7 @@ type MoonTestProps = { intro?: ReactNode }
 export function MoonTest({ intro }: MoonTestProps) {
   const t = useTranslations('gravity.moonTest')
   const bodies = useTranslations('bodies')
-  const locale = useAppLocale()
+  const locale = useLocale()
   const format = (value: number, digits = 3) => formatQuantity(value, digits, locale)
   const { distanceInEarthRadii, predicted, measured } = moonTest()
   const appleFall = surfaceGravity(EARTH) / 2

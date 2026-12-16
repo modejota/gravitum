@@ -1,12 +1,6 @@
-import {
-  bodyX,
-  bodyY,
-  POSITION_STRIDE,
-  positionsBounds,
-  SAMPLES_PER_PERIOD,
-  type PositionBounds,
-} from '@gravitum/physics/three-body'
+import { POSITION_STRIDE, positionsBounds, SAMPLES_PER_PERIOD, type PositionBounds } from '@gravitum/physics/three-body'
 
+import { EMPTY_VIEWPORT, fitViewport, projectBody } from '#/features/three-body/canvas-viewport.ts'
 import { ORBIT_INKS } from '#/features/three-body/orbit-facts.ts'
 import { sizeCanvas } from '#/lib/canvas.ts'
 
@@ -22,11 +16,7 @@ export class TwinPainter {
   readonly #reference: Float32Array
   readonly #nudged: Float32Array
   readonly #extent: PositionBounds
-  #width = 1
-  #height = 1
-  #scale = 1
-  #centerX = 0
-  #centerY = 0
+  #viewport = EMPTY_VIEWPORT
 
   constructor(canvas: HTMLCanvasElement, reference: Float32Array, nudged: Float32Array) {
     this.#canvas = canvas
@@ -42,16 +32,7 @@ export class TwinPainter {
 
     const { width, height } = sizeCanvas(this.#canvas, this.#context)
 
-    this.#width = width
-    this.#height = height
-
-    const { minX, maxX, minY, maxY } = this.#extent
-    const spanX = Math.max(1e-6, maxX - minX)
-    const spanY = Math.max(1e-6, maxY - minY)
-
-    this.#scale = Math.min(this.#width / spanX, this.#height / spanY) * (1 - PADDING)
-    this.#centerX = (minX + maxX) / 2
-    this.#centerY = (minY + maxY) / 2
+    this.#viewport = fitViewport(this.#extent, width, height, PADDING)
   }
 
   paint(sample: number) {
@@ -59,7 +40,7 @@ export class TwinPainter {
 
     if (!context) return
 
-    context.clearRect(0, 0, this.#width, this.#height)
+    context.clearRect(0, 0, this.#viewport.width, this.#viewport.height)
 
     for (const [body, ink] of ORBIT_INKS.entries()) {
       this.#trail(context, this.#reference, body, sample, ink, [])
@@ -67,14 +48,6 @@ export class TwinPainter {
       this.#body(context, this.#reference, body, sample, ink, true)
       this.#body(context, this.#nudged, body, sample, ink, false)
     }
-  }
-
-  #screenX(positions: Float32Array, sample: number, body: number) {
-    return this.#width / 2 + (bodyX(positions, sample, body) - this.#centerX) * this.#scale
-  }
-
-  #screenY(positions: Float32Array, sample: number, body: number) {
-    return this.#height / 2 - (bodyY(positions, sample, body) - this.#centerY) * this.#scale
   }
 
   #trail(
@@ -94,8 +67,7 @@ export class TwinPainter {
     context.lineWidth = 1.4
 
     for (let step = first; step <= sample; step++) {
-      const x = this.#screenX(positions, step, body)
-      const y = this.#screenY(positions, step, body)
+      const [x, y] = projectBody(this.#viewport, positions, step, body)
 
       if (step === first) context.moveTo(x, y)
       else context.lineTo(x, y)
@@ -114,8 +86,7 @@ export class TwinPainter {
     ink: string,
     filled: boolean,
   ) {
-    const x = this.#screenX(positions, sample, body)
-    const y = this.#screenY(positions, sample, body)
+    const [x, y] = projectBody(this.#viewport, positions, sample, body)
 
     context.beginPath()
     context.arc(x, y, RADIUS, 0, Math.PI * 2)

@@ -1,5 +1,6 @@
-import { bodyX, bodyY, positionsBounds, SAMPLES_PER_PERIOD, type PositionBounds } from '@gravitum/physics/three-body'
+import { positionsBounds, SAMPLES_PER_PERIOD, type PositionBounds } from '@gravitum/physics/three-body'
 
+import { EMPTY_VIEWPORT, fitViewport, projectBody } from '#/features/three-body/canvas-viewport.ts'
 import { ORBIT_INKS } from '#/features/three-body/orbit-facts.ts'
 import { sizeCanvas } from '#/lib/canvas.ts'
 
@@ -7,7 +8,7 @@ const TRAIL_SAMPLES = Math.floor(SAMPLES_PER_PERIOD * 0.25)
 
 const TRAIL_CHUNK = 10
 
-const PADDING = 0.1
+const PADDING = 0.2
 
 const LABEL_FONT = 'italic 15px "EB Garamond", Garamond, serif'
 
@@ -20,11 +21,7 @@ export class OrbitPainter {
   readonly #bounds: PositionBounds
   readonly #period: number
   readonly #halo: string
-  #width = 1
-  #height = 1
-  #scale = 1
-  #middleX = 0
-  #middleY = 0
+  #viewport = EMPTY_VIEWPORT
 
   constructor(canvas: HTMLCanvasElement, positions: Float32Array, period: number) {
     this.#canvas = canvas
@@ -43,18 +40,7 @@ export class OrbitPainter {
 
     const { width, height, pixelRatio } = sizeCanvas(this.#canvas, this.#context)
 
-    this.#width = width
-    this.#height = height
-
-    const { minX, maxX, minY, maxY } = this.#bounds
-    const padding = Math.min(this.#width, this.#height) * PADDING
-    const spanX = Math.max(0.5, maxX - minX)
-    const spanY = Math.max(0.5, maxY - minY)
-
-    this.#scale = Math.min((this.#width - 2 * padding) / spanX, (this.#height - 2 * padding) / spanY)
-    this.#middleX = (minX + maxX) / 2
-    this.#middleY = (minY + maxY) / 2
-
+    this.#viewport = fitViewport(this.#bounds, width, height, PADDING, 0.5)
     this.#renderBackdrop(pixelRatio)
   }
 
@@ -65,9 +51,9 @@ export class OrbitPainter {
 
     const sample = Math.floor(((time % this.#period) / this.#period) * SAMPLES_PER_PERIOD)
 
-    context.clearRect(0, 0, this.#width, this.#height)
+    context.clearRect(0, 0, this.#viewport.width, this.#viewport.height)
 
-    if (this.#backdrop) context.drawImage(this.#backdrop, 0, 0, this.#width, this.#height)
+    if (this.#backdrop) context.drawImage(this.#backdrop, 0, 0, this.#viewport.width, this.#viewport.height)
 
     if (trails) {
       for (const [body, ink] of ORBIT_INKS.entries()) this.#paintTrail(context, body, ink, sample)
@@ -82,17 +68,13 @@ export class OrbitPainter {
     this.#backdrop.width = this.#canvas.width
     this.#backdrop.height = this.#canvas.height
     this.#backdropContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-    this.#backdropContext.clearRect(0, 0, this.#width, this.#height)
+    this.#backdropContext.clearRect(0, 0, this.#viewport.width, this.#viewport.height)
 
     for (const [body, ink] of ORBIT_INKS.entries()) this.#paintPath(this.#backdropContext, body, ink)
   }
 
-  #screenX(sample: number, body: number) {
-    return this.#width / 2 + (bodyX(this.#positions, sample, body) - this.#middleX) * this.#scale
-  }
-
-  #screenY(sample: number, body: number) {
-    return this.#height / 2 - (bodyY(this.#positions, sample, body) - this.#middleY) * this.#scale
+  #point(sample: number, body: number) {
+    return projectBody(this.#viewport, this.#positions, sample, body)
   }
 
   #paintPath(context: CanvasRenderingContext2D, body: number, ink: string) {
@@ -103,7 +85,9 @@ export class OrbitPainter {
     context.beginPath()
 
     for (let sample = 0; sample <= SAMPLES_PER_PERIOD; sample += 2) {
-      context.lineTo(this.#screenX(sample, body), this.#screenY(sample, body))
+      const [x, y] = this.#point(sample, body)
+
+      context.lineTo(x, y)
     }
 
     context.stroke()
@@ -124,8 +108,9 @@ export class OrbitPainter {
 
       for (let offset = 0; offset <= TRAIL_CHUNK; offset++) {
         const at = (sample - age + offset + SAMPLES_PER_PERIOD) % SAMPLES_PER_PERIOD
+        const [x, y] = this.#point(at, body)
 
-        context.lineTo(this.#screenX(at, body), this.#screenY(at, body))
+        context.lineTo(x, y)
       }
 
       context.stroke()
@@ -135,8 +120,7 @@ export class OrbitPainter {
   }
 
   #paintBody(context: CanvasRenderingContext2D, body: number, ink: string, sample: number) {
-    const x = this.#screenX(sample, body)
-    const y = this.#screenY(sample, body)
+    const [x, y] = this.#point(sample, body)
 
     context.fillStyle = ink
     context.strokeStyle = this.#halo

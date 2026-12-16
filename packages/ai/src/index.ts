@@ -7,9 +7,6 @@ export { modelErrorCode } from '#/errors.ts'
 export {
   collectReply,
   createConfiguredModel,
-  createModelClient,
-  createModelPort,
-  isModelConfigured,
   type CallBound,
   type ModelChunk,
   type ModelPort,

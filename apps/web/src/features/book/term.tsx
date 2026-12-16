@@ -6,7 +6,7 @@ const TONES = {
   kinetic: 'text-rubric',
 } as const
 
-export type TermTone = keyof typeof TONES
+type TermTone = keyof typeof TONES
 
 export function Term({ tone, children }: { tone: TermTone; children: ReactNode }) {
   return <span className={TONES[tone]}>{children}</span>

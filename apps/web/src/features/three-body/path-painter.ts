@@ -1,5 +1,6 @@
-import { bodyX, bodyY, positionsBounds, sampleCount } from '@gravitum/physics/three-body'
+import { positionsBounds, sampleCount } from '@gravitum/physics/three-body'
 
+import { fitViewport, projectBody } from '#/features/three-body/canvas-viewport.ts'
 import { ORBIT_INKS } from '#/features/three-body/orbit-facts.ts'
 import { sizeCanvas } from '#/lib/canvas.ts'
 
@@ -16,15 +17,7 @@ export function paintPaths(canvas: HTMLCanvasElement, positions: Float32Array) {
 
   context.clearRect(0, 0, width, height)
 
-  const { minX, maxX, minY, maxY } = positionsBounds(positions)
-  const scale = Math.min(width / (maxX - minX || 1), height / (maxY - minY || 1)) * (1 - PADDING)
-
-  const point = (sample: number, body: number) =>
-    [
-      width / 2 + (bodyX(positions, sample, body) - (minX + maxX) / 2) * scale,
-      height / 2 - (bodyY(positions, sample, body) - (minY + maxY) / 2) * scale,
-    ] as const
-
+  const viewport = fitViewport(positionsBounds(positions), width, height, PADDING)
   const samples = sampleCount(positions)
 
   for (const [body, ink] of ORBIT_INKS.entries()) {
@@ -34,7 +27,7 @@ export function paintPaths(canvas: HTMLCanvasElement, positions: Float32Array) {
     context.lineWidth = 1.4
 
     for (let sample = 0; sample < samples; sample++) {
-      const [x, y] = point(sample, body)
+      const [x, y] = projectBody(viewport, positions, sample, body)
 
       if (sample === 0) context.moveTo(x, y)
       else context.lineTo(x, y)
@@ -43,8 +36,8 @@ export function paintPaths(canvas: HTMLCanvasElement, positions: Float32Array) {
     context.stroke()
     context.globalAlpha = 1
 
-    const [startX, startY] = point(0, body)
-    const [endX, endY] = point(samples - 1, body)
+    const [startX, startY] = projectBody(viewport, positions, 0, body)
+    const [endX, endY] = projectBody(viewport, positions, samples - 1, body)
 
     context.beginPath()
     context.arc(startX, startY, RADIUS, 0, Math.PI * 2)

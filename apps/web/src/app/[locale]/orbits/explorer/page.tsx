@@ -1,7 +1,8 @@
 import { getTranslations } from 'next-intl/server'
 import { Suspense } from 'react'
 
-import { Cite, References } from '#/features/bibliography/citations.tsx'
+import { References } from '#/features/bibliography/citations.tsx'
+import { citeTag } from '#/features/bibliography/cite-tag.tsx'
 import { defineSources } from '#/features/bibliography/sources.ts'
 import { OrbitExplorer } from '#/features/explorer/orbit-explorer.tsx'
 import { MainContent } from '#/features/shell/main-content.tsx'
@@ -14,9 +15,9 @@ export function generateMetadata() {
 
 const SOURCES = defineSources(['suvakov-dmitrasinovic-2013', 'li-liao-2017'])
 
-const suvakovCite = () => <Cite sources={SOURCES} id="suvakov-dmitrasinovic-2013" />
+const suvakovCite = citeTag(SOURCES, 'suvakov-dmitrasinovic-2013')
 
-const liliaoCite = () => <Cite sources={SOURCES} id="li-liao-2017" />
+const liliaoCite = citeTag(SOURCES, 'li-liao-2017')
 
 export default async function ExplorerPage() {
   const [t, book] = await Promise.all([getTranslations('explorer'), getTranslations('threeBody.breadcrumb')])

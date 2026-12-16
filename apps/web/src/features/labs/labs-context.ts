@@ -1,12 +1,11 @@
 import type { LabId } from '@gravitum/contracts/tutor'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { createContext, use, useCallback, useMemo, useSyncExternalStore } from 'react'
 
 import { isRevealed, type PredictionVoice } from '#/features/labs/prediction.ts'
 import { LABS, type LabAction } from '#/features/labs/registry.ts'
 import type { LabsStore } from '#/features/labs/store.ts'
 import { usePredictionsEnabled } from '#/features/shell/predictions-preference.ts'
-import { useAppLocale } from '#/i18n/app-locale.ts'
 
 export const LabsContext = createContext<LabsStore | null>(null)
 
@@ -36,28 +35,13 @@ export function useLab<Id extends LabId>(id: Id) {
 
 export function usePredictionVoice(): PredictionVoice {
   const t = useTranslations('labs')
-  const locale = useAppLocale()
+  const locale = useLocale()
 
   return { t, locale }
 }
 
-export function useLabRevealed(id: LabId) {
-  const store = useLabsStore('useLabRevealed')
-  const enabled = usePredictionsEnabled()
-  const log = useSyncExternalStore(store.subscribe, store.readPredictions, store.readPredictions)
-
-  const current = useSyncExternalStore(
-    store.subscribe,
-    () => store.readPrediction(id),
-    () => store.readPrediction(id),
-  )
-
-  return isRevealed(enabled ? current : undefined, log.resolutions[id])
-}
-
-export function useLabPrediction(id: LabId) {
-  const voice = usePredictionVoice()
-  const store = useLabsStore('useLabPrediction')
+function usePredictionState(id: LabId, caller: string) {
+  const store = useLabsStore(caller)
   const enabled = usePredictionsEnabled()
   const log = useSyncExternalStore(store.subscribe, store.readPredictions, store.readPredictions)
 
@@ -68,12 +52,23 @@ export function useLabPrediction(id: LabId) {
   )
 
   const prediction = enabled ? current : undefined
-  const text = prediction?.speak(voice)
   const resolution = log.resolutions[id]
+
+  return { store, prediction, resolution, revealed: isRevealed(prediction, resolution), log }
+}
+
+export function useLabRevealed(id: LabId) {
+  return usePredictionState(id, 'useLabRevealed').revealed
+}
+
+export function useLabPrediction(id: LabId) {
+  const voice = usePredictionVoice()
+  const { store, prediction, resolution, revealed, log } = usePredictionState(id, 'useLabPrediction')
+  const text = prediction?.speak(voice)
 
   const commit = (value: string) => {
     if (prediction) store.commitPrediction(id, prediction, value)
   }
 
-  return { prediction, text, resolution, revealed: isRevealed(prediction, resolution), log, commit }
+  return { prediction, text, resolution, revealed, log, commit }
 }

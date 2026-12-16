@@ -1,4 +1,4 @@
-import { TUTOR_PROMPT_VERSION, type ModelChunk, type ModelPort, type ModelPurpose, type ModelReply } from '@gravitum/ai'
+import { TUTOR_PROMPT_VERSION, type ModelPort, type ModelPurpose, type ModelReply } from '@gravitum/ai'
 import pino, { type DestinationStream, type Logger } from 'pino'
 
 export type RequestOutcome =
@@ -25,7 +25,7 @@ export type RequestLog = {
   tutorRequest(outcome: RequestOutcome): void
 }
 
-export type RequestContext = { readonly requestId: string; readonly route: string }
+type RequestContext = { readonly requestId: string; readonly route: string }
 
 export function createLogger(destination?: DestinationStream): Logger {
   return pino(
@@ -75,7 +75,7 @@ export function createRequestLog(logger: Logger, context: RequestContext): Reque
 
 export function withModelLogging(model: ModelPort, log: RequestLog): ModelPort {
   return {
-    async *stream(request): AsyncGenerator<ModelChunk> {
+    async *stream(request) {
       const startedAt = performance.now()
       let reply: ModelReply | undefined
 

@@ -1,12 +1,12 @@
 export const G = 6.674_30e-11
 
-export const SECONDS_PER_DAY = 86_400
+const SECONDS_PER_DAY = 86_400
 
 export const ASTRONOMICAL_UNIT = 1.495_978_707e11
 
 export type BodyId = 'sun' | 'earth' | 'moon' | 'mars' | 'jupiter' | 'mercury' | 'venus' | 'saturn'
 
-export type CelestialBody = {
+type CelestialBody = {
   readonly id: BodyId
   readonly mass: number
   readonly radius: number

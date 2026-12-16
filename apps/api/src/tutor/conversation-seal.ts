@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 
 import type { TutorMessage } from '@gravitum/contracts/tutor'
 
-export type SealKey = { readonly id: string; readonly secret: string }
+type SealKey = { readonly id: string; readonly secret: string }
 
 export type SealKeys = { readonly current: SealKey; readonly previous: readonly SealKey[] }
 

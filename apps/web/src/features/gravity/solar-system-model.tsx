@@ -3,13 +3,13 @@
 import { ASTRONOMICAL_UNIT, EARTH, orbitalPeriodDays, PLANETS, SUN } from '@gravitum/physics/gravitation'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { useTranslations } from 'next-intl'
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import type { Mesh } from 'three'
 
 import { PLANET_COLORS } from '#/features/gravity/planet-colors.ts'
 import { PauseIcon, PlayIcon } from '#/lib/player-icons.tsx'
 import { useElementActive } from '#/lib/use-element-active.ts'
-import { usePrefersReducedMotion } from '#/lib/use-prefers-reduced-motion.ts'
+import { usePlaybackToggle } from '#/lib/use-prefers-reduced-motion.ts'
 
 type Triple = [number, number, number]
 
@@ -55,11 +55,9 @@ const SUN_SIZE: Triple = [0.32, 32, 16]
 
 export function SolarSystemModel() {
   const t = useTranslations('gravity.solar')
-  const reducedMotion = usePrefersReducedMotion()
   const stageRef = useRef<HTMLDivElement>(null)
   const active = useElementActive(stageRef)
-  const [choice, setChoice] = useState<'play' | 'pause' | null>(null)
-  const running = choice === null ? !reducedMotion : choice === 'play'
+  const [running, toggleRunning] = usePlaybackToggle()
 
   return (
     <div className="flex flex-col gap-3">
@@ -77,7 +75,7 @@ export function SolarSystemModel() {
       </div>
       <button
         type="button"
-        onClick={() => setChoice(running ? 'pause' : 'play')}
+        onClick={toggleRunning}
         className="inline-flex min-h-11 items-center gap-2.5 self-start border border-ink px-5 text-lg hover:bg-ink hover:text-paper"
       >
         {running ? <PauseIcon /> : <PlayIcon />}

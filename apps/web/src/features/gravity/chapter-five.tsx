@@ -1,3 +1,4 @@
+import { PLANETS } from '@gravitum/physics/gravitation'
 import { useTranslations } from 'next-intl'
 
 import { Chapter } from '#/features/book/chapter.tsx'
@@ -9,13 +10,14 @@ import { Scholium } from '#/features/book/scholium.tsx'
 import { KeplerTable } from '#/features/gravity/kepler-table.tsx'
 import { LazySolarSystemModel } from '#/features/gravity/lazy-solar-system-model.tsx'
 import { MoonTest } from '#/features/gravity/moon-test.tsx'
-import { PlanetLegend } from '#/features/gravity/planet-legend.tsx'
+import { PlanetSwatch } from '#/features/gravity/planet-swatch.tsx'
 import { BOOK_TAGS } from '#/features/gravity/rich-tags.tsx'
 
 export function ChapterFive() {
   const t = useTranslations('gravity.chapterFive')
   const book = useTranslations('book')
   const chapters = useTranslations('chapters')
+  const bodies = useTranslations('bodies')
 
   return (
     <Chapter id="chapter-5" numeral="V" title={chapters('chapter-5')}>
@@ -33,7 +35,14 @@ export function ChapterFive() {
         <Plate figure={book('figure', { number: 7 })} caption={t('plate')}>
           <div className="mx-auto flex max-w-sm flex-col gap-4">
             <LazySolarSystemModel />
-            <PlanetLegend />
+            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-base italic">
+              {PLANETS.map(planet => (
+                <li key={planet.id} className="flex items-center gap-2">
+                  <PlanetSwatch planet={planet} />
+                  {bodies(planet.id)}
+                </li>
+              ))}
+            </ul>
           </div>
         </Plate>
         <KeplerTable />

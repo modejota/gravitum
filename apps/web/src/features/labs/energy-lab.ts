@@ -1,7 +1,7 @@
 import { LAB_RANGES } from '@gravitum/contracts/tutor'
 import { circularSpeed, EARTH, escapeSpeed, kineticEnergy, potentialEnergy } from '@gravitum/physics/gravitation'
 
-import { clampTo, type Lab, type Patch, type Range } from '#/features/labs/lab.ts'
+import { clampTo, type ContractLabStateFor, type Lab, type Range, type SetLabAction } from '#/features/labs/lab.ts'
 import type { Prediction } from '#/features/labs/prediction.ts'
 import { formatQuantity } from '#/lib/format.ts'
 
@@ -17,19 +17,11 @@ export const EARTH_SURFACE_POTENTIAL_MJ = potentialEnergy(EARTH.mass, 1, EARTH.r
 
 export const ENERGY_SPEED_RANGE = { ...LAB_RANGES.energySpeed, step: 0.1 } as const satisfies Range
 
-export type EnergyLabState = { readonly speed: number }
+type EnergyLabState = ContractLabStateFor<'energy-lab'>
 
-export type EnergyLabAction = { readonly type: 'set'; readonly params: Patch<EnergyLabState> }
+type EnergyLabAction = SetLabAction<'energy-lab'>
 
-export type EnergyLabMeasurement = {
-  readonly speedKmPerSecond: number
-  readonly kineticMJPerKg: number
-  readonly potentialMJPerKg: number
-  readonly totalMJPerKg: number
-  readonly free: boolean
-}
-
-function measureEnergy({ speed }: EnergyLabState): EnergyLabMeasurement {
+function measureEnergy({ speed }: EnergyLabState) {
   const kineticMJPerKg = kineticEnergy(1, speed * KILO) / MEGA
   const totalMJPerKg = kineticMJPerKg + EARTH_SURFACE_POTENTIAL_MJ
 
@@ -42,7 +34,7 @@ function measureEnergy({ speed }: EnergyLabState): EnergyLabMeasurement {
   }
 }
 
-export function predictEnergy(state: EnergyLabState): Prediction {
+function predictEnergy(state: EnergyLabState): Prediction {
   const { free } = measureEnergy(state)
   const outcome = free ? 'free' : 'bound'
 
@@ -65,7 +57,9 @@ export function predictEnergy(state: EnergyLabState): Prediction {
 export const energyLab = {
   concept: 'energy',
   initial: { speed: 8 },
-  reduce: (state, { params }) => ({ speed: clampTo(ENERGY_SPEED_RANGE, params.speed ?? state.speed) }),
+  reduce: (state: EnergyLabState, { params }: EnergyLabAction) => ({
+    speed: clampTo(ENERGY_SPEED_RANGE, params.speed ?? state.speed),
+  }),
   measure: measureEnergy,
   predict: predictEnergy,
-} satisfies Lab<{ state: EnergyLabState; action: EnergyLabAction; measurement: EnergyLabMeasurement }>
+} satisfies Lab<{ state: EnergyLabState; action: EnergyLabAction; measurement: ReturnType<typeof measureEnergy> }>

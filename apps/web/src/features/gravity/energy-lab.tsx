@@ -1,6 +1,6 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 
 import { LEAD_TAG } from '#/features/book/lead-tag.tsx'
 import { RangeControl } from '#/features/book/range-control.tsx'
@@ -13,7 +13,6 @@ import {
 import { useLab } from '#/features/labs/labs-context.ts'
 import { Concealed, PredictionPrompt } from '#/features/labs/prediction-panel.tsx'
 import { AskTutorButton } from '#/features/tutor/ask-tutor-button.tsx'
-import { useAppLocale } from '#/i18n/app-locale.ts'
 import { formatQuantity } from '#/lib/format.ts'
 
 const TOP_ENERGY = 90
@@ -37,7 +36,7 @@ function bar(value: number) {
 export function EnergyLab() {
   const t = useTranslations('gravity.energyLab')
   const book = useTranslations('book')
-  const locale = useAppLocale()
+  const locale = useLocale()
   const { state, measurement, dispatch } = useLab('energy-lab')
   const { speed } = state
   const { kineticMJPerKg: kinetic, totalMJPerKg: total, free } = measurement

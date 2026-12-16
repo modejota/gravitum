@@ -23,7 +23,14 @@ export const ConversationRecordSchema = z.object({
 
 export type ConversationRecord = z.infer<typeof ConversationRecordSchema>
 
-export type ConversationOrigin = Pick<ConversationRecord, 'id' | 'startedOn' | 'locale' | 'createdAt'>
+export const ConversationOriginSchema = ConversationRecordSchema.pick({
+  id: true,
+  startedOn: true,
+  locale: true,
+  createdAt: true,
+})
+
+export type ConversationOrigin = z.infer<typeof ConversationOriginSchema>
 
 export type ConversationHistory = {
   readonly list: () => Promise<ConversationRecord[]>

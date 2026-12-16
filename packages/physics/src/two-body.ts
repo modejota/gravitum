@@ -8,14 +8,6 @@ const INTRUDER_DISTANCE = 2
 
 const BINARY_SPEED = Math.SQRT2 / 2
 
-export type BinaryRun = {
-  readonly mass: number
-  readonly laps: number
-  readonly positions: Float32Array
-  readonly closestPair: number
-  readonly farthestPair: number
-}
-
 export function binaryWithIntruder(mass: number): ThreeBodyState {
   const first: Body = { mass: 1, position: { x: -0.5, y: 0 }, velocity: { x: 0, y: -BINARY_SPEED } }
   const second: Body = { mass: 1, position: { x: 0.5, y: 0 }, velocity: { x: 0, y: BINARY_SPEED } }
@@ -38,7 +30,7 @@ function atRest(body: Body, drift: Vector): Body {
   return { ...body, velocity: { x: body.velocity.x - drift.x, y: body.velocity.y - drift.y } }
 }
 
-export function runBinary(mass: number, laps: number): BinaryRun {
+export function runBinary(mass: number, laps: number) {
   const positions = traceSketch(binaryWithIntruder(mass), BINARY_PERIOD * laps, SAMPLES_PER_LAP * laps)
   let closestPair = Infinity
   let farthestPair = 0

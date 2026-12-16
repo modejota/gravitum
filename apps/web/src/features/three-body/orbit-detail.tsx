@@ -3,7 +3,7 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { Suspense, type ReactNode } from 'react'
 
 import { Cite, References } from '#/features/bibliography/citations.tsx'
-import type { SourceId } from '#/features/bibliography/sources.ts'
+import { citeTag } from '#/features/bibliography/cite-tag.tsx'
 import { DivergenceLab } from '#/features/three-body/divergence-lab.tsx'
 import { NudgePrediction } from '#/features/three-body/nudge-prediction.tsx'
 import { OrbitConcepts } from '#/features/three-body/orbit-concepts.tsx'
@@ -187,7 +187,7 @@ export function OrbitDetail({ slug }: { slug: OrbitSlug }) {
             </div>
             <p className="text-base text-muted-foreground italic">
               {t.rich('detail.initialSource', {
-                cite: citeOf(sources, facts.initialConditionsFrom),
+                cite: citeTag(sources, facts.initialConditionsFrom),
               })}
             </p>
           </div>
@@ -214,12 +214,6 @@ export function OrbitDetail({ slug }: { slug: OrbitSlug }) {
       <References sources={sources} />
     </>
   )
-}
-
-function citeOf(sources: readonly SourceId[], id: SourceId) {
-  return function SourceCitation() {
-    return <Cite sources={sources} id={id} />
-  }
 }
 
 function Entry({ term, children }: { term: string; children: ReactNode }) {

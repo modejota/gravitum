@@ -33,10 +33,48 @@ const SERVER_TOOLS = {
 
 type ServerToolName = keyof typeof SERVER_TOOLS
 
-export function toolDefinition(name: string, description: string, input: z.ZodType): Anthropic.Tool {
-  const { $schema: _schema, ...schema } = z.toJSONSchema(input, { io: 'input' })
+const WRAPPED_INPUT_KEY = 'input'
 
-  return { name, description, input_schema: { ...schema, type: 'object' } }
+const wrappedTools = new Set<string>()
+
+function isTopLevelUnion(schema: Record<string, unknown>) {
+  return 'anyOf' in schema || 'oneOf' in schema || 'allOf' in schema
+}
+
+export function toolDefinition(name: string, description: string, input: z.ZodType): Anthropic.Tool {
+  const { $schema: _schema, $defs, ...schema } = z.toJSONSchema(input, { io: 'input' })
+  const definitions = $defs === undefined ? {} : { $defs }
+
+  if (!isTopLevelUnion(schema))
+    return { name, description, input_schema: { ...schema, ...definitions, type: 'object' } }
+
+  wrappedTools.add(name)
+
+  return {
+    name,
+    description,
+    input_schema: {
+      type: 'object',
+      properties: { [WRAPPED_INPUT_KEY]: schema },
+      required: [WRAPPED_INPUT_KEY],
+      additionalProperties: false,
+      ...definitions,
+    },
+  }
+}
+
+function isWrappedInput(input: unknown): input is { readonly [WRAPPED_INPUT_KEY]: unknown } {
+  return typeof input === 'object' && input !== null && WRAPPED_INPUT_KEY in input
+}
+
+export function fromModelInput(name: string, input: unknown) {
+  if (!wrappedTools.has(name)) return input
+
+  return isWrappedInput(input) ? input[WRAPPED_INPUT_KEY] : undefined
+}
+
+export function toModelInput(name: string, input: unknown) {
+  return wrappedTools.has(name) ? { [WRAPPED_INPUT_KEY]: input } : input
 }
 
 export function isClientTool(name: string): name is ClientToolName {

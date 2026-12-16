@@ -8,7 +8,7 @@ import {
 } from '@gravitum/contracts/tutor'
 import { z } from 'zod'
 
-import { collectReply, type CallBound, type ModelPort, type ModelReply } from '#/model.ts'
+import { collectReply, findToolUse, type CallBound, type ModelPort, type ModelReply } from '#/model.ts'
 import { classifierSystemPrompt } from '#/prompt.ts'
 import { checkScope, scopeCallBounds } from '#/scope.ts'
 import { CLASSIFICATION_TOOL, CLASSIFICATION_TOOL_NAME } from '#/tools.ts'
@@ -52,19 +52,14 @@ function trusted(classification: Classification, locale: Locale) {
   return classification.label === 'unclear' ? unclear(locale) : classification
 }
 
-function classificationUse(reply: ModelReply) {
-  return reply.content.find(block => block.type === 'tool_use' && block.name === CLASSIFICATION_TOOL_NAME)
-}
-
 function retryMessages(
   reply: ModelReply,
-  use: Anthropic.ToolUseBlockParam | Anthropic.TextBlockParam | undefined,
+  use: Anthropic.ToolUseBlockParam | undefined,
   problem: string,
 ): Anthropic.MessageParam[] {
-  const feedback: Anthropic.ContentBlockParam =
-    use?.type === 'tool_use'
-      ? { type: 'tool_result', tool_use_id: use.id, content: problem, is_error: true }
-      : { type: 'text', text: `Debes llamar a ${CLASSIFICATION_TOOL_NAME}. ${problem}` }
+  const feedback: Anthropic.ContentBlockParam = use
+    ? { type: 'tool_result', tool_use_id: use.id, content: problem, is_error: true }
+    : { type: 'text', text: `Debes llamar a ${CLASSIFICATION_TOOL_NAME}. ${problem}` }
 
   return [
     {
@@ -92,9 +87,9 @@ async function attemptClassification(
     }),
   )
 
-  const use = classificationUse(reply)
+  const use = findToolUse(reply, CLASSIFICATION_TOOL_NAME)
 
-  return { reply, use, parsed: ClassificationSchema.safeParse(use?.type === 'tool_use' ? use.input : undefined) }
+  return { reply, use, parsed: ClassificationSchema.safeParse(use?.input) }
 }
 
 export function classifyCallBounds(request: ClassifyRequest): CallBound[] {

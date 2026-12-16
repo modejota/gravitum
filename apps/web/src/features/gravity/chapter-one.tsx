@@ -1,6 +1,6 @@
 import { labTarget } from '@gravitum/contracts/tutor'
 import { EARTH, surfaceGravity } from '@gravitum/physics/gravitation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 
 import { Chapter } from '#/features/book/chapter.tsx'
 import { Definition } from '#/features/book/definition.tsx'
@@ -8,7 +8,6 @@ import { FigureCaption } from '#/features/book/figure-caption.tsx'
 import { Scholium } from '#/features/book/scholium.tsx'
 import { MutualPull } from '#/features/gravity/mutual-pull.tsx'
 import { BOOK_TAGS } from '#/features/gravity/rich-tags.tsx'
-import { useAppLocale } from '#/i18n/app-locale.ts'
 import { formatQuantity } from '#/lib/format.ts'
 
 const STUDENT_MASS = 60
@@ -18,7 +17,7 @@ const STUDENT_PULL_ON_EARTH = STUDENT_MASS * surfaceGravity(EARTH)
 export function ChapterOne() {
   const t = useTranslations('gravity.chapterOne')
   const chapters = useTranslations('chapters')
-  const locale = useAppLocale()
+  const locale = useLocale()
 
   return (
     <Chapter id="chapter-1" numeral="I" title={chapters('chapter-1')}>

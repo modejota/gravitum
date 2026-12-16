@@ -3,7 +3,7 @@ import type { Locale } from '@gravitum/contracts/locale'
 import { isClientToolResult, type TutorMessage } from '@gravitum/contracts/tutor'
 import { z } from 'zod'
 
-import { collectReply, type CallBound, type ModelPort } from '#/model.ts'
+import { collectReply, findToolUse, type CallBound, type ModelPort } from '#/model.ts'
 import { SCOPE_SYSTEM_PROMPT } from '#/prompt.ts'
 import { SCOPE_TOOL_NAME, toolDefinition } from '#/tools.ts'
 
@@ -35,8 +35,9 @@ function textOf(message: TutorMessage) {
 
 function unsealedTail(messages: readonly TutorMessage[]) {
   const lastReply = messages.findLastIndex(message => message.role === 'assistant')
+  const tail = messages.slice(lastReply + 1)
 
-  return { previous: messages[lastReply], tail: messages.slice(lastReply + 1) }
+  return { previous: messages[lastReply], tail, studentText: tail.map(textOf).filter(Boolean).join('\n') }
 }
 
 const REJECTION_REPLIES: ReadonlySet<string> = new Set(Object.values(OFF_TOPIC_REPLY))
@@ -70,9 +71,9 @@ export function withoutRejectedTurns(messages: readonly TutorMessage[]): TutorMe
 }
 
 export function continuesToolRound(messages: readonly TutorMessage[]) {
-  const { previous, tail } = unsealedTail(messages)
+  const { previous, tail, studentText } = unsealedTail(messages)
 
-  return previous !== undefined && tail.length > 0 && tail.every(message => !textOf(message))
+  return previous !== undefined && tail.length > 0 && !studentText
 }
 
 function scopeQuestion(studentText: string, previous: TutorMessage | undefined): Anthropic.MessageParam {
@@ -98,9 +99,7 @@ async function askVerdict(model: ModelPort, question: Anthropic.MessageParam, si
     }),
   )
 
-  const use = reply.content.find(block => block.type === 'tool_use' && block.name === SCOPE_TOOL_NAME)
-
-  return ScopeVerdictSchema.safeParse(use?.type === 'tool_use' ? use.input : undefined)
+  return ScopeVerdictSchema.safeParse(findToolUse(reply, SCOPE_TOOL_NAME)?.input)
 }
 
 function toolResultsAreData(previous: TutorMessage | undefined, tail: readonly TutorMessage[]) {
@@ -124,11 +123,9 @@ export async function checkScope(
   messages: readonly TutorMessage[],
   signal: AbortSignal,
 ): Promise<ScopeVerdict> {
-  const { previous, tail } = unsealedTail(messages)
+  const { previous, tail, studentText } = unsealedTail(messages)
 
   if (!toolResultsAreData(previous, tail)) return 'off_topic'
-
-  const studentText = tail.map(textOf).filter(Boolean).join('\n')
 
   if (!studentText) return 'on_topic'
 
@@ -145,8 +142,7 @@ export async function checkScope(
 const MAX_SCOPE_CALLS = 2
 
 export function scopeCallBounds(messages: readonly TutorMessage[]): CallBound[] {
-  const { previous, tail } = unsealedTail(messages)
-  const studentText = tail.map(textOf).filter(Boolean).join('\n')
+  const { previous, studentText } = unsealedTail(messages)
 
   if (!studentText) return []
 

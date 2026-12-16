@@ -6,9 +6,7 @@ type OfflineQuizItem = Exclude<QuizItem, { type: 'explain' }>
 
 type PractisedChapterId = Exclude<ChapterId, 'history' | 'limits'>
 
-export type OfflineQuizId = PractisedChapterId | 'three-body'
-
-type OfflineQuizKey = ChapterId | 'three-body'
+type OfflineQuizId = PractisedChapterId | 'three-body'
 
 type QuizTranslator = Translator<'quizzes'>
 
@@ -206,7 +204,7 @@ export function offlineQuizItems(key: string, t: QuizTranslator): readonly Offli
   return id ? QUIZZES[id](t) : undefined
 }
 
-export function offlineQuizKeyFor(context: PageContext): OfflineQuizKey | undefined {
+export function offlineQuizKeyFor(context: PageContext) {
   if (context.page === 'gravity') return context.visibleChapterId
 
   if (context.page === 'three-body' || context.page === 'orbit') return 'three-body'

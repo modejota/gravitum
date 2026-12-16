@@ -32,11 +32,7 @@ export function TutorProvider({ children }: { children: ReactNode }) {
           openBook: () => router.push(APP_ROUTES.gravity),
         }),
         pageContext: () => currentPageContext(pathnameWithoutLocale(window.location.pathname)),
-        locale: () => {
-          const parsed = LocaleSchema.safeParse(document.documentElement.lang)
-
-          return parsed.success ? parsed.data : DEFAULT_LOCALE
-        },
+        locale: () => LocaleSchema.catch(DEFAULT_LOCALE).parse(document.documentElement.lang),
         fetchStatus,
         storage: browserStorage('session'),
         history: openConversationHistory(),

@@ -1,16 +1,16 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { FORCE_LAB_SCENARIOS } from '@gravitum/contracts/tutor'
+import { useLocale, useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 
 import { ChoiceGroup } from '#/features/book/choice-group.tsx'
 import { RangeControl } from '#/features/book/range-control.tsx'
 import { Term } from '#/features/book/term.tsx'
-import { FACTOR_RANGE, SCENARIO_IDS } from '#/features/labs/force-lab.ts'
+import { FACTOR_RANGE } from '#/features/labs/force-lab.ts'
 import { useLab } from '#/features/labs/labs-context.ts'
 import { Concealed, PredictionPrompt } from '#/features/labs/prediction-panel.tsx'
 import { AskTutorButton } from '#/features/tutor/ask-tutor-button.tsx'
-import { useAppLocale } from '#/i18n/app-locale.ts'
 import { formatQuantity } from '#/lib/format.ts'
 
 const PLOT = { left: 48, right: 584, top: 16, bottom: 196 }
@@ -31,14 +31,14 @@ export function ForceLab() {
   const t = useTranslations('gravity.forceLab')
   const labs = useTranslations('labs')
   const book = useTranslations('book')
-  const locale = useAppLocale()
+  const locale = useLocale()
   const { state, measurement, dispatch } = useLab('force-lab')
   const { scenario: scenarioId, firstFactor, secondFactor, distanceFactor } = state
   const { force, relativeForce: relative } = measurement
   const format = (value: number) => formatQuantity(value, 3, locale)
 
   const scenarioChoices = useMemo(
-    () => SCENARIO_IDS.map(id => ({ value: id, label: labs(`scenarios.${id}.label`) })),
+    () => FORCE_LAB_SCENARIOS.map(id => ({ value: id, label: labs(`scenarios.${id}.label`) })),
     [labs],
   )
 

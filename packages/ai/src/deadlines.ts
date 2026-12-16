@@ -1,4 +1,4 @@
-import type { ModelChunk, ModelPort } from '#/model.ts'
+import type { ModelPort } from '#/model.ts'
 
 export type ModelDeadlines = {
   readonly requestMs: number
@@ -7,7 +7,7 @@ export type ModelDeadlines = {
   readonly turnMs: number
 }
 
-export type ScopedModelPort = ModelPort & {
+type ScopedModelPort = ModelPort & {
   close(): void
 }
 
@@ -46,7 +46,7 @@ export function withDeadlines(model: ModelPort, deadlines: ModelDeadlines): Scop
       turnTimer = undefined
     },
 
-    async *stream(request): AsyncGenerator<ModelChunk> {
+    async *stream(request) {
       turnTimer ??= startTimer(turn, 'turn', deadlines.turnMs)
 
       const call = new AbortController()

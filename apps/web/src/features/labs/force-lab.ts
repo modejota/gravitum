@@ -1,9 +1,13 @@
-import { FORCE_LAB_SCENARIOS, LAB_RANGES } from '@gravitum/contracts/tutor'
+import { LAB_RANGES } from '@gravitum/contracts/tutor'
 import { EARTH, gravitationalForce, MOON } from '@gravitum/physics/gravitation'
 
-import { clampTo, type Lab, type Patch, type Range } from '#/features/labs/lab.ts'
+import { clampTo, type ContractLabStateFor, type Lab, type Range, type SetLabAction } from '#/features/labs/lab.ts'
 import type { Prediction } from '#/features/labs/prediction.ts'
 import { formatQuantity } from '#/lib/format.ts'
+
+type ForceLabState = ContractLabStateFor<'force-lab'>
+
+type ForceLabAction = SetLabAction<'force-lab'>
 
 type Scenario = {
   readonly firstMass: number
@@ -11,60 +15,41 @@ type Scenario = {
   readonly distance: number
 }
 
-export type ScenarioId = (typeof FORCE_LAB_SCENARIOS)[number]
-
 export const SCENARIOS = {
   students: { firstMass: 60, secondMass: 70, distance: 1 },
   apple: { firstMass: EARTH.mass, secondMass: 0.1, distance: EARTH.radius },
   moon: { firstMass: EARTH.mass, secondMass: MOON.mass, distance: MOON.semiMajorAxis },
-} as const satisfies Record<ScenarioId, Scenario>
-
-export const SCENARIO_IDS = FORCE_LAB_SCENARIOS
+} as const satisfies Record<ForceLabState['scenario'], Scenario>
 
 export const FACTOR_RANGE = { ...LAB_RANGES.forceFactor, step: 0.5 } as const satisfies Range
 
-export type ForceLabState = {
-  readonly scenario: ScenarioId
-  readonly firstFactor: number
-  readonly secondFactor: number
-  readonly distanceFactor: number
-}
+function measureForce({ scenario, firstFactor, secondFactor, distanceFactor }: ForceLabState) {
+  const { distance } = SCENARIOS[scenario]
+  const firstMass = SCENARIOS[scenario].firstMass * firstFactor
+  const secondMass = SCENARIOS[scenario].secondMass * secondFactor
+  const scaledDistance = distance * distanceFactor
 
-export type ForceLabAction = { readonly type: 'set'; readonly params: Patch<ForceLabState> }
-
-export type ForceLabMeasurement = {
-  readonly firstMass: number
-  readonly secondMass: number
-  readonly distance: number
-  readonly force: number
-  readonly relativeForce: number
+  return {
+    firstMass,
+    secondMass,
+    distance: scaledDistance,
+    force: gravitationalForce(firstMass, secondMass, scaledDistance),
+    relativeForce: (firstFactor * secondFactor) / distanceFactor ** 2,
+  }
 }
 
 export const forceLab = {
   concept: 'inverse-square',
   initial: { scenario: 'students', firstFactor: 1, secondFactor: 1, distanceFactor: 1 },
-  reduce: (state, { params }) => ({
+  reduce: (state: ForceLabState, { params }: ForceLabAction) => ({
     scenario: params.scenario ?? state.scenario,
     firstFactor: clampTo(FACTOR_RANGE, params.firstFactor ?? state.firstFactor),
     secondFactor: clampTo(FACTOR_RANGE, params.secondFactor ?? state.secondFactor),
     distanceFactor: clampTo(FACTOR_RANGE, params.distanceFactor ?? state.distanceFactor),
   }),
-  measure: ({ scenario, firstFactor, secondFactor, distanceFactor }) => {
-    const { distance } = SCENARIOS[scenario]
-    const firstMass = SCENARIOS[scenario].firstMass * firstFactor
-    const secondMass = SCENARIOS[scenario].secondMass * secondFactor
-    const scaledDistance = distance * distanceFactor
-
-    return {
-      firstMass,
-      secondMass,
-      distance: scaledDistance,
-      force: gravitationalForce(firstMass, secondMass, scaledDistance),
-      relativeForce: (firstFactor * secondFactor) / distanceFactor ** 2,
-    }
-  },
+  measure: measureForce,
   predict: predictForce,
-} satisfies Lab<{ state: ForceLabState; action: ForceLabAction; measurement: ForceLabMeasurement }>
+} satisfies Lab<{ state: ForceLabState; action: ForceLabAction; measurement: ReturnType<typeof measureForce> }>
 
 export function predictForce(state: ForceLabState): Prediction | undefined {
   const { firstFactor, secondFactor, distanceFactor } = state

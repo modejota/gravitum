@@ -4,9 +4,9 @@ export const STABILITY_FILTERS = ['all', 'stable', 'unstable'] as const
 
 export const GALLERY_ORDERS = ['discovery', 'period'] as const
 
-export type StabilityFilter = (typeof STABILITY_FILTERS)[number]
+type StabilityFilter = (typeof STABILITY_FILTERS)[number]
 
-export type GalleryOrder = (typeof GALLERY_ORDERS)[number]
+type GalleryOrder = (typeof GALLERY_ORDERS)[number]
 
 export type GalleryView = { readonly filter: StabilityFilter; readonly order: GalleryOrder }
 

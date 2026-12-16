@@ -1,10 +1,4 @@
-export type CanvasSize = {
-  readonly width: number
-  readonly height: number
-  readonly pixelRatio: number
-}
-
-export function sizeCanvas(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D): CanvasSize {
+export function sizeCanvas(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D) {
   const rect = canvas.getBoundingClientRect()
   const pixelRatio = Math.min(window.devicePixelRatio, 2)
   const width = Math.max(1, rect.width)

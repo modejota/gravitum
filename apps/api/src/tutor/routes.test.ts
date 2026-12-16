@@ -90,7 +90,7 @@ function routesWith(script: readonly FakeStep[] | undefined, policy: UsagePolicy
       current: { id: 'k1', secret: 'a-test-secret-that-is-long-enough-for-hmac' },
       previous: [],
     }),
-    trustProxy: 'loopback, uniquelocal',
+    trustProxy: ['loopback', 'uniquelocal'],
     logger: createLogger(logs.destination),
     deadlines: DEADLINES,
   })
@@ -276,7 +276,7 @@ describe('POST /tutor/turn', () => {
         current: { id: 'k1', secret: 'a-test-secret-that-is-long-enough-for-hmac' },
         previous: [],
       }),
-      trustProxy: 'loopback, uniquelocal',
+      trustProxy: ['loopback', 'uniquelocal'],
       logger: createLogger(logs.destination),
       deadlines: DEADLINES,
     })
@@ -296,7 +296,7 @@ describe('POST /tutor/turn', () => {
 
   it('GIVEN a client tool call, WHEN a turn is posted, THEN the stream ends with a sealed tool-calls event', async () => {
     const input = { labId: 'cannon-lab', params: { speed: 9 } }
-    const routes = routesWith([ON_TOPIC, toolStep(toolUse('c1', 'set_lab', input))])
+    const routes = routesWith([ON_TOPIC, toolStep(toolUse('c1', 'set_lab', { input }))])
 
     const events = await eventsOf(await send(routes, '/tutor/turn', turn))
 
@@ -392,7 +392,7 @@ function routesFailingWith(model: ModelPort) {
       current: { id: 'k1', secret: 'a-test-secret-that-is-long-enough-for-hmac' },
       previous: [],
     }),
-    trustProxy: 'loopback, uniquelocal',
+    trustProxy: ['loopback', 'uniquelocal'],
     logger: createLogger(logs.destination),
     deadlines: DEADLINES,
   })
@@ -472,7 +472,7 @@ describe('usage limits', () => {
     const budget = { ...TUTOR_USAGE_POLICY, visitorTokens: { points: TURN_RESERVATION + 100, duration: 7200 } }
 
     const routes = routesWith(
-      [ON_TOPIC, toolStep(toolUse('c1', 'set_lab', input)), textStep('Ahora la bala da la vuelta.')],
+      [ON_TOPIC, toolStep(toolUse('c1', 'set_lab', { input })), textStep('Ahora la bala da la vuelta.')],
       budget,
     )
 
@@ -628,7 +628,7 @@ describe('malformed turn requests', () => {
 
   it('GIVEN a sealed tool call whose input the browser changed, WHEN the results are sent, THEN it is rejected as tampered', async () => {
     const input: SetLabInput = { labId: 'cannon-lab', params: { speed: 9 } }
-    const routes = routesWith([ON_TOPIC, toolStep(toolUse('c1', 'set_lab', input))])
+    const routes = routesWith([ON_TOPIC, toolStep(toolUse('c1', 'set_lab', { input }))])
     const seal = sealOf(await eventsOf(await send(routes, '/tutor/turn', turn)))
     const changed = assistantMessage('', [{ id: 'c1', name: 'set_lab', input: { ...input, params: { speed: 10 } } }])
 
@@ -703,7 +703,7 @@ describe('POST /tutor/classify requests', () => {
         current: { id: 'k1', secret: 'a-test-secret-that-is-long-enough-for-hmac' },
         previous: [],
       }),
-      trustProxy: 'loopback, uniquelocal',
+      trustProxy: ['loopback', 'uniquelocal'],
       logger: createLogger(logs.destination),
       deadlines: DEADLINES,
     })
@@ -745,7 +745,7 @@ describe('limits on the turn route', () => {
         current: { id: 'k1', secret: 'a-test-secret-that-is-long-enough-for-hmac' },
         previous: [],
       }),
-      trustProxy: 'loopback, uniquelocal',
+      trustProxy: ['loopback', 'uniquelocal'],
       logger: createLogger(logs.destination),
       deadlines: DEADLINES,
     })
