@@ -147,7 +147,9 @@ primitives where they exist. The look lives in the package's `globals.css`, not 
 - The Quality Gate workflow runs `pnpm check`, `pnpm build` and `pnpm test:e2e`. It starts by hand from the Actions
   tab, not on every push, because a full run takes several minutes, and again before every deployment
   ([0003](0003-deployment.md)).
-- A ruleset on `main` requires a pull request and a passing `ci` job on its latest commit, with the branch up to date.
+- A ruleset on `main` requires a pull request and a `quality-gate` status on its latest commit, with the branch up to date. The Quality
+  Gate posts that status as its last step, because GitHub does not count the checks of a workflow started by hand
+  toward a pull request.
   Nothing merges without a green Quality Gate run on exactly what is merged, and a new push to the branch asks for a
   new run.
 

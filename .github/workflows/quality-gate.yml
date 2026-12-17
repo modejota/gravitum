@@ -7,6 +7,9 @@ on:
 jobs:
   ci:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      statuses: write
     env:
       TEST_REDIS_URL: redis://localhost:6379
     services:
@@ -31,3 +34,8 @@ jobs:
       - run: pnpm build
       - run: pnpm --filter @gravitum/web exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+      - run: >
+          gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA"
+          -f state=success -f context=quality-gate -f description="Quality Gate passed"
+        env:
+          GH_TOKEN: ${{ github.token }}

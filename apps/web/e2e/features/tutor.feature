@@ -20,6 +20,14 @@ Feature: AI tutor
     Then the conversation shows "¿Qué pasa si duplico la distancia?"
     And the conversation shows "cuatro"
 
+  Scenario: An empty tutor can leave the history through a new conversation
+    Given the tutor says nothing
+    And I open "/gravity"
+    And I click the button "Pregunta al tutor"
+    And I click the button "Historial"
+    When I click the button "Nueva conversación"
+    Then I see the text "Pregúntame lo que no te haya quedado claro"
+
   Scenario: Asking about a scholium sends the question about it
     Given the tutor answers "Porque la atracción es mutua."
     And I open "/gravity"
