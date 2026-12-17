@@ -63,7 +63,7 @@ pnpm check
 
 `pnpm check` runs formatting, Oxlint, types, unit and property tests and React Doctor. `pnpm test:e2e` runs the Gherkin
 scenarios in `apps/web/e2e/features` (Playwright and axe, on desktop and mobile). `pnpm eval` runs the tutor evals
-(`eval:scope` and `eval:classify`) against the model configured in `.env`.
+(`eval:scope` and `eval:classify`) against the model configured in `.env`; the latest results are in [`docs/evals.md`](docs/evals.md).
 
 The Quality Gate runs all of this in CI. It starts by hand from the Actions tab, and a pull request can only merge into
 `main` once it has passed on the branch's latest commit.
@@ -81,8 +81,8 @@ Known limits:
   ([0002](docs/adr/0002-web-security-headers.md)).
 - The explorer avoids close encounters between bodies, so it cannot find orbits that need them
   ([0004](docs/adr/0004-physics-in-the-browser.md)).
-- If the scope guard fails, the tutor refuses the question, which can reject a legitimate one. Concept questions are
-  graded by the model and no eval covers them yet ([0001](docs/adr/0001-ai-tutor.md)).
+- If the scope guard fails, the tutor refuses the question, which can reject a legitimate one
+  ([0001](docs/adr/0001-ai-tutor.md)).
 - Prediction questions are fixed per lab ([0006](docs/adr/0006-predict-before-check.md)).
 
 ## How I used AI
