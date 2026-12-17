@@ -195,7 +195,6 @@ a careless line that leaks data.
   - Every round of browser tools costs one more model call, and every question one short guard call.
   - Failing closed loses some legitimate answers when the guard misbehaves.
   - Learners can edit their own profile, which only affects their own conversation.
-  - Concept questions are graded by the model's key, and no eval covers them yet.
   - During a Redis outage, each server keeps its own counters, so the budgets stop being shared until it returns.
 - **Revisit if:**
   - The app needs accounts, cross-device history or a paid tier.
