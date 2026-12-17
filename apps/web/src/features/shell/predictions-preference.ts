@@ -6,7 +6,7 @@ const STORAGE_KEY = 'gravitum.predictions'
 
 const listeners = new Set<() => void>()
 
-let fallbackEnabled = true
+let fallbackEnabled = false
 
 function subscribe(listener: () => void) {
   listeners.add(listener)
@@ -23,7 +23,7 @@ function enabled() {
 
   if (stored === null) return fallbackEnabled
 
-  return stored !== 'off'
+  return stored === 'on'
 }
 
 export function setPredictionsEnabled(next: boolean) {
@@ -34,5 +34,5 @@ export function setPredictionsEnabled(next: boolean) {
 }
 
 export function usePredictionsEnabled() {
-  return useSyncExternalStore(subscribe, enabled, () => true)
+  return useSyncExternalStore(subscribe, enabled, () => false)
 }

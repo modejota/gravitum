@@ -39,6 +39,7 @@ Feature: Three-body orbit gallery and detail
     Given I open "/orbits/no-such-orbit"
     Then I see the heading "Esta página no existe"
 
+  @assessment
   Scenario: The nudge result is locked until the student guesses
     Given I open "/orbits/figure-eight"
     And I look inside the region "Predicción"
@@ -48,17 +49,19 @@ Feature: Three-body orbit gallery and detail
     Then the status says "Acertaste."
     And the status says "es estable"
 
-  Scenario: Turning predictions off shows results at once
+  Scenario: The orbit shows its results at once until the assessment mode is on
     Given I open "/orbits/figure-eight"
-    Then I see the region "Predicción"
+    Then I do not see the region "Predicción"
     When I click the button "Ajustes"
     And I switch the setting "Predecir antes de ver"
     And I press the key "Escape"
-    Then I do not see the region "Predicción"
-    When I open "/gravity"
-    And I look at the "force-lab" lab
-    And I press "ArrowRight" on the slider "Distancia entre sus centros"
-    Then I do not see the exact text "Haz tu predicción"
+    Then I see the region "Predicción"
+
+  Scenario: The nudge offers to make a prediction in place
+    Given I open "/orbits/figure-eight"
+    When I click the button "Hacer una predicción"
+    Then I see the region "Predicción"
+    And I do not see the button "Hacer una predicción"
 
   Scenario: The angular momentum of the system barely changes
     Given I open "/orbits/figure-eight"
@@ -121,6 +124,7 @@ Feature: Three-body orbit gallery and detail
     And I click the exact button "Reproducir"
     Then I see the button "Pausar"
 
+  @assessment
   Scenario: A bigger nudge is written into the link
     Given I open "/orbits/figure-eight"
     And I look inside the region "Predicción"

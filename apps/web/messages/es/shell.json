@@ -15,7 +15,7 @@
       "es": "Español"
     },
     "predictions": "Predecir antes de ver",
-    "predictionsHint": "Haz una apuesta antes de que se muestre cada resultado. Desactívalo para leer el contenido de seguido."
+    "predictionsHint": "Haz una apuesta antes de que se muestre cada resultado: es el modo de evaluación. Desactívalo para leer el contenido de seguido."
   },
   "notFound": {
     "title": "Esta página no existe",
@@ -34,5 +34,13 @@
     "body": "Eh, has encontrado el huevo de Pascua de esta aplicación, hecha para la prueba técnica de BinPar. Espero que estés disfrutando de aprender sobre la gravedad.",
     "close": "Volver a los libros"
   },
-  "stageUnavailable": "La escena 3D no se pudo abrir en este dispositivo. El resto del capítulo sigue disponible."
+  "stageUnavailable": "La escena 3D no se pudo abrir en este dispositivo. El resto del capítulo sigue disponible.",
+  "assessment": {
+    "title": "¿Quieres comprobar lo que has aprendido?",
+    "body": "Pasa al modo de evaluación: cada experimento te pedirá una predicción antes de enseñarte el resultado.",
+    "enter": "Pasar al modo de evaluación",
+    "activeTitle": "Estás en el modo de evaluación",
+    "activeBody": "Modo de evaluación activado. Cada experimento te pedirá una predicción antes de mostrar el resultado.",
+    "exit": "Volver a explorar"
+  }
 }

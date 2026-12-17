@@ -17,6 +17,8 @@ const DESKTOP_TAG = '@desktop'
 
 const MOBILE_TAG = '@mobile'
 
+const ASSESSMENT_TAG = '@assessment'
+
 export const test = base.extend<{ world: World; viewportScope: void }>({
   locale: async ({ $tags }, use) => {
     const tag = $tags.find(name => name.startsWith(LANGUAGE_TAG))
@@ -32,6 +34,13 @@ export const test = base.extend<{ world: World; viewportScope: void }>({
     },
     { auto: true },
   ],
+  page: async ({ page, $tags }, use) => {
+    if ($tags.includes(ASSESSMENT_TAG)) {
+      await page.addInitScript(() => localStorage.setItem('gravitum.predictions', 'on'))
+    }
+
+    await use(page)
+  },
   world: async ({ page }, use) => {
     await use({ scope: page.locator('body'), response: undefined, remembered: null, turns: [] })
   },

@@ -41,6 +41,7 @@ Feature: Accessibility
     Then I see the text "vuelve" within 15 seconds
     And the page has no accessibility violations
 
+  @assessment
   Scenario: Accessibility of a lab asking for a prediction
     Given I open "/gravity"
     And I look at the "force-lab" lab
@@ -48,6 +49,7 @@ Feature: Accessibility
     Then I see the exact text "Haz tu predicción"
     And the page has no accessibility violations
 
+  @assessment
   Scenario: Accessibility of a lab after its verdict
     Given I open "/gravity"
     And I look at the "force-lab" lab
@@ -64,6 +66,7 @@ Feature: Accessibility
     Then I see the text matching "\d de las seis órbitas"
     And the page has no accessibility violations
 
+  @assessment
   Scenario: Accessibility of the nudge prediction after its verdict
     Given I open "/orbits/figure-eight"
     And I look inside the region "Predicción"

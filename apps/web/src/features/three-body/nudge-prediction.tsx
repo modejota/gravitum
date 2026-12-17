@@ -5,11 +5,15 @@ import { useTranslations } from 'next-intl'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { ChoiceGroup } from '#/features/book/choice-group.tsx'
-import { usePredictionsEnabled } from '#/features/shell/predictions-preference.ts'
+import { setPredictionsEnabled, usePredictionsEnabled } from '#/features/shell/predictions-preference.ts'
 
 const GUESSES = ['holds', 'lost'] as const
 
 type Guess = (typeof GUESSES)[number]
+
+function focusOnMount(node: HTMLElement | null) {
+  node?.focus()
+}
 
 type NudgePredictionProps = { slug: OrbitSlug; stability: Stability; children: ReactNode }
 
@@ -19,6 +23,7 @@ export function NudgePrediction({ slug, stability, children }: NudgePredictionPr
   const enabled = usePredictionsEnabled()
   const [pick, setPick] = useState<Guess>()
   const [guess, setGuess] = useState<Guess>()
+  const [invited, setInvited] = useState(false)
   const verdictRef = useRef<HTMLOutputElement>(null)
   const name = orbitText(`${slug}.name`)
   const concealed = enabled && guess === undefined
@@ -26,10 +31,27 @@ export function NudgePrediction({ slug, stability, children }: NudgePredictionPr
 
   return (
     <div className="flex flex-col gap-8">
+      {!enabled && (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-lg">
+          <p>{t('invite')}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setInvited(true)
+              setPredictionsEnabled(true)
+            }}
+            className="inline-flex min-h-11 items-center border border-ink px-5 text-ink hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper"
+          >
+            {t('start')}
+          </button>
+        </div>
+      )}
       {enabled && (
         <section
+          ref={invited ? focusOnMount : undefined}
+          tabIndex={-1}
           aria-label={`${t('label')}: ${t('prompt', { name })}`}
-          className="flex max-w-[62ch] flex-col gap-4 border border-ink/40 p-5"
+          className="flex max-w-[62ch] flex-col gap-4 border border-ink/40 p-5 outline-offset-4"
         >
           {guess === undefined && (
             <form

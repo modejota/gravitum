@@ -13,6 +13,7 @@ import { CHAPTERS } from '#/features/gravity/chapters.ts'
 import { EnergyChapter } from '#/features/gravity/energy-chapter.tsx'
 import { HistorySection } from '#/features/gravity/history-section.tsx'
 import { LimitsSection } from '#/features/gravity/limits-section.tsx'
+import { AssessmentInvitation } from '#/features/shell/assessment-invitation.tsx'
 import { MainContent } from '#/features/shell/main-content.tsx'
 
 export function GravityBook() {
@@ -55,6 +56,7 @@ export function GravityBook() {
       <EnergyChapter />
       <HistorySection />
       <LimitsSection />
+      <AssessmentInvitation />
       <References sources={BOOK_SOURCES} />
     </MainContent>
   )

@@ -203,7 +203,9 @@
     "explanation": {
       "stable": "{name} is stable: a nudge of one millionth barely grows in 10 laps, so the bodies still follow the same path.",
       "unstable": "{name} is unstable: the nudge grows lap after lap until the bodies take another path."
-    }
+    },
+    "invite": "Want to bet before you see the result?",
+    "start": "Make a prediction"
   },
   "conservedChart": {
     "legend": "Quantity to follow",

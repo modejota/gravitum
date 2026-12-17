@@ -129,6 +129,10 @@ Then('I see the button {string}', async ({ page }, name: string) => {
   await expect(page.getByRole('button', { name, exact: true })).toBeVisible()
 })
 
+Then('I do not see the button {string}', async ({ page }, name: string) => {
+  await expect(page.getByRole('button', { name, exact: true })).toBeHidden()
+})
+
 Then('the button {string} is disabled', async ({ world }, name: string) => {
   await expect(world.scope.getByRole('button', { name })).toBeDisabled()
 })
@@ -209,6 +213,14 @@ Then('I see the list item {string}', async ({ world }, text: string) => {
 
 Then('the setting {string} is off', async ({ page }, name: string) => {
   await expect(page.getByRole('switch', { name })).not.toBeChecked()
+})
+
+Then('the setting {string} is on', async ({ page }, name: string) => {
+  await expect(page.getByRole('switch', { name })).toBeChecked()
+})
+
+Then('the page is scrolled to the top', async ({ page }) => {
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
 })
 
 Then('the button {string} is pressed', async ({ world }, name: string) => {

@@ -9,6 +9,7 @@ Feature: Internationalisation
     And I see the exact link "Open Book I"
 
   @lang-en-GB
+  @assessment
   Scenario: Book I experiments are in English
     Given I open "/en/gravity"
     And I look at the "force-lab" lab
@@ -65,10 +66,10 @@ Feature: Internationalisation
     And the page language is "es"
     And I see the exact link "Abrir el libro I"
 
-  Scenario: The predictions setting survives a reload
+  Scenario: The assessment mode survives a reload
     Given I open "/orbits/figure-eight"
     When I open the settings
     And I switch the setting "Predecir antes de ver"
     And I reload the page
     And I open the settings
-    Then the setting "Predecir antes de ver" is off
+    Then the setting "Predecir antes de ver" is on

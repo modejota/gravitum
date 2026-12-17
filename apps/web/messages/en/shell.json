@@ -15,7 +15,7 @@
       "es": "Español"
     },
     "predictions": "Predict before seeing",
-    "predictionsHint": "Make a guess before each result is revealed. Turn it off to read the content straight through."
+    "predictionsHint": "Make a guess before each result is revealed: this is assessment mode. Turn it off to read the content straight through."
   },
   "notFound": {
     "title": "This page doesn’t exist",
@@ -34,5 +34,13 @@
     "body": "Hey, you found the Easter egg of this app, made for the BinPar technical interview. I hope you are enjoying learning about gravity.",
     "close": "Back to the books"
   },
-  "stageUnavailable": "The 3D scene couldn’t open on this device. The rest of the chapter is still available."
+  "stageUnavailable": "The 3D scene couldn’t open on this device. The rest of the chapter is still available.",
+  "assessment": {
+    "title": "Want to check what you've learned?",
+    "body": "Switch to assessment mode: each experiment will ask for a prediction before it shows the result.",
+    "enter": "Switch to assessment mode",
+    "activeTitle": "You're in assessment mode",
+    "activeBody": "Assessment mode on. Each experiment will ask for a prediction before it shows the result.",
+    "exit": "Back to exploring"
+  }
 }

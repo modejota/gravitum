@@ -1,6 +1,27 @@
 Feature: Book I experiments
-  Each experiment hides its result until the student makes a prediction.
+  Experiments show their result at once. In the assessment mode each one hides it until the student makes a prediction.
 
+  Scenario: An experiment shows its result without asking for a prediction
+    Given I open "/gravity"
+    And I look at the "force-lab" lab
+    When I press "ArrowRight" on the slider "Distancia entre sus centros"
+    Then I do not see the exact text "Haz tu predicción"
+
+  Scenario: The end of the book invites to the assessment mode and back
+    Given I open "/gravity"
+    When I click the button "Pasar al modo de evaluación"
+    Then the page is scrolled to the top
+    When I look at the "force-lab" lab
+    And I press "ArrowRight" on the slider "Distancia entre sus centros"
+    Then I see the exact text "Haz tu predicción"
+    When I look at the whole page
+    And I click the button "Volver a explorar"
+    Then the page is scrolled to the top
+    When I look at the "force-lab" lab
+    And I press "ArrowRight" on the slider "Distancia entre sus centros"
+    Then I do not see the exact text "Haz tu predicción"
+
+  @assessment
   Scenario: The force stays locked until the guess is made
     Given I open "/gravity"
     And I look at the "force-lab" lab
@@ -15,6 +36,7 @@ Feature: Book I experiments
     And the "force-value" differs from the noted text
     And I see the exact text "× 0,444"
 
+  @assessment
   Scenario: A wrong guess says so and explains why
     Given I open "/gravity"
     And I look at the "weight-elsewhere" lab
@@ -23,6 +45,7 @@ Feature: Book I experiments
     Then the status says "No era esa."
     And the status says "Tu masa no cambia"
 
+  @assessment
   Scenario: Newton's cannon fired at full speed escapes the Earth
     Given I open "/gravity"
     And I look at the "cannon-lab" lab

@@ -203,7 +203,9 @@
     "explanation": {
       "stable": "{name} es estable: un desvío de una millonésima apenas crece en 10 vueltas, así que los cuerpos siguen el mismo camino.",
       "unstable": "{name} es inestable: el desvío crece vuelta tras vuelta hasta que los cuerpos toman otro camino."
-    }
+    },
+    "invite": "¿Quieres apostar antes de ver el resultado?",
+    "start": "Hacer una predicción"
   },
   "conservedChart": {
     "legend": "Magnitud a seguir",

@@ -12,6 +12,7 @@ interactive element the user manipulates and sees the effect of. We aimed at you
 secondary school and a first basic physics course, roughly 16 to 21 years old ([0000](0000-tech-stack.md)).
 
 The first labs let the learner move a control and see the result at once, which made it easy to look without thinking.
+Asking for a guess from the first scroll, though, made newcomers bet on a law they had not read yet.
 The original idea was to have them draw the expected trajectory and score the drawing, but that only fit the cannon and
 needed an accessible drawing canvas.
 
@@ -33,8 +34,14 @@ needed an accessible drawing canvas.
 - When the tutor operates a lab, the prediction is skipped and not counted. Predictions are for the learner's own
   exploration.
 - The question works with a keyboard and a screen reader, and the verdict is announced when it appears.
-- A setting turns predictions off, and the labs then show the result at once. The gallery uses the same mechanics to ask,
-  before the nudge test, whether an orbit will survive it.
+- Predictions belong to an assessment mode that is off by default, so a first visit reads the content straight through
+  and the labs show their result at once. The gallery uses the same mechanics to ask, before the nudge test, whether an
+  orbit will survive it.
+- The mode is reachable in three ways. The settings switch ("Predict before seeing") stays in the header. The end of
+  book I invites the learner to switch to the assessment mode: it turns the mode on, announces it, moves the focus to
+  the main content and scrolls back to the top so the experiments can be done again, and while the mode is on the same
+  place offers "Back to exploring". Book II has a single prediction per orbit, so there the nudge section offers to
+  make that prediction in place, with no scroll, and moves the focus to the question.
 
 ### Quizzes reuse the predictions, and work without AI
 
@@ -53,12 +60,13 @@ where energy is used, so existing chapter ids, links and saved state did not cha
 
 ## Alternatives considered
 
-| Option                                     | Why not                                                                          |
-| ------------------------------------------ | -------------------------------------------------------------------------------- |
-| Drawing the predicted trajectory           | Costly to make accessible, and it only applied to one lab.                       |
-| Model-written options for prediction items | The answer could not be checked, and the quiz would not work without AI.         |
-| A second, AI-free quiz                     | Two quizzes to maintain; the offline exercises reuse the card and the grading.   |
-| The energy chapter right after the cannon  | Slightly more natural, but it meant renumbering Kepler and its cross-references. |
+| Option                                     | Why not                                                                                    |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| Predictions on by default                  | A guess before reading the theory is a coin toss, and the first screen turned into a wall. |
+| Drawing the predicted trajectory           | Costly to make accessible, and it only applied to one lab.                                 |
+| Model-written options for prediction items | The answer could not be checked, and the quiz would not work without AI.                   |
+| A second, AI-free quiz                     | Two quizzes to maintain; the offline exercises reuse the card and the grading.             |
+| The energy chapter right after the cannon  | Slightly more natural, but it meant renumbering Kepler and its cross-references.           |
 
 ## Consequences
 
@@ -66,9 +74,11 @@ where energy is used, so existing chapter ids, links and saved state did not cha
   shown. Predictions are accessible, and the tutor operates the labs unchanged.
 - **Costs we accept:** prediction questions are fixed per lab. The classifier's list of misconceptions still centres
   on book I, so the newer concepts only have closed exercises.
-- **Revisit if:** a lab needs an open-ended prediction that multiple choice cannot express.
+- **Revisit if:** most learners never reach the invitations or the switch, or a lab needs an open-ended prediction that multiple choice cannot express.
 
 ## Verification
 
 Unit tests check the predictors and the offline exercises against the physics. `gravity.feature` covers a locked
-result, a wrong guess and its explanation, and `i18n.feature` checks that the predictions setting survives a reload.
+result, a wrong guess and its explanation, and the end-of-book invitation in both directions. `orbits.feature` covers
+the offer in the nudge section, and `i18n.feature` checks that the assessment mode survives a reload. Scenarios that
+need predictions carry the `@assessment` tag, which turns the mode on before the page loads.
