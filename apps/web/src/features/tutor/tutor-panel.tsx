@@ -94,7 +94,7 @@ export function TutorPanel() {
               setBrowsingHistory(false)
               session.reset()
             }}
-            disabled={messages.length === 0}
+            disabled={messages.length === 0 && !browsingHistory}
             className={`${TOOLBAR_BUTTON_CLASS} w-full`}
           >
             {t('newConversation')}
