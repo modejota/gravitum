@@ -87,9 +87,20 @@ Known limits:
 
 ## How I used AI
 
-I built this with Claude Code, guided by the design standards in `AGENTS.md` and the decision records in
-`docs/adr`. The tutor has evals, and the physics and the grading have unit and property tests, so the result does
-not rest on the assistant's word.
+Several AI tools were used to build this product.
+
+- **Ideas and plan.** For brainstorming and for gathering and refining ideas, I used Matt Pocock's Grilling skill. Once
+  the idea was settled and a plan existed, I had an orchestrator agent, usually a stronger model (Opus), direct
+  cheaper agents (Sonnet) to implement it. They followed the rules and suggestions of other skills, and my own coding
+  standards: readable code, good performance, smooth animations, and a pleasant look.
+- **Design.** I refined the initial design in Claude Design, starting from the Impeccable skill. I first hesitated
+  between a galaxy theme and something closer to a museum or classic book, and I chose the second.
+- **Editor.** I used Claude's integration in the Zed IDE.
+- **Performance, security and review.** I found Google's latest model, Gemini 4, stronger for performance and security work,
+  so I used it through the Antigravity CLI for those tasks. In the final phases it also reviewed the code written by
+  Opus and Sonnet.
+
+How AI works inside the product is covered in [ADR 0001](docs/adr/0001-ai-tutor.md).
 
 The agent guides rely on symlinks (`CLAUDE.md` → `AGENTS.md`, `.claude/skills` → `.agents/skills`). On Windows, enable
 Developer Mode and clone with `git clone -c core.symlinks=true`.
