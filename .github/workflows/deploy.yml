@@ -18,6 +18,9 @@ env:
 jobs:
   quality-gate:
     if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      statuses: write
     uses: ./.github/workflows/quality-gate.yml
 
   api:
