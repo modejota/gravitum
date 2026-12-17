@@ -71,4 +71,4 @@ through skews the contrast.
 
 ## Verification
 
-`accessibility.feature` runs on desktop and mobile in `pnpm test:e2e`, and the Quality Gate runs it on every push.
+`accessibility.feature` runs on desktop and mobile in `pnpm test:e2e`, and the Quality Gate runs it before anything merges.

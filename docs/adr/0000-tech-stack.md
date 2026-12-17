@@ -25,7 +25,7 @@ it would earn its place, and [next steps](../next-steps.md) describes how the de
 
 Tests are where we did not cut. Software that is not tested is not reliable, and it is not ready for production
 whatever its size. The physics, the grading, the tutor's defenses and its usage limits are covered by unit and property
-tests, the user flows by end-to-end scenarios with accessibility checks, and CI runs all of them on every push.
+tests, the user flows by end-to-end scenarios with accessibility checks, and CI runs all of them.
 
 ### Constraints
 
@@ -87,10 +87,9 @@ The browser only calls `/api/*` on its own origin, and Next rewrites those reque
 the setup is the same locally, in Docker and on Vercel.
 
 Keeping the API apart puts the model client, the seal secret and Redis in a Node process the UI never ships, and lets
-the API deploy as one streaming function ([0003](0003-deployment.md)). Hybrid frameworks such as Next, with backend
-logic inside the frontend app, are convenient at first but scale poorly over time, and they can clash with the
-deployment setup a company already runs. We saw it at Aircury, deploying on AWS Lambda behind CloudFront. A plain HTTP
-API deploys anywhere Node runs.
+the API deploy as one streaming function ([0003](0003-deployment.md)). Putting backend logic inside the Next app
+is convenient at first, but it ties the backend's deployment to Next's. At Aircury, deploying on AWS Lambda behind
+CloudFront, that clashed with the setup the company already ran. A plain HTTP API deploys anywhere Node runs.
 
 The API publishes its OpenAPI description at `/api/openapi.json` and an interactive reference at `/api/docs`, both
 generated from the same Zod schemas that validate each request. The documentation cannot drift from the code, and a
@@ -145,8 +144,12 @@ primitives where they exist. The look lives in the package's `globals.css`, not 
   Doctor before a push. Commit messages are a single Conventional Commits line.
 - Vitest for unit and property tests. Playwright with `playwright-bdd` and axe for Gherkin user flows, on desktop and
   mobile.
-- The Quality Gate workflow runs `pnpm check`, `pnpm build` and `pnpm test:e2e` on every push and pull request, and
-  again before every deployment ([0003](0003-deployment.md)).
+- The Quality Gate workflow runs `pnpm check`, `pnpm build` and `pnpm test:e2e`. It starts by hand from the Actions
+  tab, not on every push, because a full run takes several minutes, and again before every deployment
+  ([0003](0003-deployment.md)).
+- A ruleset on `main` requires a pull request and a passing `ci` job on its latest commit, with the branch up to date.
+  Nothing merges without a green Quality Gate run on exactly what is merged, and a new push to the branch asks for a
+  new run.
 
 ## Alternatives considered
 
@@ -170,5 +173,5 @@ primitives where they exist. The look lives in the package's `globals.css`, not 
 
 ## Verification
 
-`pnpm check` runs formatting, Oxlint, types, unit tests and React Doctor. The Quality Gate runs it on every push, along
-with the build and the end-to-end suite.
+`pnpm check` runs formatting, Oxlint, types, unit tests and React Doctor. The Quality Gate runs it, along with the
+build and the end-to-end suite, and the ruleset on `main` blocks a merge until it is green.

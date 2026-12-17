@@ -33,7 +33,7 @@ These are the threats we design for:
 - **Chosen:** no database, no user accounts, and no cookies as identity, since deleting a cookie would reset a budget.
 - **Chosen:** Claude Haiku 5.5 in production. The tutor answers short questions about one topic, labels messages and
   writes small quizzes; none of that needs a larger model, and Haiku costs a fraction of Opus per token.
-- **Chosen:** a free local model for development and E2E work. The author runs Qwen4 35B-A3B on their own hardware,
+- **Chosen:** a free local model for development and evals. The author runs Qwen4 35B-A3B on their own hardware,
   served by the Basalt inference engine behind an Anthropic-compatible `/v1/messages` endpoint, so development spent
   nothing on the API. The model is abliterated, meaning its refusals were removed. That is on purpose: a model that
   refuses nothing on its own is the honest test for defenses that must never rely on the model.

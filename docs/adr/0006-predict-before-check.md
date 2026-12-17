@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Type:** Product
-- **Date:** 2026-12-15
+- **Date:** 2026-12-17
 - **Related:** [0001](0001-ai-tutor.md), [0004](0004-physics-in-the-browser.md), [0005](0005-accessibility-and-responsive-layout.md)
 
 ## Context
@@ -74,7 +74,7 @@ where energy is used, so existing chapter ids, links and saved state did not cha
   shown. Predictions are accessible, and the tutor operates the labs unchanged.
 - **Costs we accept:** prediction questions are fixed per lab. The classifier's list of misconceptions still centres
   on book I, so the newer concepts only have closed exercises.
-- **Revisit if:** most learners never reach the invitations or the switch, or a lab needs an open-ended prediction that multiple choice cannot express.
+- **Revisit if:** a lab needs an open-ended prediction that multiple choice cannot express.
 
 ## Verification
 

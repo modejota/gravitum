@@ -39,7 +39,7 @@ inside the Compose network. Compose requires `TUTOR_SEAL_SECRET` in `.env` ([000
   it passes.
 - There is only production. Without automatic deployments there are no pull request previews either, which also
   removes their trap: a preview web would have talked to the production API, because `API_URL` is fixed when the web
-  is built. Pull requests are still checked by the Quality Gate, end to end included.
+  is built. A pull request is checked by running the Quality Gate on its branch, end to end included, and it cannot merge until that run passes.
 - The API deploys first and the web second, so a new web never talks to an older API.
 - CI builds and Vercel only receives the output (`vercel deploy --prebuilt`). Vercel runs no install or build, and the
   Git integrations are off.
@@ -57,13 +57,13 @@ inside the Compose network. Compose requires `TUTOR_SEAL_SECRET` in `.env` ([000
 
 ## Alternatives considered
 
-| Option                                  | Why not                                                                                                     |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Vercel's Git integration builds the API | Does not follow `#/` imports with `.ts` and publishes the source as static files.                           |
-| Only Docker, or only Vercel             | Either meets the brief. With both, reviewers can open a URL or run everything locally with their own model. |
-| Deploying the web before the API        | A new web could call routes an older API does not have.                                                     |
-| Deploying on every push to `main`       | Any merge would change what reviewers see without anyone deciding it.                                       |
-| Preview deployments for pull requests   | A preview web would talk to the production API, and the Quality Gate already tests each pull request.       |
+| Option                                  | Why not                                                                                                                |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Vercel's Git integration builds the API | Does not follow `#/` imports with `.ts` and publishes the source as static files.                                      |
+| Only Docker, or only Vercel             | Either meets the brief. With both, reviewers can open a URL or run everything locally with their own model.            |
+| Deploying the web before the API        | A new web could call routes an older API does not have.                                                                |
+| Deploying on every push to `main`       | Any merge would change what reviewers see without anyone deciding it.                                                  |
+| Preview deployments for pull requests   | A preview web would talk to the production API, and the Quality Gate already tests each pull request before it merges. |
 
 ## Consequences
 
